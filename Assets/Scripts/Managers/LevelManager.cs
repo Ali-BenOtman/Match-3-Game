@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 
 public class LevelManager : MonoBehaviour
 {
@@ -8,7 +9,7 @@ public class LevelManager : MonoBehaviour
     [Header("Level Settings")]
     [SerializeField] private LevelData[] allLevels;
 
-    [Header("UI Refrecnes")]
+    [Header("UI References")]
     [SerializeField] private Text levelText;
 
     private LevelData currentLevel;
@@ -20,7 +21,6 @@ public class LevelManager : MonoBehaviour
         {
             Instance = this;
             DontDestroyOnLoad(gameObject);
-            
         }
         else
         {
@@ -28,51 +28,84 @@ public class LevelManager : MonoBehaviour
         }
     }
 
+    void OnEnable()
+    {
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    void OnDisable()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+    }
+
+    void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        // When game scene loads, reconnect UI and update it
+        if (scene.name == "SampleScene")
+        {
+            // If levelText wasn't assigned in Inspector, find it
+            if (levelText == null)
+            {
+                GameObject textObj = GameObject.Find("LevelText");
+                if (textObj != null)
+                {
+                    levelText = textObj.GetComponent<Text>();
+                    Debug.Log("LevelText found and reconnected!");
+                }
+                else
+                {
+                    Debug.LogError("LevelText not found in scene!");
+                }
+            }
+
+            // Apply current level settings to update UI
+            if (currentLevel != null)
+            {
+                ApplyLevelSettings();
+                Debug.Log("Applied settings for: " + currentLevel.levelName);
+            }
+        }
+    }
+
     void Start()
     {
         if (currentLevel == null)
         {
-            LoadLevel(0); // This starts with the first level 
+            LoadLevel(0);
         }
     }
+
     public void LoadLevel(int levelIndex)
     {
         if (levelIndex >= 0 && levelIndex < allLevels.Length)
         {
             currentLevelIndex = levelIndex;
             currentLevel = allLevels[levelIndex];
-
             Debug.Log("Loading " + currentLevel.levelName);
 
-            if (levelText != null )
+            if (levelText != null)
             {
                 levelText.text = currentLevel.levelName;
             }
 
-            //Apply level settings
             ApplyLevelSettings();
         }
     }
 
     void ApplyLevelSettings()
     {
-        //Set target score
         MoveManager.Instance.SetTargetScore(currentLevel.targetScore);
-
-        //Set moves
         MoveManager.Instance.SetMaxMoves(currentLevel.movesAllowed);
-
-        //Update star thresholds
         GameManager.Instance.SetStarThreshold(
             currentLevel.oneStarScore,
             currentLevel.twoStarScore,
             currentLevel.threeStarScore
-            );
+        );
 
         if (levelText != null)
         {
-            
             levelText.text = currentLevel.levelName;
+            Debug.Log("UI updated to: " + currentLevel.levelName);
         }
     }
 
@@ -82,16 +115,12 @@ public class LevelManager : MonoBehaviour
         if (nextLevel < allLevels.Length)
         {
             LoadLevel(nextLevel);
-
-            //Restart the game with new level
-            //RESET GAME STATE
             GameManager.Instance.ResetGameState();
         }
         else
         {
             Debug.Log("No more levels! You won the game!!!");
             GameManager.Instance.ShowAllLevelsComplete();
-            
         }
     }
 
@@ -99,27 +128,9 @@ public class LevelManager : MonoBehaviour
     {
         return currentLevel;
     }
+
     public int GetCurrentLevelNumber()
     {
         return currentLevel.levelNumber;
-    }
-
-     void OnEnable()
-    {
-        // Reconnects the UI refrences after scene reload
-        if (levelText == null)
-        {
-            GameObject textObj = GameObject.Find("LevelText");
-            if (textObj != null)
-            {
-                levelText = textObj.GetComponent<Text>();
-            }
-        }
-
-        // Reapply level settings to update UI
-        if (currentLevel !=  null)
-        {
-            ApplyLevelSettings();
-        }
     }
 }
