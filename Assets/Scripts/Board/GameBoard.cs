@@ -7,6 +7,10 @@ using UnityEngine.UIElements;
 
 public class GameBoard : MonoBehaviour
 {
+
+
+    //SINGLETON PATTER SO OTHER SCRIPTS CAN ACCESS THIS
+    public static GameBoard Instance;
     //SERIALIZED FIELDS - these appear in Unity Inspector so we can adjust them
     [Header("Board Settings")]
     [SerializeField] public int width = 8;  // Board is 8 tiles wide
@@ -23,6 +27,21 @@ public class GameBoard : MonoBehaviour
     //PRIVATE FIELDS - only this class needs to know about these 
     private Tile[,] tiles; //2D array to store all tiles
 
+
+
+
+    void Awake()
+    {
+        //Set up singleton
+        if (Instance == null)
+        {
+            Instance = this;
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
+    }
     //Start is called when the game begins
     void Start()
     {
@@ -173,23 +192,40 @@ public class GameBoard : MonoBehaviour
         tiles[col, row] = tile;
         tileObject.name = "Tile (" + col + ", " + row + ")";
     }
-    public void RegenerateBoard()
+   
+
+        public void RegenerateBoard()
     {
+        Debug.Log("Regenerating board for new level");
+
+
+
+        //Stop all coroutines
+        StopAllCoroutines();
+
+
+
         //Destroy all existing tiles
-        for (int x = 0; x < width; x++)
+        if (tiles != null)
         {
-            for (int y = 0; y < height; y++)
+            for (int x = 0; x < width ; x++)
             {
-                if (tiles[x, y] != null)
+                for (int y = 0; y < height ; y++)
                 {
-                    Destroy(tiles[x, y].gameObject);
-                    tiles[x, y] = null;
+                    if (tiles[x, y ] != null){
+
+
+                        Destroy(tiles[x, y].gameObject);
+                        tiles[x, y] = null;
+                    }
                 }
             }
         }
 
         CreateBoard();
+
         Debug.Log("Board regenerated");
     }
 
+    
 }

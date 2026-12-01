@@ -1,27 +1,59 @@
+﻿
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
 
 public class BoardRefiller : MonoBehaviour
 {
+    // SINGLETON PATTERN
+    public static BoardRefiller Instance;
+
     private GameBoard gameBoard;
     private MatchChecker matchChecker;
     private bool isProcessing = false;
 
+    void Awake()
+    {
+        // Set up singleton
+        if (Instance == null)
+        {
+            Instance = this;
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
+    }
+
     void Start()
     {
-        gameBoard = FindFirstObjectByType<GameBoard>();
-        matchChecker = FindFirstObjectByType<MatchChecker>();  
+        gameBoard = GameBoard.Instance;  // Use singleton instead of Find
+        matchChecker = MatchChecker.Instance;  // Use singleton instead of Find
     }
-    // main refill process 
+
+    // NEW: Stop all refilling when loading new level
+    public void StopRefilling()
+    {
+        Debug.Log("🛑 Stopping all BoardRefiller processes...");
+
+        // Stop all coroutines
+        StopAllCoroutines();
+
+        // Reset processing flag
+        isProcessing = false;
+
+        Debug.Log("✅ BoardRefiller stopped");
+    }
+
+    // Main refill process 
     public IEnumerator RefillBoard()
     {
         isProcessing = true;
 
-        // Step 1 : Drop existing tiles down
+        // Step 1: Drop existing tiles down
         yield return StartCoroutine(DropTiles());
 
-        // Step 2 : Spawn new tiles at the top
+        // Step 2: Spawn new tiles at the top
         yield return StartCoroutine(SpawnNewTiles());
 
         // Step 3: Check for new matches (cascade)
@@ -41,9 +73,9 @@ public class BoardRefiller : MonoBehaviour
             tilesMoved = false;
 
             // Check each column from bottom to top
-            for (int col = 0; col < gameBoard.width ; col++)
+            for (int col = 0; col < gameBoard.width; col++)
             {
-                for (int row = 0; row < gameBoard.height ; row++)
+                for (int row = 0; row < gameBoard.height; row++)
                 {
                     // If this spot is empty
                     if (gameBoard.GetTileAt(col, row) == null)
@@ -52,16 +84,15 @@ public class BoardRefiller : MonoBehaviour
                         for (int rowAbove = row + 1; rowAbove < gameBoard.height; rowAbove++)
                         {
                             Tile tileAbove = gameBoard.GetTileAt(col, rowAbove);
-
                             if (tileAbove != null)
                             {
-                                //Move the tile down
+                                // Move the tile down
                                 gameBoard.MoveTile(tileAbove, col, row);
                                 tilesMoved = true;
                                 break;
                             }
                         }
-                    } 
+                    }
                 }
             }
 
@@ -86,6 +117,7 @@ public class BoardRefiller : MonoBehaviour
 
         yield return new WaitForSeconds(0.2f);
     }
+
     // Check for matches after tiles fall; basically combos
     IEnumerator CheckForCascadeMatches()
     {
@@ -93,20 +125,20 @@ public class BoardRefiller : MonoBehaviour
 
         if (matches.Count > 0)
         {
-            Debug.Log("Cascade!!! Found " +  matches.Count + " more matches !!!");
+            Debug.Log("Cascade!!! Found " + matches.Count + " more matches !!!");
 
-           // Add score with combo bonus!!!!
-           ScoreManager.Instance.AddScore(matches.Count);
-            
-            //Remove Matches tiless
+            // Add score with combo bonus!!!!
+            ScoreManager.Instance.AddScore(matches.Count);
 
+            // Remove matched tiles
             foreach (Tile tile in matches)
             {
                 gameBoard.RemoveTile(tile);
             }
+
             yield return new WaitForSeconds(0.3f);
 
-            //Refill again (recursive can create chains!!!)
+            // Refill again (recursive can create chains!!!)
             yield return StartCoroutine(RefillBoard());
         }
     }
@@ -116,6 +148,4 @@ public class BoardRefiller : MonoBehaviour
         return isProcessing;
     }
 }
-
-    
 

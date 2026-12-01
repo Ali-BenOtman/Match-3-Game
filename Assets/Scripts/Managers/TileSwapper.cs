@@ -39,7 +39,7 @@ public class TileSwapper : MonoBehaviour
         return true;
     }
 
-    //Check if tow tiles are next to each other (not diagonal)
+    //Check if two tiles are next to each other (not diagonal)
     bool AreAdjacent(Tile tile1, Tile tile2)
     {
         int rowDiff = Mathf.Abs(tile1.row - tile2.row);

@@ -18,6 +18,9 @@ public class GameManager : MonoBehaviour
     [SerializeField] private Text winScoreText;
     [SerializeField] private Button nextLevelButton;
 
+    [Header("Victory Panel")]
+    [SerializeField] private GameObject victoryPanel;
+
     private int oneStarThreshold = 500;
     private int twoStarThreshold = 700;
     private int threeStarThreshold = 900;
@@ -129,28 +132,43 @@ public class GameManager : MonoBehaviour
             UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
     }
 
-    //Resests game state without reloading scene - for next level
+    //Resets game state without reloading scene - for next level
     public void ResetGameState()
     {
-        //Hides all UI panels
-        gameOverPanel.SetActive(false);
-        winPanel.SetActive(false );
+        Debug.Log("🔄 Resetting game state for next level...");
 
-        //Resests score
+        // CRITICAL: Stop all cascades FIRST!
+        if (BoardRefiller.Instance != null)
+        {
+            BoardRefiller.Instance.StopRefilling();
+        }
+
+        if (MatchChecker.Instance != null)
+        {
+            MatchChecker.Instance.StopAllCoroutines();
+        }
+
+        // Hide all UI panels
+        gameOverPanel.SetActive(false);
+        winPanel.SetActive(false);
+
+        // Reset score
         ScoreManager.Instance.ResetScore();
 
-
-       //Resets moves (will be set by level manager)
-       MoveManager.Instance.ResetMoves();
+        // Reset moves (will be set by level manager)
+        MoveManager.Instance.ResetMoves();
 
         // Clear and regenerate board
-        GameBoard board = FindFirstObjectByType<GameBoard>();
-        if (board != null)
+        if (GameBoard.Instance != null)
         {
-            board.RegenerateBoard();
+            GameBoard.Instance.RegenerateBoard();
         }
-        Debug.Log("Game state reset for next level");
+        else
+        {
+            Debug.LogError("❌ GameBoard.Instance is null!");
+        }
 
+        Debug.Log("✅ Game state reset for next level");
     }
 
     void LoadNextLevel()
@@ -160,12 +178,43 @@ public class GameManager : MonoBehaviour
 
     public void ShowAllLevelsComplete()
     {
-        winScoreText.text = "ALL LEVELS COMPLETE -- Final Score: " + ScoreManager.Instance.GetScore();
-        starsText.text = "YAAAY";
-        winPanel.SetActive(true);
+        Debug.Log("All levels complete!");
 
-        // Hide next level button
-        nextLevelButton.gameObject.SetActive(false);
+        // Hide the win panel (we don't need it for final victory)
+        
+
+        // Show the special victory panel
+        if (victoryPanel != null)
+        {
+            victoryPanel.SetActive(true);
+        }
+        else
+        {
+            // Fallback: If you haven't created VictoryPanel yet, use WinPanel
+            winScoreText.text = "ALL LEVELS COMPLETE! Final Score: " + ScoreManager.Instance.GetScore();
+            starsText.text = "🎉 YAAAY! 🎉";
+            winPanel.SetActive(true);
+            // Hide next level button since there are no more levels
+            nextLevelButton.gameObject.SetActive(false);
+        }
+    }
+
+
+    public void ReturnToMainMenu()
+    {
+        Debug.Log("Returning to Main Menu...");
+
+        //Reseting the time scale in case the game was paused
+        Time.timeScale = 1f;
+
+        //Destroys LevelManager so it starst fresh next time
+        if (LevelManager.Instance != null)
+        {
+            Destroy(LevelManager.Instance.gameObject);
+        }
+
+        //Load main menu scene
+        SceneManager.LoadScene("MainMenu");
     }
 
     
