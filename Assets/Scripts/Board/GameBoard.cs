@@ -1,16 +1,16 @@
-using UnityEditor.Tilemaps;
+using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.UIElements;
 
 // GameBoard.cs
 // This manages the entire game board and all tiles
+// Phase 1: editor-only usings removed, the starting board has no ready-made
+// matches, and tiles can be shuffled.
 
 public class GameBoard : MonoBehaviour
 {
-
-
-    //SINGLETON PATTER SO OTHER SCRIPTS CAN ACCESS THIS
+    //SINGLETON PATTERN SO OTHER SCRIPTS CAN ACCESS THIS
     public static GameBoard Instance;
+
     //SERIALIZED FIELDS - these appear in Unity Inspector so we can adjust them
     [Header("Board Settings")]
     [SerializeField] public int width = 8;  // Board is 8 tiles wide
@@ -22,17 +22,13 @@ public class GameBoard : MonoBehaviour
     [SerializeField] private GameObject greenTilePrefab;
     [SerializeField] private GameObject yellowTilePrefab;
     [SerializeField] private GameObject purpleTilePrefab;
-    //[SerializeField] private GameObject tilePrefab;  //The tile we'll copy to make 
 
-    //PRIVATE FIELDS - only this class needs to know about these 
+    private const int TileTypeCount = 5;
+
     private Tile[,] tiles; //2D array to store all tiles
-
-
-
 
     void Awake()
     {
-        //Set up singleton
         if (Instance == null)
         {
             Instance = this;
@@ -42,60 +38,74 @@ public class GameBoard : MonoBehaviour
             Destroy(gameObject);
         }
     }
-    //Start is called when the game begins
+
     void Start()
     {
         CreateBoard();
     }
 
-    //Creates the entire board
     void CreateBoard()
     {
-        //Create the 2D array to hold our tiles
         tiles = new Tile[width, height];
 
-        //Loop through each position on the board
+        // x is the outer loop, so (x-1, y) and (x, y-1) already exist when
+        // (x, y) is created. CreateTile relies on that to avoid starting matches.
         for (int x = 0; x < width; x++)
         {
             for (int y = 0; y < height; y++)
             {
-                //Create a tile at this postion
                 CreateTile(x, y);
             }
         }
     }
 
-    //Creates a single tile at a specific postion
     void CreateTile(int x, int y)
     {
-        //Choose a random color for this tile
-        TileType randomType = GetRandomTileType();
-        GameObject prefabToUse = GetPrefabForType(randomType);
+        TileType type = GetSafeTileType(x, y);
+        GameObject prefabToUse = GetPrefabForType(type);
 
-        //Creates a GameObject from our tilePrefab
         GameObject tileObject = Instantiate(prefabToUse, transform);
-
-        //Get the Tile Component from it 
         Tile tile = tileObject.GetComponent<Tile>();
 
-        //Set up the tile with its position and color 
-        tile.Initialize(y, x, randomType);
-
-        //Store it in out 2D array
+        tile.Initialize(y, x, type);
         tiles[x, y] = tile;
-
-        //Name it in the hierarchy for debugging
         tileObject.name = "Tile( " + x + ", " + y + ")";
     }
-    //Picks a random tile color
+
+    // Picks a random type that does not complete a 3-in-a-row with the two
+    // tiles to the left or the two tiles below.
+    TileType GetSafeTileType(int x, int y)
+    {
+        List<TileType> valid = new List<TileType>();
+
+        for (int i = 0; i < TileTypeCount; i++)
+        {
+            TileType candidate = (TileType)i;
+
+            bool horizontal = x >= 2
+                && tiles[x - 1, y] != null && tiles[x - 2, y] != null
+                && tiles[x - 1, y].tileType == candidate
+                && tiles[x - 2, y].tileType == candidate;
+
+            bool vertical = y >= 2
+                && tiles[x, y - 1] != null && tiles[x, y - 2] != null
+                && tiles[x, y - 1].tileType == candidate
+                && tiles[x, y - 2].tileType == candidate;
+
+            if (!horizontal && !vertical)
+            {
+                valid.Add(candidate);
+            }
+        }
+
+        return valid[Random.Range(0, valid.Count)];
+    }
+
     TileType GetRandomTileType()
     {
-        //Random.Range (0,5) gives us 0, 1, 2, 3, or 4
-        int randomIndex = Random.Range(0, 5);
-
-        //Convert the number to a TileType
-        return (TileType)randomIndex;
+        return (TileType)Random.Range(0, TileTypeCount);
     }
+
     GameObject GetPrefabForType(TileType type)
     {
         switch (type)
@@ -114,107 +124,122 @@ public class GameBoard : MonoBehaviour
                 return redTilePrefab;
         }
     }
+
+    // Swaps two tiles in the grid and on screen. Calling it again with the
+    // same two tiles swaps them back.
     public void SwapTiles(Tile tile1, Tile tile2)
     {
-        //Get their positions in the array
         int tile1X = tile1.col;
         int tile1Y = tile1.row;
         int tile2X = tile2.col;
         int tile2Y = tile2.row;
 
-        //Swap theire positions in the array
         tiles[tile1X, tile1Y] = tile2;
         tiles[tile2X, tile2Y] = tile1;
 
-        //Swap their row and column values
         tile1.row = tile2Y;
         tile1.col = tile2X;
         tile2.row = tile1Y;
         tile2.col = tile1X;
 
-        //Move them visually on screen
         tile1.transform.position = new Vector3(tile1.col, tile1.row, 0);
         tile2.transform.position = new Vector3(tile2.col, tile2.row, 0);
-
-        Debug.Log("Swapped Tiles!!!");
     }
-    //This makes width and height accesible
-
-
-    // Get a tile at a specific position
 
     public Tile GetTileAt(int col, int row)
     {
-        if (col >= 0 && col < width && row >= 0 && row < height)
+        if (tiles != null && col >= 0 && col < width && row >= 0 && row < height)
         {
             return tiles[col, row];
         }
         return null;
     }
 
-    // Remove a tile from the board 
     public void RemoveTile(Tile tile)
     {
-        if (tiles != null)
+        if (tile == null || tiles == null) return;
+
+        // Only clear the cell if it still holds this tile
+        if (tiles[tile.col, tile.row] == tile)
         {
             tiles[tile.col, tile.row] = null;
-            Destroy(tile.gameObject);
         }
+        Destroy(tile.gameObject);
     }
 
-    // Move a tile to a new postion 
     public void MoveTile(Tile tile, int newCol, int newRow)
     {
-        // Remove from old position
         tiles[tile.col, tile.row] = null;
 
-        // Update tiles data
         tile.col = newCol;
         tile.row = newRow;
 
-        // Place in new position
         tiles[newCol, newRow] = tile;
-
-        // Move visually
         tile.transform.position = new Vector3(newCol, newRow, 0);
     }
 
-    // Spawn a new tile at a specific position
     public void SpawnTileAt(int col, int row)
     {
-        TileType randomType = GetRandomTileType();
-        GameObject prefabToUse = GetPrefabForType(randomType);
+        TileType type = GetRandomTileType();
+        GameObject prefabToUse = GetPrefabForType(type);
 
         GameObject tileObject = Instantiate(prefabToUse, transform);
         Tile tile = tileObject.GetComponent<Tile>();
 
-        tile.Initialize(row, col, randomType);
+        tile.Initialize(row, col, type);
         tiles[col, row] = tile;
         tileObject.name = "Tile (" + col + ", " + row + ")";
     }
-   
 
-        public void RegenerateBoard()
+    // Randomly rearranges the existing tiles. Only call this on a full board.
+    // Tiles are moved, not recoloured, so each tile keeps its own sprite.
+    public void ShuffleTiles()
     {
-        Debug.Log("Regenerating board for new level");
+        List<Tile> all = new List<Tile>();
+        for (int x = 0; x < width; x++)
+        {
+            for (int y = 0; y < height; y++)
+            {
+                if (tiles[x, y] != null) all.Add(tiles[x, y]);
+            }
+        }
 
+        if (all.Count != width * height) return;
 
+        for (int i = all.Count - 1; i > 0; i--)
+        {
+            int j = Random.Range(0, i + 1);
+            Tile temp = all[i];
+            all[i] = all[j];
+            all[j] = temp;
+        }
 
-        //Stop all coroutines
+        int index = 0;
+        for (int x = 0; x < width; x++)
+        {
+            for (int y = 0; y < height; y++)
+            {
+                Tile tile = all[index++];
+                tiles[x, y] = tile;
+                tile.col = x;
+                tile.row = y;
+                tile.transform.position = new Vector3(x, y, 0);
+            }
+        }
+    }
+
+    public void RegenerateBoard()
+    {
         StopAllCoroutines();
 
-
-
-        //Destroy all existing tiles
         if (tiles != null)
         {
-            for (int x = 0; x < width ; x++)
+            for (int x = 0; x < width; x++)
             {
-                for (int y = 0; y < height ; y++)
+                for (int y = 0; y < height; y++)
                 {
-                    if (tiles[x, y ] != null){
-
-
+                    if (tiles[x, y] != null)
+                    {
                         Destroy(tiles[x, y].gameObject);
                         tiles[x, y] = null;
                     }
@@ -223,9 +248,5 @@ public class GameBoard : MonoBehaviour
         }
 
         CreateBoard();
-
-        Debug.Log("Board regenerated");
     }
-
-    
 }

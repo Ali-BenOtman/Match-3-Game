@@ -1,4 +1,3 @@
-﻿
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
@@ -14,7 +13,6 @@ public class BoardRefiller : MonoBehaviour
 
     void Awake()
     {
-        // Set up singleton
         if (Instance == null)
         {
             Instance = this;
@@ -27,37 +25,42 @@ public class BoardRefiller : MonoBehaviour
 
     void Start()
     {
-        gameBoard = GameBoard.Instance;  // Use singleton instead of Find
-        matchChecker = MatchChecker.Instance;  // Use singleton instead of Find
+        gameBoard = GameBoard.Instance;
+        matchChecker = MatchChecker.Instance;
     }
 
-    // NEW: Stop all refilling when loading new level
+    // Stop all refilling when loading a new level
     public void StopRefilling()
     {
-        Debug.Log("🛑 Stopping all BoardRefiller processes...");
-
-        // Stop all coroutines
         StopAllCoroutines();
-
-        // Reset processing flag
         isProcessing = false;
-
-        Debug.Log("✅ BoardRefiller stopped");
     }
 
-    // Main refill process 
+    // Drops tiles, spawns new ones, and keeps resolving cascades until the
+    // board is stable. Each cascade round scores with a growing bonus.
     public IEnumerator RefillBoard()
     {
         isProcessing = true;
+        int cascadeLevel = 0;
 
-        // Step 1: Drop existing tiles down
-        yield return StartCoroutine(DropTiles());
+        while (true)
+        {
+            yield return StartCoroutine(DropTiles());
+            yield return StartCoroutine(SpawnNewTiles());
 
-        // Step 2: Spawn new tiles at the top
-        yield return StartCoroutine(SpawnNewTiles());
+            List<Tile> matches = matchChecker.FindAllMatches();
+            if (matches.Count == 0) break;
 
-        // Step 3: Check for new matches (cascade)
-        yield return StartCoroutine(CheckForCascadeMatches());
+            cascadeLevel++;
+            ScoreManager.Instance.AddScore(matches.Count, cascadeLevel);
+
+            foreach (Tile tile in matches)
+            {
+                gameBoard.RemoveTile(tile);
+            }
+
+            yield return new WaitForSeconds(0.3f);
+        }
 
         isProcessing = false;
     }
@@ -67,36 +70,30 @@ public class BoardRefiller : MonoBehaviour
     {
         bool tilesMoved = true;
 
-        // Keep dropping until no more tiles can move
         while (tilesMoved)
         {
             tilesMoved = false;
 
-            // Check each column from bottom to top
             for (int col = 0; col < gameBoard.width; col++)
             {
                 for (int row = 0; row < gameBoard.height; row++)
                 {
-                    // If this spot is empty
-                    if (gameBoard.GetTileAt(col, row) == null)
+                    if (gameBoard.GetTileAt(col, row) != null) continue;
+
+                    for (int rowAbove = row + 1; rowAbove < gameBoard.height; rowAbove++)
                     {
-                        // Look for a tile above it 
-                        for (int rowAbove = row + 1; rowAbove < gameBoard.height; rowAbove++)
+                        Tile tileAbove = gameBoard.GetTileAt(col, rowAbove);
+                        if (tileAbove != null)
                         {
-                            Tile tileAbove = gameBoard.GetTileAt(col, rowAbove);
-                            if (tileAbove != null)
-                            {
-                                // Move the tile down
-                                gameBoard.MoveTile(tileAbove, col, row);
-                                tilesMoved = true;
-                                break;
-                            }
+                            gameBoard.MoveTile(tileAbove, col, row);
+                            tilesMoved = true;
+                            break;
                         }
                     }
                 }
             }
 
-            yield return new WaitForSeconds(0.1f); // Small delay for visual effect
+            yield return new WaitForSeconds(0.1f);
         }
     }
 
@@ -109,7 +106,6 @@ public class BoardRefiller : MonoBehaviour
             {
                 if (gameBoard.GetTileAt(col, row) == null)
                 {
-                    // Spawn a new tile at this position
                     gameBoard.SpawnTileAt(col, row);
                 }
             }
@@ -118,28 +114,17 @@ public class BoardRefiller : MonoBehaviour
         yield return new WaitForSeconds(0.2f);
     }
 
-    // Check for matches after tiles fall; basically combos
-    IEnumerator CheckForCascadeMatches()
+    // Reshuffles until the board has no ready-made matches and at least one
+    // valid move. Gives up after a safety limit of attempts.
+    public void ShuffleUntilPlayable()
     {
-        List<Tile> matches = matchChecker.FindAllMatches();
+        int attempts = 0;
 
-        if (matches.Count > 0)
+        while ((matchChecker.FindAllMatches().Count > 0 || !matchChecker.HasPossibleMove())
+               && attempts < 50)
         {
-            Debug.Log("Cascade!!! Found " + matches.Count + " more matches !!!");
-
-            // Add score with combo bonus!!!!
-            ScoreManager.Instance.AddScore(matches.Count);
-
-            // Remove matched tiles
-            foreach (Tile tile in matches)
-            {
-                gameBoard.RemoveTile(tile);
-            }
-
-            yield return new WaitForSeconds(0.3f);
-
-            // Refill again (recursive can create chains!!!)
-            yield return StartCoroutine(RefillBoard());
+            gameBoard.ShuffleTiles();
+            attempts++;
         }
     }
 
@@ -148,4 +133,3 @@ public class BoardRefiller : MonoBehaviour
         return isProcessing;
     }
 }
-

@@ -2,75 +2,80 @@ using UnityEngine;
 
 public class InputManager : MonoBehaviour
 {
+    [Header("Input")]
+    [SerializeField] private float minDragDistance = 0.3f;
+
     private Tile selectedTile;
     private TileSwapper tileSwapper;
+    private GameBoard gameBoard;
     private Camera mainCamera;
 
     void Start()
     {
         tileSwapper = GetComponent<TileSwapper>();
+        gameBoard = GameBoard.Instance;
         mainCamera = Camera.main;
     }
 
     void Update()
     {
-        HandleInput();
-    }
+        if (tileSwapper == null || gameBoard == null) return;
 
-    void HandleInput()
-    {
+        // Ignore input while the board is resolving or the level is over
+        if (tileSwapper.IsBusy || MoveManager.Instance.IsLevelEnded)
+        {
+            selectedTile = null;
+            return;
+        }
+
         if (Input.GetMouseButtonDown(0))
         {
-            TrySelectTile();
+            selectedTile = GetTileAtMousePosition();
         }
 
-        if (Input.GetMouseButtonUp(0))
+        if (Input.GetMouseButtonUp(0) && selectedTile != null)
         {
-            if (selectedTile != null)
-            {
-                TrySwapWithSelected();
-            }
+            TrySwapInDragDirection();
+            selectedTile = null;
         }
     }
 
-    void TrySelectTile()
+    // Swaps the pressed tile with its neighbour in the direction of the drag.
+    // More forgiving than requiring the release point to be exactly on the
+    // neighbouring tile.
+    void TrySwapInDragDirection()
     {
-        Tile clickedTile = GetTileAtMousePosition();
+        Vector2 delta = GetMouseWorldPosition() - (Vector2)selectedTile.transform.position;
+        if (delta.magnitude < minDragDistance) return;
 
-        if (clickedTile != null)
+        int dCol = 0;
+        int dRow = 0;
+
+        if (Mathf.Abs(delta.x) > Mathf.Abs(delta.y))
         {
-            selectedTile = clickedTile;
-            Debug.Log("Selected tile at (" + clickedTile.row + ", " + clickedTile.col + ")");
-        }
-    }
-
-    void TrySwapWithSelected()
-    {
-        Tile releasedTile = GetTileAtMousePosition();
-
-        Debug.Log("Mouse released - checking for swap");
-
-        if (releasedTile != null && releasedTile != selectedTile)
-        {
-            bool swapped = tileSwapper.TrySwapTiles(selectedTile, releasedTile);
-
-            if (swapped)
-            {
-                Debug.Log("Successfully swapped tiles!");
-            }
+            dCol = delta.x > 0 ? 1 : -1;
         }
         else
         {
-            Debug.Log("Released on same tile or no tile found");
+            dRow = delta.y > 0 ? 1 : -1;
         }
 
-            selectedTile = null;
+        Tile target = gameBoard.GetTileAt(selectedTile.col + dCol, selectedTile.row + dRow);
+        if (target != null)
+        {
+            tileSwapper.TrySwapTiles(selectedTile, target);
+        }
+    }
+
+    Vector2 GetMouseWorldPosition()
+    {
+        Vector3 p = mainCamera.ScreenToWorldPoint(Input.mousePosition);
+        return new Vector2(p.x, p.y);
     }
 
     Tile GetTileAtMousePosition()
     {
-        Vector2 mousePos = mainCamera.ScreenToWorldPoint(Input.mousePosition);
-        RaycastHit2D hit = Physics2D.Raycast(mousePos, Vector2.zero);
+        RaycastHit2D hit = Physics2D.Raycast(GetMouseWorldPosition(), Vector2.zero);
 
         if (hit.collider != null)
         {
