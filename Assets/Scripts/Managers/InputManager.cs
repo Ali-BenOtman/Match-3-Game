@@ -1,28 +1,28 @@
 using UnityEngine;
 
+// InputManager.cs
+// Turns mouse drags into swap requests. The board decides if the swap is allowed.
 public class InputManager : MonoBehaviour
 {
     [Header("Input")]
     [SerializeField] private float minDragDistance = 0.3f;
 
     private Tile selectedTile;
-    private TileSwapper tileSwapper;
     private GameBoard gameBoard;
     private Camera mainCamera;
 
     void Start()
     {
-        tileSwapper = GetComponent<TileSwapper>();
         gameBoard = GameBoard.Instance;
         mainCamera = Camera.main;
     }
 
     void Update()
     {
-        if (tileSwapper == null || gameBoard == null) return;
+        if (gameBoard == null) return;
 
-        // Ignore input while the board is resolving or the level is over
-        if (tileSwapper.IsBusy || MoveManager.Instance.IsLevelEnded)
+        // Ignore input while the board is animating or the level is over
+        if (gameBoard.IsBusy || gameBoard.IsLevelOver)
         {
             selectedTile = null;
             return;
@@ -41,8 +41,6 @@ public class InputManager : MonoBehaviour
     }
 
     // Swaps the pressed tile with its neighbour in the direction of the drag.
-    // More forgiving than requiring the release point to be exactly on the
-    // neighbouring tile.
     void TrySwapInDragDirection()
     {
         Vector2 delta = GetMouseWorldPosition() - (Vector2)selectedTile.transform.position;
@@ -63,7 +61,7 @@ public class InputManager : MonoBehaviour
         Tile target = gameBoard.GetTileAt(selectedTile.col + dCol, selectedTile.row + dRow);
         if (target != null)
         {
-            tileSwapper.TrySwapTiles(selectedTile, target);
+            gameBoard.TrySwap(selectedTile, target);
         }
     }
 

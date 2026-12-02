@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 
@@ -20,11 +20,6 @@ public class GameManager : MonoBehaviour
 
     [Header("Victory Panel")]
     [SerializeField] private GameObject victoryPanel;
-
-    private int oneStarThreshold = 500;
-    private int twoStarThreshold = 700;
-    private int threeStarThreshold = 900;
-
 
     void Awake()
     {
@@ -52,7 +47,7 @@ public class GameManager : MonoBehaviour
     {
         //Get Final score
 
-        int finalScore = ScoreManager.Instance.GetScore();
+        int finalScore = GameBoard.Instance.Score;
 
         //Update UI
         finalScoreText.text = "Final Score: " + finalScore;
@@ -65,43 +60,15 @@ public class GameManager : MonoBehaviour
 
     public void ShowWinScreen()
     {
-        Debug.Log("=== ShowWinScreen STARTED ===");
+        // Score and stars come from the core (the score includes the leftover-moves bonus)
+        int finalScore = GameBoard.Instance.Score;
+        int stars = GameBoard.Instance.Stars;
 
-        int finalScore = ScoreManager.Instance.GetScore();
-        Debug.Log("Got final score: " + finalScore);
-        
-        
-        //Shows the threshhold for the scores
-        Debug.Log("Star thresholds - 1★: " + oneStarThreshold + " | 2★: " + twoStarThreshold + " | 3★: " + threeStarThreshold);
-
-        int stars = CalculateStars(finalScore);
-        Debug.Log("Calculated stars: " + stars);
-
-        // Update UI
         winScoreText.text = "Final Score: " + finalScore;
-        Debug.Log("Updated win score text");
-
         starsText.text = GetStarString(stars);
-        Debug.Log("Updated stars text");
 
-        // Hide game over panel
-        Debug.Log("Hiding game over panel...");
         gameOverPanel.SetActive(false);
-
-        // Show win panel
-        Debug.Log("Showing win panel...");
         winPanel.SetActive(true);
-
-        Debug.Log("=== ShowWinScreen COMPLETED ===");
-    }
-    
-
-    int CalculateStars(int score)
-    {
-        if (score >= threeStarThreshold) return 3;
-        if (score >= twoStarThreshold) return 2;
-        if (score >= oneStarThreshold) return 1;
-        return 0;
     }
 
     string GetStarString(int stars)
@@ -117,14 +84,6 @@ public class GameManager : MonoBehaviour
 
     
 
-    public void SetStarThreshold(int oneStar, int twoStar, int threeStar)
-    {
-        oneStarThreshold = oneStar;
-        twoStarThreshold = twoStar;
-        threeStarThreshold = threeStar;
-    }
-
-
     //Full restart (reloads scene) - for the actual restart button
     public void RestartGame()
     {
@@ -132,43 +91,11 @@ public class GameManager : MonoBehaviour
             UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
     }
 
-    //Resets game state without reloading scene - for next level
+    //Hides the end-of-level panels for the next level. LevelManager starts the new level on the board.
     public void ResetGameState()
     {
-        Debug.Log("🔄 Resetting game state for next level...");
-
-        // CRITICAL: Stop all cascades FIRST!
-        if (BoardRefiller.Instance != null)
-        {
-            BoardRefiller.Instance.StopRefilling();
-        }
-
-        if (MatchChecker.Instance != null)
-        {
-            MatchChecker.Instance.StopAllCoroutines();
-        }
-
-        // Hide all UI panels
         gameOverPanel.SetActive(false);
         winPanel.SetActive(false);
-
-        // Reset score
-        ScoreManager.Instance.ResetScore();
-
-        // Reset moves (will be set by level manager)
-        MoveManager.Instance.ResetMoves();
-
-        // Clear and regenerate board
-        if (GameBoard.Instance != null)
-        {
-            GameBoard.Instance.RegenerateBoard();
-        }
-        else
-        {
-            Debug.LogError("❌ GameBoard.Instance is null!");
-        }
-
-        Debug.Log("✅ Game state reset for next level");
     }
 
     void LoadNextLevel()
@@ -191,7 +118,7 @@ public class GameManager : MonoBehaviour
         else
         {
             // Fallback: If you haven't created VictoryPanel yet, use WinPanel
-            winScoreText.text = "ALL LEVELS COMPLETE! Final Score: " + ScoreManager.Instance.GetScore();
+            winScoreText.text = "ALL LEVELS COMPLETE! Final Score: " + GameBoard.Instance.Score;
             starsText.text = "🎉 YAAAY! 🎉";
             winPanel.SetActive(true);
             // Hide next level button since there are no more levels

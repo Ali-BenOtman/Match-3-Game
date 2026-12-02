@@ -94,13 +94,11 @@ public class LevelManager : MonoBehaviour
 
     void ApplyLevelSettings()
     {
-        MoveManager.Instance.SetTargetScore(currentLevel.targetScore);
-        MoveManager.Instance.SetMaxMoves(currentLevel.movesAllowed);
-        GameManager.Instance.SetStarThreshold(
-            currentLevel.oneStarScore,
-            currentLevel.twoStarScore,
-            currentLevel.threeStarScore
-        );
+        // The board builds a fresh game from this level's data (moves, goal, star scores)
+        if (GameBoard.Instance != null)
+        {
+            GameBoard.Instance.StartLevel(currentLevel);
+        }
 
         if (levelText != null)
         {
