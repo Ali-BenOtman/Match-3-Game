@@ -1,0 +1,111 @@
+using System.Collections.Generic;
+
+namespace Match3.Core
+{
+    /// <summary>
+    /// What happened on the board, in order. The core returns these and the Unity view plays them
+    /// as animation, so the rules never depend on animation timing.
+    /// </summary>
+    public abstract class BoardEvent
+    {
+    }
+
+    /// <summary>Two pieces swapped places and the swap was accepted.</summary>
+    public sealed class SwapEvent : BoardEvent
+    {
+        public readonly Pos A;
+        public readonly Pos B;
+
+        public SwapEvent(Pos a, Pos b)
+        {
+            A = a;
+            B = b;
+        }
+    }
+
+    /// <summary>A swap was tried and refused because it makes no match: slide forward and bounce back. The board is unchanged.</summary>
+    public sealed class InvalidSwapEvent : BoardEvent
+    {
+        public readonly Pos A;
+        public readonly Pos B;
+
+        public InvalidSwapEvent(Pos a, Pos b)
+        {
+            A = a;
+            B = b;
+        }
+    }
+
+    /// <summary>Pieces were cleared by matches. CascadeLevel is 0 for the player's own match, 1 for the first chain reaction, and so on.</summary>
+    public sealed class ClearEvent : BoardEvent
+    {
+        public readonly List<Pos> Cells;
+        public readonly List<Piece> Pieces;
+        public readonly int CascadeLevel;
+        public readonly int Points;
+
+        public ClearEvent(List<Pos> cells, List<Piece> pieces, int cascadeLevel, int points)
+        {
+            Cells = cells;
+            Pieces = pieces;
+            CascadeLevel = cascadeLevel;
+            Points = points;
+        }
+    }
+
+    /// <summary>An existing piece fell from one cell down to another.</summary>
+    public sealed class FallEvent : BoardEvent
+    {
+        public readonly Pos From;
+        public readonly Pos To;
+        public readonly Piece Piece;
+
+        public FallEvent(Pos from, Pos to, Piece piece)
+        {
+            From = from;
+            To = to;
+            Piece = piece;
+        }
+    }
+
+    /// <summary>A new piece appeared above the board (at StartRow, which is at or above the top row) and fell into cell At.</summary>
+    public sealed class SpawnEvent : BoardEvent
+    {
+        public readonly Pos At;
+        public readonly Piece Piece;
+        public readonly int StartRow;
+
+        public SpawnEvent(Pos at, Piece piece, int startRow)
+        {
+            At = at;
+            Piece = piece;
+            StartRow = startRow;
+        }
+    }
+
+    /// <summary>The board had no possible move and was shuffled. Holds the full new layout.</summary>
+    public sealed class ShuffleEvent : BoardEvent
+    {
+        public readonly List<Pos> Cells;
+        public readonly List<Piece> Pieces;
+
+        public ShuffleEvent(List<Pos> cells, List<Piece> pieces)
+        {
+            Cells = cells;
+            Pieces = pieces;
+        }
+    }
+
+    /// <summary>The level was won with moves left over; each leftover move gave bonus points.</summary>
+    public sealed class BonusEvent : BoardEvent
+    {
+        public readonly int MovesLeft;
+        public readonly int Points;
+
+        public BonusEvent(int movesLeft, int points)
+        {
+            MovesLeft = movesLeft;
+            Points = points;
+        }
+    }
+}
