@@ -1,20 +1,21 @@
+using System.Collections;
 using System.Collections.Generic;
+using Match3.Core;
+using PrimeTween;
 using UnityEngine;
 
 // GameBoard.cs
-// This manages the entire game board and all tiles
-// Phase 1: editor-only usings removed, the starting board has no ready-made
-// matches, and tiles can be shuffled.
-
+// The board VIEW. The rules live in Match3.Core (Match3Game). This class creates the tile
+// objects, sends the player's swaps to the core, and plays the events the core returns
+// as animation (swap, bounce back, clear, fall, spawn, shuffle).
 public class GameBoard : MonoBehaviour
 {
-    //SINGLETON PATTERN SO OTHER SCRIPTS CAN ACCESS THIS
+    // Singleton so the input and UI scripts can reach the board
     public static GameBoard Instance;
 
-    //SERIALIZED FIELDS - these appear in Unity Inspector so we can adjust them
     [Header("Board Settings")]
-    [SerializeField] public int width = 8;  // Board is 8 tiles wide
-    [SerializeField] public int height = 8; // Board is 8 tiles tall
+    [SerializeField] public int width = 8;
+    [SerializeField] public int height = 8;
 
     [Header("Tile Prefabs")]
     [SerializeField] private GameObject redTilePrefab;
@@ -23,9 +24,49 @@ public class GameBoard : MonoBehaviour
     [SerializeField] private GameObject yellowTilePrefab;
     [SerializeField] private GameObject purpleTilePrefab;
 
+    [Header("Animation (seconds)")]
+    [SerializeField] private float swapDuration = 0.15f;
+    [SerializeField] private float bounceDuration = 0.08f;
+    [SerializeField] private float clearDuration = 0.15f;
+    [SerializeField] private float fallBaseDuration = 0.12f;
+    [SerializeField] private float fallPerTileDuration = 0.06f;
+    [SerializeField] private float shuffleDuration = 0.4f;
+    [SerializeField] private float bonusPause = 0.5f;
+    [SerializeField] private float endOfLevelDelay = 0.4f;
+
     private const int TileTypeCount = 5;
 
-    private Tile[,] tiles; //2D array to store all tiles
+    private Match3Game game;
+    private Tile[,] tiles;
+    private bool busy;
+    private int displayedScore;
+    private int pendingTweens;
+
+    // True while a turn is being animated
+    public bool IsBusy
+    {
+        get { return busy; }
+    }
+
+    public bool IsLevelOver
+    {
+        get { return game != null && game.Status != LevelStatus.Playing; }
+    }
+
+    public int Score
+    {
+        get { return game != null ? game.Score : 0; }
+    }
+
+    public int MovesLeft
+    {
+        get { return game != null ? game.MovesLeft : 0; }
+    }
+
+    public int Stars
+    {
+        get { return game != null ? game.Stars : 0; }
+    }
 
     void Awake()
     {
@@ -39,111 +80,31 @@ public class GameBoard : MonoBehaviour
         }
     }
 
-    void Start()
+    // Starts (or restarts) a level: builds a fresh core game and the tiles to show it.
+    // Called by LevelManager. Call it only when no turn is being animated.
+    public void StartLevel(LevelData levelData)
     {
-        CreateBoard();
-    }
+        StopAllCoroutines();
+        busy = false;
+        pendingTweens = 0;
 
-    void CreateBoard()
-    {
+        DestroyAllTiles();
+
+        LevelConfig config = levelData.ToConfig(width, height, TileTypeCount);
+        game = new Match3Game(config, new XorShiftRandom(UnityEngine.Random.Range(1, int.MaxValue)));
+
         tiles = new Tile[width, height];
-
-        // x is the outer loop, so (x-1, y) and (x, y-1) already exist when
-        // (x, y) is created. CreateTile relies on that to avoid starting matches.
-        for (int x = 0; x < width; x++)
+        for (int col = 0; col < width; col++)
         {
-            for (int y = 0; y < height; y++)
+            for (int row = 0; row < height; row++)
             {
-                CreateTile(x, y);
-            }
-        }
-    }
-
-    void CreateTile(int x, int y)
-    {
-        TileType type = GetSafeTileType(x, y);
-        GameObject prefabToUse = GetPrefabForType(type);
-
-        GameObject tileObject = Instantiate(prefabToUse, transform);
-        Tile tile = tileObject.GetComponent<Tile>();
-
-        tile.Initialize(y, x, type);
-        tiles[x, y] = tile;
-        tileObject.name = "Tile( " + x + ", " + y + ")";
-    }
-
-    // Picks a random type that does not complete a 3-in-a-row with the two
-    // tiles to the left or the two tiles below.
-    TileType GetSafeTileType(int x, int y)
-    {
-        List<TileType> valid = new List<TileType>();
-
-        for (int i = 0; i < TileTypeCount; i++)
-        {
-            TileType candidate = (TileType)i;
-
-            bool horizontal = x >= 2
-                && tiles[x - 1, y] != null && tiles[x - 2, y] != null
-                && tiles[x - 1, y].tileType == candidate
-                && tiles[x - 2, y].tileType == candidate;
-
-            bool vertical = y >= 2
-                && tiles[x, y - 1] != null && tiles[x, y - 2] != null
-                && tiles[x, y - 1].tileType == candidate
-                && tiles[x, y - 2].tileType == candidate;
-
-            if (!horizontal && !vertical)
-            {
-                valid.Add(candidate);
+                tiles[col, row] = CreateTile(col, row, game.Board.Get(col, row).Color, row);
             }
         }
 
-        return valid[Random.Range(0, valid.Count)];
-    }
-
-    TileType GetRandomTileType()
-    {
-        return (TileType)Random.Range(0, TileTypeCount);
-    }
-
-    GameObject GetPrefabForType(TileType type)
-    {
-        switch (type)
-        {
-            case TileType.Red:
-                return redTilePrefab;
-            case TileType.Green:
-                return greenTilePrefab;
-            case TileType.Blue:
-                return blueTilePrefab;
-            case TileType.Purple:
-                return purpleTilePrefab;
-            case TileType.Yellow:
-                return yellowTilePrefab;
-            default:
-                return redTilePrefab;
-        }
-    }
-
-    // Swaps two tiles in the grid and on screen. Calling it again with the
-    // same two tiles swaps them back.
-    public void SwapTiles(Tile tile1, Tile tile2)
-    {
-        int tile1X = tile1.col;
-        int tile1Y = tile1.row;
-        int tile2X = tile2.col;
-        int tile2Y = tile2.row;
-
-        tiles[tile1X, tile1Y] = tile2;
-        tiles[tile2X, tile2Y] = tile1;
-
-        tile1.row = tile2Y;
-        tile1.col = tile2X;
-        tile2.row = tile1Y;
-        tile2.col = tile1X;
-
-        tile1.transform.position = new Vector3(tile1.col, tile1.row, 0);
-        tile2.transform.position = new Vector3(tile2.col, tile2.row, 0);
+        displayedScore = 0;
+        ShowScore();
+        ShowMoves();
     }
 
     public Tile GetTileAt(int col, int row)
@@ -155,98 +116,310 @@ public class GameBoard : MonoBehaviour
         return null;
     }
 
-    public void RemoveTile(Tile tile)
+    // Asks the core to swap two neighbouring tiles. The core decides if the swap is allowed;
+    // this class animates whatever happened.
+    public void TrySwap(Tile a, Tile b)
     {
-        if (tile == null || tiles == null) return;
+        if (busy || game == null || a == null || b == null) return;
 
-        // Only clear the cell if it still holds this tile
-        if (tiles[tile.col, tile.row] == tile)
+        TurnResult result = game.TrySwap(new Pos(a.col, a.row), new Pos(b.col, b.row));
+        if (result.Events.Count == 0) return; // refused without anything to show
+
+        busy = true;
+        if (result.Accepted) ShowMoves();
+        StartCoroutine(PlayTurn(result));
+    }
+
+    // ---------- playing the events ----------
+
+    IEnumerator PlayTurn(TurnResult result)
+    {
+        List<BoardEvent> events = result.Events;
+        int i = 0;
+
+        while (i < events.Count)
         {
-            tiles[tile.col, tile.row] = null;
+            BoardEvent e = events[i];
+
+            SwapEvent swap = e as SwapEvent;
+            InvalidSwapEvent invalid = e as InvalidSwapEvent;
+            ClearEvent clear = e as ClearEvent;
+            ShuffleEvent shuffle = e as ShuffleEvent;
+            BonusEvent bonus = e as BonusEvent;
+
+            if (swap != null)
+            {
+                yield return StartCoroutine(PlaySwap(swap.A, swap.B));
+                i++;
+            }
+            else if (invalid != null)
+            {
+                yield return StartCoroutine(PlayInvalidSwap(invalid.A, invalid.B));
+                i++;
+            }
+            else if (clear != null)
+            {
+                displayedScore += clear.Points;
+                ShowScore();
+                yield return StartCoroutine(PlayClear(clear));
+                i++;
+            }
+            else if (e is FallEvent || e is SpawnEvent)
+            {
+                // Everything that falls or spawns after a clear moves at the same time
+                int start = i;
+                while (i < events.Count && (events[i] is FallEvent || events[i] is SpawnEvent)) i++;
+                yield return StartCoroutine(PlaySettle(events, start, i));
+            }
+            else if (shuffle != null)
+            {
+                yield return StartCoroutine(PlayShuffle(shuffle));
+                i++;
+            }
+            else if (bonus != null)
+            {
+                displayedScore += bonus.Points;
+                ShowScore();
+                yield return new WaitForSeconds(bonusPause);
+                i++;
+            }
+            else
+            {
+                i++;
+            }
         }
-        Destroy(tile.gameObject);
+
+        displayedScore = game.Score;
+        ShowScore();
+
+        if (game.Status != LevelStatus.Playing)
+        {
+            yield return new WaitForSeconds(endOfLevelDelay);
+            if (game.Status == LevelStatus.Won)
+            {
+                GameManager.Instance.ShowWinScreen();
+            }
+            else
+            {
+                GameManager.Instance.ShowGameOver();
+            }
+        }
+
+        busy = false;
     }
 
-    public void MoveTile(Tile tile, int newCol, int newRow)
+    IEnumerator PlaySwap(Pos a, Pos b)
     {
-        tiles[tile.col, tile.row] = null;
+        Tile tileA = tiles[a.Col, a.Row];
+        Tile tileB = tiles[b.Col, b.Row];
 
-        tile.col = newCol;
-        tile.row = newRow;
+        tiles[a.Col, a.Row] = tileB;
+        tiles[b.Col, b.Row] = tileA;
+        tileA.col = b.Col;
+        tileA.row = b.Row;
+        tileB.col = a.Col;
+        tileB.row = a.Row;
 
-        tiles[newCol, newRow] = tile;
-        tile.transform.position = new Vector3(newCol, newRow, 0);
+        MoveTo(tileA, CellPosition(b.Col, b.Row), swapDuration, Ease.InOutSine);
+        MoveTo(tileB, CellPosition(a.Col, a.Row), swapDuration, Ease.InOutSine);
+        yield return StartCoroutine(WaitForTweens());
     }
 
-    public void SpawnTileAt(int col, int row)
+    // The swap makes no match: the tiles slide towards each other, then bounce back. Nothing changes in the grid.
+    IEnumerator PlayInvalidSwap(Pos a, Pos b)
     {
-        TileType type = GetRandomTileType();
-        GameObject prefabToUse = GetPrefabForType(type);
+        Tile tileA = tiles[a.Col, a.Row];
+        Tile tileB = tiles[b.Col, b.Row];
+        Vector3 posA = CellPosition(a.Col, a.Row);
+        Vector3 posB = CellPosition(b.Col, b.Row);
+        Vector3 nudge = (posB - posA) * 0.3f;
 
-        GameObject tileObject = Instantiate(prefabToUse, transform);
+        MoveTo(tileA, posA + nudge, bounceDuration, Ease.InOutSine);
+        MoveTo(tileB, posB - nudge, bounceDuration, Ease.InOutSine);
+        yield return StartCoroutine(WaitForTweens());
+
+        MoveTo(tileA, posA, bounceDuration, Ease.InOutSine);
+        MoveTo(tileB, posB, bounceDuration, Ease.InOutSine);
+        yield return StartCoroutine(WaitForTweens());
+    }
+
+    IEnumerator PlayClear(ClearEvent clear)
+    {
+        foreach (Pos cell in clear.Cells)
+        {
+            Tile tile = tiles[cell.Col, cell.Row];
+            if (tile == null) continue;
+
+            tiles[cell.Col, cell.Row] = null;
+            pendingTweens++;
+            Tween.Scale(tile.transform, 0f, clearDuration).OnComplete(() =>
+            {
+                pendingTweens--;
+                if (tile != null) Destroy(tile.gameObject);
+            });
+        }
+
+        yield return StartCoroutine(WaitForTweens());
+    }
+
+    IEnumerator PlaySettle(List<BoardEvent> events, int start, int end)
+    {
+        for (int k = start; k < end; k++)
+        {
+            FallEvent fall = events[k] as FallEvent;
+            SpawnEvent spawn = events[k] as SpawnEvent;
+
+            if (fall != null)
+            {
+                Tile tile = tiles[fall.From.Col, fall.From.Row];
+                tiles[fall.To.Col, fall.To.Row] = tile;
+                tiles[fall.From.Col, fall.From.Row] = null;
+                tile.col = fall.To.Col;
+                tile.row = fall.To.Row;
+
+                int distance = fall.From.Row - fall.To.Row;
+                MoveTo(tile, CellPosition(fall.To.Col, fall.To.Row), FallDuration(distance), Ease.OutBack);
+            }
+            else if (spawn != null)
+            {
+                Tile tile = CreateTile(spawn.At.Col, spawn.At.Row, spawn.Piece.Color, spawn.StartRow);
+                tiles[spawn.At.Col, spawn.At.Row] = tile;
+
+                int distance = spawn.StartRow - spawn.At.Row;
+                MoveTo(tile, CellPosition(spawn.At.Col, spawn.At.Row), FallDuration(distance), Ease.OutBack);
+            }
+        }
+
+        yield return StartCoroutine(WaitForTweens());
+    }
+
+    // The board had no possible move. Existing tiles slide to their new cells. If the core had to
+    // generate a different set of colours, the missing tiles pop in and the extra ones are removed.
+    IEnumerator PlayShuffle(ShuffleEvent shuffle)
+    {
+        List<Tile>[] pool = new List<Tile>[TileTypeCount];
+        for (int c = 0; c < TileTypeCount; c++) pool[c] = new List<Tile>();
+
+        for (int col = 0; col < width; col++)
+        {
+            for (int row = 0; row < height; row++)
+            {
+                Tile tile = tiles[col, row];
+                if (tile != null) pool[(int)tile.tileType].Add(tile);
+                tiles[col, row] = null;
+            }
+        }
+
+        for (int k = 0; k < shuffle.Cells.Count; k++)
+        {
+            Pos cell = shuffle.Cells[k];
+            int color = shuffle.Pieces[k].Color;
+            List<Tile> available = pool[color];
+            Tile tile;
+
+            if (available.Count > 0)
+            {
+                tile = available[available.Count - 1];
+                available.RemoveAt(available.Count - 1);
+            }
+            else
+            {
+                tile = CreateTile(cell.Col, cell.Row, color, cell.Row);
+                tile.transform.localScale = Vector3.zero;
+                Tween.Scale(tile.transform, 1f, shuffleDuration);
+            }
+
+            tiles[cell.Col, cell.Row] = tile;
+            tile.col = cell.Col;
+            tile.row = cell.Row;
+            MoveTo(tile, CellPosition(cell.Col, cell.Row), shuffleDuration, Ease.InOutSine);
+        }
+
+        for (int c = 0; c < TileTypeCount; c++)
+        {
+            foreach (Tile leftover in pool[c]) Destroy(leftover.gameObject);
+        }
+
+        yield return StartCoroutine(WaitForTweens());
+    }
+
+    // ---------- helpers ----------
+
+    void MoveTo(Tile tile, Vector3 target, float duration, Ease ease)
+    {
+        pendingTweens++;
+        Tween.Position(tile.transform, target, duration, ease).OnComplete(() => pendingTweens--);
+    }
+
+    IEnumerator WaitForTweens()
+    {
+        while (pendingTweens > 0) yield return null;
+    }
+
+    float FallDuration(int distance)
+    {
+        return fallBaseDuration + fallPerTileDuration * distance;
+    }
+
+    static Vector3 CellPosition(int col, int row)
+    {
+        return new Vector3(col, row, 0f);
+    }
+
+    Tile CreateTile(int col, int row, int color, int startRow)
+    {
+        GameObject tileObject = Instantiate(GetPrefabForColor(color), transform);
         Tile tile = tileObject.GetComponent<Tile>();
 
-        tile.Initialize(row, col, type);
-        tiles[col, row] = tile;
+        tile.Initialize(row, col, (TileType)color);
+        tile.transform.position = CellPosition(col, startRow);
         tileObject.name = "Tile (" + col + ", " + row + ")";
+        return tile;
     }
 
-    // Randomly rearranges the existing tiles. Only call this on a full board.
-    // Tiles are moved, not recoloured, so each tile keeps its own sprite.
-    public void ShuffleTiles()
+    void DestroyAllTiles()
     {
-        List<Tile> all = new List<Tile>();
-        for (int x = 0; x < width; x++)
+        if (tiles == null) return;
+
+        for (int col = 0; col < width; col++)
         {
-            for (int y = 0; y < height; y++)
+            for (int row = 0; row < height; row++)
             {
-                if (tiles[x, y] != null) all.Add(tiles[x, y]);
-            }
-        }
-
-        if (all.Count != width * height) return;
-
-        for (int i = all.Count - 1; i > 0; i--)
-        {
-            int j = Random.Range(0, i + 1);
-            Tile temp = all[i];
-            all[i] = all[j];
-            all[j] = temp;
-        }
-
-        int index = 0;
-        for (int x = 0; x < width; x++)
-        {
-            for (int y = 0; y < height; y++)
-            {
-                Tile tile = all[index++];
-                tiles[x, y] = tile;
-                tile.col = x;
-                tile.row = y;
-                tile.transform.position = new Vector3(x, y, 0);
-            }
-        }
-    }
-
-    public void RegenerateBoard()
-    {
-        StopAllCoroutines();
-
-        if (tiles != null)
-        {
-            for (int x = 0; x < width; x++)
-            {
-                for (int y = 0; y < height; y++)
+                if (tiles[col, row] != null)
                 {
-                    if (tiles[x, y] != null)
-                    {
-                        Destroy(tiles[x, y].gameObject);
-                        tiles[x, y] = null;
-                    }
+                    Destroy(tiles[col, row].gameObject);
+                    tiles[col, row] = null;
                 }
             }
         }
+    }
 
-        CreateBoard();
+    GameObject GetPrefabForColor(int color)
+    {
+        switch ((TileType)color)
+        {
+            case TileType.Red:
+                return redTilePrefab;
+            case TileType.Blue:
+                return blueTilePrefab;
+            case TileType.Green:
+                return greenTilePrefab;
+            case TileType.Yellow:
+                return yellowTilePrefab;
+            case TileType.Purple:
+                return purpleTilePrefab;
+            default:
+                return redTilePrefab;
+        }
+    }
+
+    void ShowScore()
+    {
+        if (ScoreManager.Instance != null) ScoreManager.Instance.ShowScore(displayedScore);
+    }
+
+    void ShowMoves()
+    {
+        if (MoveManager.Instance != null) MoveManager.Instance.ShowMoves(game.MovesLeft);
     }
 }

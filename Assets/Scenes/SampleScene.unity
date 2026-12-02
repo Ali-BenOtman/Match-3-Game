@@ -1448,8 +1448,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3036ac63e3a4f8b41b69a4752dfdc63f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ScoreManager
-  pointsPerTile: 10
-  comboMultiplier: 2
   scoreText: {fileID: 1797182582}
 --- !u!4 &1183218396
 Transform:
@@ -1478,9 +1476,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9de89ea21b609fb4c94785dbacc17ec3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MoveManager
-  startingMoves: 10
   movesText: {fileID: 287614214}
-  targetScore: 850
 --- !u!1 &1199842151
 GameObject:
   m_ObjectHideFlags: 0
@@ -2313,8 +2309,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1700525307}
   - component: {fileID: 1700525306}
-  - component: {fileID: 1700525308}
-  - component: {fileID: 1700525309}
   m_Layer: 0
   m_Name: GameBoard
   m_TagString: Untagged
@@ -2341,6 +2335,14 @@ MonoBehaviour:
   greenTilePrefab: {fileID: 4039792208413353610, guid: 97828e5343b1a684196526708e83226e, type: 3}
   yellowTilePrefab: {fileID: 2501700644210968769, guid: 34e6c596d4eebbe4ea41c07b587acf99, type: 3}
   purpleTilePrefab: {fileID: 151426635277245648, guid: aee8245fe49967743a500b19774a43e2, type: 3}
+  swapDuration: 0.15
+  bounceDuration: 0.08
+  clearDuration: 0.15
+  fallBaseDuration: 0.12
+  fallPerTileDuration: 0.06
+  shuffleDuration: 0.4
+  bonusPause: 0.5
+  endOfLevelDelay: 0.4
 --- !u!4 &1700525307
 Transform:
   m_ObjectHideFlags: 0
@@ -2356,30 +2358,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1700525308
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1700525305}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aca780e1aeae12e40beba23849f968ab, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MatchChecker
---- !u!114 &1700525309
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1700525305}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cacf13dde5c9ed44fbd2136f4140d745, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BoardRefiller
 --- !u!1 &1702905344
 GameObject:
   m_ObjectHideFlags: 0
@@ -2659,7 +2637,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1770691204}
   - component: {fileID: 1770691203}
-  - component: {fileID: 1770691205}
   m_Layer: 0
   m_Name: InputManager
   m_TagString: Untagged
@@ -2679,6 +2656,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 982305604be27eb4593e4fbb7ef795e9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InputManager
+  minDragDistance: 0.3
 --- !u!4 &1770691204
 Transform:
   m_ObjectHideFlags: 0
@@ -2694,18 +2672,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1770691205
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1770691202}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 49132d0b3ff0cd14f8f249ed39c6ba07, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TileSwapper
 --- !u!1 &1797182580
 GameObject:
   m_ObjectHideFlags: 0
