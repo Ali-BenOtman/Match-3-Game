@@ -14,8 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LevelData
   levelNumber: 2
   levelName: '"Level 2"'
-  targetScore: 15
-  movesAllowed: 800
+  targetScore: 800
+  movesAllowed: 15
+  goals:
+  - kind: 1
+    color: 0
+    amount: 15
+  - kind: 0
+    color: 0
+    amount: 400
   oneStarScore: 800
   twoStarScore: 1000
   threeStarScore: 1200

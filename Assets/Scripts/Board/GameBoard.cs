@@ -24,6 +24,9 @@ public class GameBoard : MonoBehaviour
     [SerializeField] private GameObject yellowTilePrefab;
     [SerializeField] private GameObject purpleTilePrefab;
 
+    [Header("HUD")]
+    [SerializeField] private GoalHud goalHud;
+
     [Header("Animation (seconds)")]
     [SerializeField] private float swapDuration = 0.15f;
     [SerializeField] private float bounceDuration = 0.08f;
@@ -43,6 +46,7 @@ public class GameBoard : MonoBehaviour
     private bool busy;
     private int displayedScore;
     private int pendingTweens;
+    private int[] shownProgress = new int[0]; // goal progress as the player has seen it so far
 
     // True while a turn is being animated
     public bool IsBusy
@@ -106,8 +110,10 @@ public class GameBoard : MonoBehaviour
         }
 
         displayedScore = 0;
+        shownProgress = new int[game.Goals.Count];
         ShowScore();
         ShowMoves();
+        ShowGoals();
     }
 
     public Tile GetTileAt(int col, int row)
@@ -164,6 +170,8 @@ public class GameBoard : MonoBehaviour
             {
                 displayedScore += clear.Points;
                 ShowScore();
+                CountCleared(clear);
+                ShowGoals();
                 yield return StartCoroutine(PlayClear(clear));
                 i++;
             }
@@ -194,10 +202,16 @@ public class GameBoard : MonoBehaviour
             }
             else if (bonus != null)
             {
-                displayedScore += bonus.Points;
-                ShowScore();
+                // The leftover moves are used up: the HUD shows 0, then the pieces turn into specials
+                ShowMoves();
                 yield return new WaitForSeconds(bonusPause);
                 i++;
+            }
+            else if (e is PieceChangedEvent)
+            {
+                int start = i;
+                while (i < events.Count && events[i] is PieceChangedEvent) i++;
+                yield return StartCoroutine(PlayPieceChanges(events, start, i));
             }
             else
             {
@@ -207,6 +221,8 @@ public class GameBoard : MonoBehaviour
 
         displayedScore = game.Score;
         ShowScore();
+        for (int g = 0; g < shownProgress.Length; g++) shownProgress[g] = game.Goals[g].Progress;
+        ShowGoals();
 
         if (game.Status != LevelStatus.Playing)
         {
@@ -293,6 +309,24 @@ public class GameBoard : MonoBehaviour
             }
 
             SpawnActivationEffect(activation);
+        }
+
+        yield return StartCoroutine(WaitForTweens());
+    }
+
+    // Leftover moves turn existing tiles into specials: the tile keeps its place and gets the special's picture.
+    IEnumerator PlayPieceChanges(List<BoardEvent> events, int start, int end)
+    {
+        for (int k = start; k < end; k++)
+        {
+            PieceChangedEvent change = (PieceChangedEvent)events[k];
+            Tile tile = tiles[change.At.Col, change.At.Row];
+            if (tile == null) continue;
+
+            AddSpecialMark(tile, change.Piece.Special);
+            tile.transform.localScale = Vector3.one * 0.6f;
+            pendingTweens++;
+            Tween.Scale(tile.transform, 1f, specialPopDuration).OnComplete(() => pendingTweens--);
         }
 
         yield return StartCoroutine(WaitForTweens());
@@ -574,6 +608,40 @@ public class GameBoard : MonoBehaviour
     void ShowScore()
     {
         if (ScoreManager.Instance != null) ScoreManager.Instance.ShowScore(displayedScore);
+    }
+
+    // Adds the pieces of a clear to the collect goals, so the counters move while tiles pop
+    void CountCleared(ClearEvent clear)
+    {
+        for (int g = 0; g < shownProgress.Length; g++)
+        {
+            Goal goal = game.Goals[g];
+            if (goal.Kind != GoalKind.CollectColor) continue;
+
+            foreach (Piece piece in clear.Pieces)
+                if (piece.Color == goal.Color) shownProgress[g]++;
+        }
+    }
+
+    void ShowGoals()
+    {
+        if (goalHud == null || game == null) return;
+
+        var text = new System.Text.StringBuilder();
+        for (int g = 0; g < game.Goals.Count; g++)
+        {
+            Goal goal = game.Goals[g];
+            int progress = goal.Kind == GoalKind.Score ? displayedScore : shownProgress[g];
+            progress = Mathf.Min(progress, goal.Target);
+
+            if (g > 0) text.Append("\n");
+            if (goal.Kind == GoalKind.Score)
+                text.Append("Score ").Append(progress).Append(" / ").Append(goal.Target);
+            else
+                text.Append("Collect ").Append((TileType)goal.Color).Append(" ").Append(progress).Append(" / ").Append(goal.Target);
+            if (progress >= goal.Target) text.Append("  (done)");
+        }
+        goalHud.Show(text.ToString());
     }
 
     void ShowMoves()
