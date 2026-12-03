@@ -217,6 +217,40 @@ namespace Match3.Tests
         // ---- many random games ----
 
         [Test]
+        public void RandomWinsWithLeftoverMovesSettleOnAFullBoard()
+        {
+            int wonWithBonus = 0;
+            for (int seed = 1; seed <= 60; seed++)
+            {
+                var config = Scenarios.Level(new Board(8, 8, 5), 30, GoalSpec.Score(100));
+                config.RefillAvoidMatchPercent = 70;
+                var game = new Match3Game(config, new XorShiftRandom(seed));
+                var pick = new XorShiftRandom(seed + 900);
+
+                while (game.Status == LevelStatus.Playing)
+                {
+                    TurnResult result = null;
+                    for (int tries = 0; tries < 400 && (result == null || !result.Accepted); tries++)
+                    {
+                        var a = new Pos(pick.Next(8), pick.Next(8));
+                        var b = pick.Next(2) == 0 ? new Pos(a.Col + 1, a.Row) : new Pos(a.Col, a.Row + 1);
+                        result = game.TrySwap(a, b);
+                    }
+                    Assert.IsTrue(result != null && result.Accepted);
+                }
+
+                Assert.AreEqual(LevelStatus.Won, game.Status);
+                Assert.AreEqual(0, game.MovesLeft, "leftover moves are all cashed in, seed " + seed);
+                Assert.IsFalse(MatchFinder.HasAnyMatch(game.Board), "match left on the board, seed " + seed);
+                for (int col = 0; col < 8; col++)
+                    for (int row = 0; row < 8; row++)
+                        Assert.IsFalse(game.Board.Get(col, row).IsEmpty, "empty cell, seed " + seed);
+                if (game.Stars >= 1) wonWithBonus++;
+            }
+            Assert.AreEqual(60, wonWithBonus);
+        }
+
+        [Test]
         public void RandomGamesWithSpecialsAlwaysSettleOnAFullBoard()
         {
             int specialsSpawned = 0;

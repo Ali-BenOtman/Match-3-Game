@@ -58,20 +58,27 @@ namespace Match3.Tests
         }
 
         [Test]
-        public void LeftoverMovesGiveBonusPointsAndStarsAreCountedAfterIt()
+        public void LeftoverMovesBecomeSpecialsThatFireAndStarsAreCountedAfterThem()
         {
             Match3Game game = SimpleGame(5, GoalSpec.Score(30));
 
             TurnResult result = PlaySimpleSwap(game);
 
-            // 30 points from the match, then 4 leftover moves at 100 each.
-            Assert.AreEqual(430, game.Score);
-            Assert.AreEqual(430, result.PointsGained);
-            Assert.AreEqual(1, TestBoard.CountOf<BonusEvent>(result.Events));
+            Assert.AreEqual(LevelStatus.Won, result.Status);
+            Assert.AreEqual(0, game.MovesLeft);
             var bonus = TestBoard.FirstOf<BonusEvent>(result.Events);
             Assert.AreEqual(4, bonus.MovesLeft);
-            Assert.AreEqual(400, bonus.Points);
-            Assert.AreEqual(3, game.Stars); // 430 is above the 300 threshold
+            Assert.AreEqual(4, TestBoard.CountOf<PieceChangedEvent>(result.Events));
+            Assert.IsTrue(TestBoard.CountOf<ActivationEvent>(result.Events) >= 4, "every special should fire");
+            Assert.IsTrue(game.Score > 30, "the fired specials should add points");
+            Assert.AreEqual(game.Score, result.PointsGained);
+
+            int expectedStars = game.Score >= 300 ? 3 : game.Score >= 200 ? 2 : 1;
+            Assert.AreEqual(expectedStars, game.Stars);
+            Assert.IsFalse(MatchFinder.HasAnyMatch(game.Board));
+            for (int col = 0; col < game.Board.Width; col++)
+                for (int row = 0; row < game.Board.Height; row++)
+                    Assert.IsFalse(game.Board.Get(col, row).IsEmpty);
         }
 
         [Test]
@@ -106,19 +113,31 @@ namespace Match3.Tests
             TurnResult result = PlayCascadeSwap(game);
 
             Assert.AreEqual(LevelStatus.Won, result.Status);
-            Assert.AreEqual(75 + 4 * 100, game.Score);
+            // The player's own turn earned 30 + 45 points; the cashed-in leftover moves only add to that.
+            int turnPoints = 0;
+            int clears = 0;
+            foreach (BoardEvent e in result.Events)
+            {
+                var clear = e as ClearEvent;
+                if (clear == null || clears >= 2) continue;
+                turnPoints += clear.Points;
+                clears++;
+            }
+            Assert.AreEqual(75, turnPoints);
+            Assert.IsTrue(game.Score >= 75);
         }
 
         [Test]
-        public void TwoStarsWhenScoreReachesTheSecondThreshold()
+        public void StarsFollowTheFinalScoreAfterLeftoverMovesAreCashedIn()
         {
             Match3Game game = CascadeGame(3, GoalSpec.Score(60));
 
             PlayCascadeSwap(game);
 
-            // 75 points plus 2 leftover moves at 100 = 275: above 200, below 300.
-            Assert.AreEqual(275, game.Score);
-            Assert.AreEqual(2, game.Stars);
+            // thresholds in the test level: 200 for two stars, 300 for three
+            int expected = game.Score >= 300 ? 3 : game.Score >= 200 ? 2 : 1;
+            Assert.AreEqual(expected, game.Stars);
+            Assert.IsTrue(game.Score >= 75);
         }
 
         [Test]

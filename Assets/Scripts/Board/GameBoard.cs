@@ -194,10 +194,16 @@ public class GameBoard : MonoBehaviour
             }
             else if (bonus != null)
             {
-                displayedScore += bonus.Points;
-                ShowScore();
+                // The leftover moves are used up: the HUD shows 0, then the pieces turn into specials
+                ShowMoves();
                 yield return new WaitForSeconds(bonusPause);
                 i++;
+            }
+            else if (e is PieceChangedEvent)
+            {
+                int start = i;
+                while (i < events.Count && events[i] is PieceChangedEvent) i++;
+                yield return StartCoroutine(PlayPieceChanges(events, start, i));
             }
             else
             {
@@ -293,6 +299,24 @@ public class GameBoard : MonoBehaviour
             }
 
             SpawnActivationEffect(activation);
+        }
+
+        yield return StartCoroutine(WaitForTweens());
+    }
+
+    // Leftover moves turn existing tiles into specials: the tile keeps its place and gets the special's picture.
+    IEnumerator PlayPieceChanges(List<BoardEvent> events, int start, int end)
+    {
+        for (int k = start; k < end; k++)
+        {
+            PieceChangedEvent change = (PieceChangedEvent)events[k];
+            Tile tile = tiles[change.At.Col, change.At.Row];
+            if (tile == null) continue;
+
+            AddSpecialMark(tile, change.Piece.Special);
+            tile.transform.localScale = Vector3.one * 0.6f;
+            pendingTweens++;
+            Tween.Scale(tile.transform, 1f, specialPopDuration).OnComplete(() => pendingTweens--);
         }
 
         yield return StartCoroutine(WaitForTweens());

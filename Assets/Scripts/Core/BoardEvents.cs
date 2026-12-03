@@ -127,16 +127,30 @@ namespace Match3.Core
         }
     }
 
-    /// <summary>The level was won with moves left over; each leftover move gave bonus points.</summary>
+    /// <summary>An existing piece turned into a special piece (used when leftover moves are cashed in). Same cell, new piece.</summary>
+    public sealed class PieceChangedEvent : BoardEvent
+    {
+        public readonly Pos At;
+        public readonly Piece Piece;
+
+        public PieceChangedEvent(Pos at, Piece piece)
+        {
+            At = at;
+            Piece = piece;
+        }
+    }
+
+    /// <summary>
+    /// The level was won with moves left over. Each leftover move turns a piece into a special (see
+    /// <see cref="PieceChangedEvent"/>) and the specials then fire. Points come from those clears, not from this event.
+    /// </summary>
     public sealed class BonusEvent : BoardEvent
     {
         public readonly int MovesLeft;
-        public readonly int Points;
 
-        public BonusEvent(int movesLeft, int points)
+        public BonusEvent(int movesLeft)
         {
             MovesLeft = movesLeft;
-            Points = points;
         }
     }
 }

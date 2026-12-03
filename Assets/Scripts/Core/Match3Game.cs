@@ -35,11 +35,12 @@ namespace Match3.Core
     /// a swap must be adjacent and make a match (else it is refused and costs nothing);
     /// an accepted swap costs a move; matches clear, pieces fall, new ones spawn, and chain reactions repeat;
     /// only when the board has settled are the goals checked: all complete = Won, no moves left = Lost.
-    /// A win with moves left adds a bonus per leftover move. Stars are counted after the bonus.
+    /// A win with moves left turns each leftover move into a special piece that fires; stars are counted after that.
     /// </summary>
     public sealed class Match3Game
     {
         private const int MaxCascadeSteps = 1000;
+        private const int MaxLeftoverFirings = 100;
 
         private readonly LevelConfig config;
         private readonly IRandom random;
@@ -265,18 +266,74 @@ namespace Match3.Core
             if (allComplete)
             {
                 Status = LevelStatus.Won;
-                if (MovesLeft > 0)
-                {
-                    int bonus = MovesLeft * config.Rules.BonusPerLeftoverMove;
-                    Score += bonus;
-                    events.Add(new BonusEvent(MovesLeft, bonus));
-                }
+                if (MovesLeft > 0) CashInLeftoverMoves(events);
                 Stars = CountStars();
             }
             else if (MovesLeft == 0)
             {
                 Status = LevelStatus.Lost;
             }
+        }
+
+        /// <summary>
+        /// Each leftover move turns a random plain piece into a rocket or bomb. Then every special on the board
+        /// fires, one after another, with the usual clears, chains and points. Stars are counted after this.
+        /// </summary>
+        private void CashInLeftoverMoves(List<BoardEvent> events)
+        {
+            int moves = MovesLeft;
+            MovesLeft = 0;
+            events.Add(new BonusEvent(moves));
+
+            var candidates = new List<Pos>();
+            for (int col = 0; col < Board.Width; col++)
+                for (int row = 0; row < Board.Height; row++)
+                    if (Board.Get(col, row).CanMatch && !Board.Get(col, row).IsSpecial) candidates.Add(new Pos(col, row));
+
+            int count = Math.Min(moves, candidates.Count);
+            for (int i = 0; i < count; i++)
+            {
+                int index = random.Next(candidates.Count);
+                Pos at = candidates[index];
+                candidates.RemoveAt(index);
+
+                var piece = new Piece(Board.Get(at).Color, LeftoverSpecial(random.Next(3)));
+                Board.Set(at, piece);
+                events.Add(new PieceChangedEvent(at, piece));
+            }
+
+            for (int guard = 0; guard < MaxLeftoverFirings; guard++)
+            {
+                Pos at;
+                if (!TryFindSpecial(out at)) break;
+
+                var fire = new List<Activation> { new Activation(at, SpecialEffects.PickMostCommon) };
+                ResolveCascades(events, fire, new Pos(-1, -1), new Pos(-1, -1));
+            }
+        }
+
+        private static SpecialKind LeftoverSpecial(int roll)
+        {
+            if (roll == 0) return SpecialKind.RocketRow;
+            if (roll == 1) return SpecialKind.RocketColumn;
+            return SpecialKind.Bomb;
+        }
+
+        private bool TryFindSpecial(out Pos found)
+        {
+            for (int col = 0; col < Board.Width; col++)
+            {
+                for (int row = 0; row < Board.Height; row++)
+                {
+                    if (Board.Get(col, row).IsSpecial)
+                    {
+                        found = new Pos(col, row);
+                        return true;
+                    }
+                }
+            }
+            found = new Pos(-1, -1);
+            return false;
         }
 
         private int CountStars()

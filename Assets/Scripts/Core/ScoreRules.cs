@@ -6,7 +6,6 @@ namespace Match3.Core
         public int PointsPerTile = 10;
         /// <summary>Extra percent per cascade step: 50 means the first chain reaction is worth 150%, the second 200%.</summary>
         public int CascadeBonusPercent = 50;
-        public int BonusPerLeftoverMove = 100;
 
         public int PointsForClear(int tiles, int cascadeLevel)
         {
