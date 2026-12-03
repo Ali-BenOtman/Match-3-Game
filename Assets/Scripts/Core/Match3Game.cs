@@ -155,7 +155,7 @@ namespace Match3.Core
                 events.Add(new ClearEvent(cells, pieces, level, points));
 
                 Gravity.Collapse(Board, events);
-                Gravity.Refill(Board, random, events);
+                Gravity.Refill(Board, random, events, config.RefillAvoidMatchPercent);
             }
 
             throw new InvalidOperationException("Cascade did not settle after " + MaxCascadeSteps + " steps");
