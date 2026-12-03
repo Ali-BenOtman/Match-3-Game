@@ -3,12 +3,20 @@ using System;
 namespace Match3.Core
 {
     /// <summary>
-    /// Special pieces (line clearer, bomb, colour bomb) are added on Day 4.
-    /// The field exists now so the rest of the code does not change when they arrive.
+    /// What a piece does when it fires. Specials keep the colour of the match that made them,
+    /// except that a colour bomb never matches anything.
     /// </summary>
     public enum SpecialKind
     {
-        None = 0
+        None = 0,
+        /// <summary>Made by a horizontal match of 4. Clears its whole row.</summary>
+        RocketRow = 1,
+        /// <summary>Made by a vertical match of 4. Clears its whole column.</summary>
+        RocketColumn = 2,
+        /// <summary>Made by an L or T match. Clears the cells around it (see <see cref="SpecialEffects.BombRadius"/>).</summary>
+        Bomb = 3,
+        /// <summary>Made by a match of 5 or more. Swapped with a piece, it clears every piece of that colour.</summary>
+        ColorBomb = 4
     }
 
     /// <summary>A piece on the board: a colour index (0 and up) and an optional special kind.</summary>
@@ -28,6 +36,17 @@ namespace Match3.Core
         public bool IsEmpty
         {
             get { return Color < 0; }
+        }
+
+        public bool IsSpecial
+        {
+            get { return !IsEmpty && Special != SpecialKind.None; }
+        }
+
+        /// <summary>False for empty cells and colour bombs: they never form a match.</summary>
+        public bool CanMatch
+        {
+            get { return !IsEmpty && Special != SpecialKind.ColorBomb; }
         }
 
         public bool Equals(Piece other)
@@ -57,7 +76,7 @@ namespace Match3.Core
 
         public override string ToString()
         {
-            return IsEmpty ? "empty" : "piece(" + Color + ")";
+            return IsEmpty ? "empty" : (Special == SpecialKind.None ? "piece(" + Color + ")" : Special + "(" + Color + ")");
         }
     }
 }
