@@ -141,6 +141,18 @@ namespace Match3.Tests
         }
 
         [Test]
+        public void GoalsReportTheirKindAndColour()
+        {
+            Match3Game game = SimpleGame(5, GoalSpec.Score(100), GoalSpec.Collect(3, 7));
+
+            Assert.AreEqual(GoalKind.Score, game.Goals[0].Kind);
+            Assert.AreEqual(-1, game.Goals[0].Color);
+            Assert.AreEqual(GoalKind.CollectColor, game.Goals[1].Kind);
+            Assert.AreEqual(3, game.Goals[1].Color);
+            Assert.AreEqual(7, game.Goals[1].Target);
+        }
+
+        [Test]
         public void CollectGoalCountsPiecesOfThatColour()
         {
             Match3Game game = SimpleGame(5, GoalSpec.Collect(0, 3)); // three A pieces

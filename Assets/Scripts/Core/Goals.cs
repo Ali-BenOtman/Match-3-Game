@@ -31,8 +31,15 @@ namespace Match3.Core
     /// <summary>Something the player must achieve to win. New goal types (clear obstacles, ...) subclass this.</summary>
     public abstract class Goal
     {
+        public abstract GoalKind Kind { get; }
         public abstract int Target { get; }
         public abstract int Progress { get; }
+
+        /// <summary>The colour a goal is about, or -1 when it is not about a colour.</summary>
+        public virtual int Color
+        {
+            get { return -1; }
+        }
 
         public bool IsComplete
         {
@@ -73,6 +80,11 @@ namespace Match3.Core
             this.target = target;
         }
 
+        public override GoalKind Kind
+        {
+            get { return GoalKind.Score; }
+        }
+
         public override int Target
         {
             get { return target; }
@@ -101,7 +113,12 @@ namespace Match3.Core
             this.target = target;
         }
 
-        public int Color
+        public override GoalKind Kind
+        {
+            get { return GoalKind.CollectColor; }
+        }
+
+        public override int Color
         {
             get { return color; }
         }
