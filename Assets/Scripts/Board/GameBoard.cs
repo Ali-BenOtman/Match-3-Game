@@ -31,6 +31,8 @@ public class GameBoard : MonoBehaviour
     [SerializeField] private float fallBaseDuration = 0.12f;
     [SerializeField] private float fallPerTileDuration = 0.06f;
     [SerializeField] private float shuffleDuration = 0.4f;
+    [SerializeField] private float specialPopDuration = 0.2f;
+    [SerializeField] private float activationDuration = 0.3f;
     [SerializeField] private float bonusPause = 0.5f;
     [SerializeField] private float endOfLevelDelay = 0.4f;
 
@@ -89,6 +91,7 @@ public class GameBoard : MonoBehaviour
         pendingTweens = 0;
 
         DestroyAllTiles();
+        DestroyEffects();
 
         LevelConfig config = levelData.ToConfig(width, height, TileTypeCount);
         game = new Match3Game(config, new XorShiftRandom(UnityEngine.Random.Range(1, int.MaxValue)));
@@ -163,6 +166,19 @@ public class GameBoard : MonoBehaviour
                 ShowScore();
                 yield return StartCoroutine(PlayClear(clear));
                 i++;
+            }
+            else if (e is ActivationEvent)
+            {
+                // Specials that fire together play their effects together
+                int start = i;
+                while (i < events.Count && events[i] is ActivationEvent) i++;
+                yield return StartCoroutine(PlayActivations(events, start, i));
+            }
+            else if (e is SpecialSpawnEvent)
+            {
+                int start = i;
+                while (i < events.Count && events[i] is SpecialSpawnEvent) i++;
+                yield return StartCoroutine(PlaySpecialSpawns(events, start, i));
             }
             else if (e is FallEvent || e is SpawnEvent)
             {
@@ -262,6 +278,45 @@ public class GameBoard : MonoBehaviour
         yield return StartCoroutine(WaitForTweens());
     }
 
+    // A special piece fires: its tile swells and a flash shows what it hits. The ClearEvent that follows removes the cells.
+    IEnumerator PlayActivations(List<BoardEvent> events, int start, int end)
+    {
+        for (int k = start; k < end; k++)
+        {
+            ActivationEvent activation = (ActivationEvent)events[k];
+
+            Tile tile = tiles[activation.At.Col, activation.At.Row];
+            if (tile != null)
+            {
+                pendingTweens++;
+                Tween.Scale(tile.transform, 1.35f, activationDuration * 0.5f).OnComplete(() => pendingTweens--);
+            }
+
+            SpawnActivationEffect(activation);
+        }
+
+        yield return StartCoroutine(WaitForTweens());
+    }
+
+    // A match created special pieces: they pop into the cells the clear just emptied.
+    IEnumerator PlaySpecialSpawns(List<BoardEvent> events, int start, int end)
+    {
+        for (int k = start; k < end; k++)
+        {
+            SpecialSpawnEvent spawn = (SpecialSpawnEvent)events[k];
+
+            Tile tile = CreateTile(spawn.At.Col, spawn.At.Row, spawn.Piece.Color, spawn.At.Row);
+            AddSpecialMark(tile, spawn.Piece.Special);
+            tiles[spawn.At.Col, spawn.At.Row] = tile;
+
+            tile.transform.localScale = Vector3.zero;
+            pendingTweens++;
+            Tween.Scale(tile.transform, 1f, specialPopDuration).OnComplete(() => pendingTweens--);
+        }
+
+        yield return StartCoroutine(WaitForTweens());
+    }
+
     IEnumerator PlaySettle(List<BoardEvent> events, int start, int end)
     {
         for (int k = start; k < end; k++)
@@ -341,6 +396,109 @@ public class GameBoard : MonoBehaviour
         }
 
         yield return StartCoroutine(WaitForTweens());
+    }
+
+    // ---------- special pieces: marks and effects ----------
+
+    // Adds the picture that shows a tile is special. The picture is a child of the tile, so it moves and scales with it.
+    void AddSpecialMark(Tile tile, SpecialKind kind)
+    {
+        Sprite sprite = SpecialMarks.GetSprite(kind);
+        if (sprite == null) return;
+
+        SpriteRenderer baseRenderer = tile.GetComponentInChildren<SpriteRenderer>();
+
+        GameObject mark = new GameObject("SpecialMark");
+        mark.transform.SetParent(tile.transform, false);
+        mark.transform.localPosition = Vector3.zero;
+        mark.transform.localScale = Vector3.one * SpecialMarks.ScaleFor(kind);
+
+        SpriteRenderer spriteRenderer = mark.AddComponent<SpriteRenderer>();
+        spriteRenderer.sprite = sprite;
+        if (baseRenderer != null)
+        {
+            spriteRenderer.sortingLayerID = baseRenderer.sortingLayerID;
+            spriteRenderer.sortingOrder = baseRenderer.sortingOrder + 1;
+        }
+        else
+        {
+            spriteRenderer.sortingOrder = 1;
+        }
+    }
+
+    void SpawnActivationEffect(ActivationEvent activation)
+    {
+        Pos at = activation.At;
+
+        switch (activation.Piece.Special)
+        {
+            case SpecialKind.RocketRow:
+                SpawnFlash(SpecialMarks.Square, new Vector3((width - 1) / 2f, at.Row, 0f),
+                    new Vector3(width, 0.5f, 1f), new Vector3(width, 0f, 1f), Color.white);
+                break;
+
+            case SpecialKind.RocketColumn:
+                SpawnFlash(SpecialMarks.Square, new Vector3(at.Col, (height - 1) / 2f, 0f),
+                    new Vector3(0.5f, height, 1f), new Vector3(0f, height, 1f), Color.white);
+                break;
+
+            case SpecialKind.Bomb:
+                float size = 2 * SpecialEffects.BombRadius + 1;
+                SpawnFlash(SpecialMarks.Circle, CellPosition(at.Col, at.Row),
+                    new Vector3(1f, 1f, 1f), new Vector3(size, size, 1f), new Color(1f, 0.6f, 0.1f, 1f));
+                break;
+
+            case SpecialKind.ColorBomb:
+                foreach (Pos cell in activation.Cells)
+                {
+                    SpawnFlash(SpecialMarks.Circle, CellPosition(cell.Col, cell.Row),
+                        new Vector3(1.4f, 1.4f, 1f), new Vector3(0.2f, 0.2f, 1f), Color.white);
+                }
+                break;
+        }
+    }
+
+    void SpawnFlash(Sprite sprite, Vector3 position, Vector3 fromScale, Vector3 toScale, Color color)
+    {
+        GameObject flash = new GameObject("Effect");
+        flash.transform.SetParent(transform, false);
+        flash.transform.position = position;
+        flash.transform.localScale = fromScale;
+
+        SpriteRenderer spriteRenderer = flash.AddComponent<SpriteRenderer>();
+        spriteRenderer.sprite = sprite;
+        spriteRenderer.color = color;
+        spriteRenderer.sortingOrder = 50;
+
+        StartCoroutine(FlashRoutine(flash, spriteRenderer, fromScale, toScale, color));
+    }
+
+    // Scales an effect from one size to another while it fades out, then removes it.
+    IEnumerator FlashRoutine(GameObject flash, SpriteRenderer spriteRenderer, Vector3 fromScale, Vector3 toScale, Color color)
+    {
+        pendingTweens++;
+        float elapsed = 0f;
+        while (elapsed < activationDuration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / activationDuration);
+            flash.transform.localScale = Vector3.Lerp(fromScale, toScale, t);
+            spriteRenderer.color = new Color(color.r, color.g, color.b, 1f - t);
+            yield return null;
+        }
+
+        Destroy(flash);
+        pendingTweens--;
+    }
+
+    // Removes effects left behind when a level is restarted in the middle of one
+    void DestroyEffects()
+    {
+        for (int i = transform.childCount - 1; i >= 0; i--)
+        {
+            Transform child = transform.GetChild(i);
+            if (child.name == "Effect") Destroy(child.gameObject);
+        }
     }
 
     // ---------- helpers ----------

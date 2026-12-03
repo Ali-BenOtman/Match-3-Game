@@ -3,11 +3,16 @@ namespace Match3.Core
     public static class MoveFinder
     {
         /// <summary>
-        /// True when at least one swap of two neighbouring pieces would create a match.
+        /// True when at least one swap of two neighbouring pieces would create a match,
+        /// or a special piece could be swapped (a special can always be swapped with a neighbour).
         /// The board is changed temporarily while checking and is restored before returning.
         /// </summary>
         public static bool HasPossibleMove(Board board)
         {
+            for (int col = 0; col < board.Width; col++)
+                for (int row = 0; row < board.Height; row++)
+                    if (board.Get(col, row).IsSpecial) return true;
+
             for (int col = 0; col < board.Width; col++)
             {
                 for (int row = 0; row < board.Height; row++)

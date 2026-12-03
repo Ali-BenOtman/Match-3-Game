@@ -121,11 +121,12 @@ namespace Match3.Tests
         [Test]
         public void NoPossibleMoveAfterATurnShufflesTheBoard()
         {
-            Board board = TestBoard.FromRows(3, "AACA", "ACCA", "CCAC", "BBCA");
+            // A plain match of 3 (no special piece is made) that leaves a board with no move.
+            Board board = TestBoard.FromRows(3, "CCAA", "BBCB", "ACCB", "CABA");
             var config = Scenarios.Level(board, 5, GoalSpec.Score(100000));
             var game = new Match3Game(config, board, new ScriptedRandom(0, 1, 2));
 
-            TurnResult result = game.TrySwap(new Pos(2, 1), new Pos(3, 1));
+            TurnResult result = game.TrySwap(new Pos(2, 0), new Pos(3, 0));
 
             Assert.IsTrue(result.Accepted);
             Assert.AreEqual(1, TestBoard.CountOf<ShuffleEvent>(result.Events));

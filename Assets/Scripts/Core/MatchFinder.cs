@@ -60,17 +60,22 @@ namespace Match3.Core
                 var cells = new List<Pos>();
                 var seen = new HashSet<Pos>();
                 int longest = 0;
+                bool longestHorizontal = true;
                 foreach (int runIndex in members)
                 {
                     Run run = runs[runIndex];
-                    if (run.Cells.Count > longest) longest = run.Cells.Count;
+                    if (run.Cells.Count > longest)
+                    {
+                        longest = run.Cells.Count;
+                        longestHorizontal = run.Horizontal;
+                    }
                     foreach (Pos cell in run.Cells)
                         if (seen.Add(cell)) cells.Add(cell);
                 }
 
                 int color = board.Get(cells[0]).Color;
                 MatchShape shape = Classify(runs, members);
-                result.Add(new Match(color, cells, shape, longest));
+                result.Add(new Match(color, cells, shape, longest, longestHorizontal));
             }
 
             return result;
@@ -80,7 +85,7 @@ namespace Match3.Core
         public static bool HasMatchAt(Board board, int col, int row)
         {
             Piece piece = board.Get(col, row);
-            if (piece.IsEmpty) return false;
+            if (!piece.CanMatch) return false;
 
             int horizontal = 1 + CountSame(board, col, row, -1, 0, piece.Color) + CountSame(board, col, row, 1, 0, piece.Color);
             if (horizontal >= 3) return true;
@@ -102,7 +107,7 @@ namespace Match3.Core
             int count = 0;
             int c = col + dCol;
             int r = row + dRow;
-            while (board.Get(c, r).Color == color)
+            while (board.Get(c, r).CanMatch && board.Get(c, r).Color == color)
             {
                 count++;
                 c += dCol;
@@ -121,14 +126,14 @@ namespace Match3.Core
                 while (col < board.Width)
                 {
                     Piece piece = board.Get(col, row);
-                    if (piece.IsEmpty)
+                    if (!piece.CanMatch)
                     {
                         col++;
                         continue;
                     }
 
                     int end = col;
-                    while (end + 1 < board.Width && board.Get(end + 1, row).Color == piece.Color) end++;
+                    while (end + 1 < board.Width && board.Get(end + 1, row).CanMatch && board.Get(end + 1, row).Color == piece.Color) end++;
 
                     if (end - col + 1 >= 3)
                     {
@@ -146,14 +151,14 @@ namespace Match3.Core
                 while (row < board.Height)
                 {
                     Piece piece = board.Get(col, row);
-                    if (piece.IsEmpty)
+                    if (!piece.CanMatch)
                     {
                         row++;
                         continue;
                     }
 
                     int end = row;
-                    while (end + 1 < board.Height && board.Get(col, end + 1).Color == piece.Color) end++;
+                    while (end + 1 < board.Height && board.Get(col, end + 1).CanMatch && board.Get(col, end + 1).Color == piece.Color) end++;
 
                     if (end - row + 1 >= 3)
                     {

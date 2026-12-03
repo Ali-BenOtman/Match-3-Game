@@ -102,7 +102,8 @@ namespace Match3.Core
             if (Board.Get(a).IsEmpty || Board.Get(b).IsEmpty) return Refused(events);
 
             Board.Swap(a, b);
-            if (!MatchFinder.HasAnyMatch(Board))
+            bool swapsASpecial = Board.Get(a).IsSpecial || Board.Get(b).IsSpecial;
+            if (!swapsASpecial && !MatchFinder.HasAnyMatch(Board))
             {
                 Board.Swap(a, b);
                 events.Add(new InvalidSwapEvent(a, b));
@@ -113,7 +114,7 @@ namespace Match3.Core
             MovesLeft--;
             int scoreBefore = Score;
 
-            ResolveCascades(events);
+            ResolveCascades(events, SwapActivations(a, b), a, b);
             UpdateStatus(events);
 
             if (Status == LevelStatus.Playing && !MoveFinder.HasPossibleMove(Board))
@@ -127,23 +128,83 @@ namespace Match3.Core
             return new TurnResult(false, events, Status, 0);
         }
 
-        private void ResolveCascades(List<BoardEvent> events)
+        private struct Activation
+        {
+            public readonly Pos At;
+            /// <summary>For a colour bomb: the colour to clear, or one of the <see cref="SpecialEffects"/> markers.</summary>
+            public readonly int TargetColor;
+
+            public Activation(Pos at, int targetColor)
+            {
+                At = at;
+                TargetColor = targetColor;
+            }
+        }
+
+        /// <summary>Specials the player swapped fire even without a match. Called after the swap, so a and b hold the swapped pieces.</summary>
+        private List<Activation> SwapActivations(Pos a, Pos b)
+        {
+            var result = new List<Activation>();
+            Piece pa = Board.Get(a);
+            Piece pb = Board.Get(b);
+            bool bothColorBombs = pa.Special == SpecialKind.ColorBomb && pb.Special == SpecialKind.ColorBomb;
+
+            if (pa.IsSpecial) result.Add(new Activation(a, TargetFor(pa, pb, bothColorBombs)));
+            if (pb.IsSpecial) result.Add(new Activation(b, TargetFor(pb, pa, bothColorBombs)));
+            return result;
+        }
+
+        private static int TargetFor(Piece special, Piece other, bool bothColorBombs)
+        {
+            if (special.Special != SpecialKind.ColorBomb) return SpecialEffects.PickMostCommon;
+            return bothColorBombs ? SpecialEffects.AllColors : other.Color;
+        }
+
+        private void ResolveCascades(List<BoardEvent> events, List<Activation> swapActivations, Pos swapA, Pos swapB)
         {
             for (int level = 0; level < MaxCascadeSteps; level++)
             {
                 List<Match> matches = MatchFinder.FindMatches(Board);
-                if (matches.Count == 0) return;
+                bool hasSwapActivations = level == 0 && swapActivations.Count > 0;
+                if (matches.Count == 0 && !hasSwapActivations) return;
 
                 var cells = new List<Pos>();
-                var pieces = new List<Piece>();
+                var inClear = new HashSet<Pos>();
+                var pending = new Queue<Activation>();
+
                 foreach (Match match in matches)
                 {
                     foreach (Pos cell in match.Cells)
                     {
-                        cells.Add(cell);
-                        pieces.Add(Board.Get(cell));
+                        if (inClear.Add(cell)) cells.Add(cell);
+                        if (Board.Get(cell).IsSpecial) pending.Enqueue(new Activation(cell, SpecialEffects.PickMostCommon));
                     }
                 }
+                if (hasSwapActivations)
+                    foreach (Activation activation in swapActivations) pending.Enqueue(activation);
+
+                // Fire specials. A special caught in another's blast fires too (chain reaction).
+                var fired = new HashSet<Pos>();
+                while (pending.Count > 0)
+                {
+                    Activation activation = pending.Dequeue();
+                    Piece special = Board.Get(activation.At);
+                    if (!special.IsSpecial || !fired.Add(activation.At)) continue;
+
+                    var hit = new List<Pos>();
+                    SpecialEffects.CollectCells(Board, activation.At, special, activation.TargetColor, hit);
+                    events.Add(new ActivationEvent(activation.At, special, hit));
+
+                    foreach (Pos cell in hit)
+                    {
+                        if (inClear.Add(cell)) cells.Add(cell);
+                        if (Board.Get(cell).IsSpecial && !fired.Contains(cell))
+                            pending.Enqueue(new Activation(cell, SpecialEffects.PickMostCommon));
+                    }
+                }
+
+                var pieces = new List<Piece>();
+                foreach (Pos cell in cells) pieces.Add(Board.Get(cell));
 
                 int points = config.Rules.PointsForClear(cells.Count, level);
                 Score += points;
@@ -154,11 +215,45 @@ namespace Match3.Core
                 foreach (Pos cell in cells) Board.Set(cell, Piece.Empty);
                 events.Add(new ClearEvent(cells, pieces, level, points));
 
+                // A match of 4 or more, or an L or T, leaves a special piece behind.
+                foreach (Match match in matches)
+                {
+                    SpecialKind kind = match.SpecialCreated;
+                    if (kind == SpecialKind.None) continue;
+
+                    Pos at = PickSpecialCell(match, level == 0 ? swapA : (Pos?)null, level == 0 ? swapB : (Pos?)null);
+                    var created = new Piece(match.Color, kind);
+                    Board.Set(at, created);
+                    events.Add(new SpecialSpawnEvent(at, created));
+                }
+
                 Gravity.Collapse(Board, events);
-                Gravity.Refill(Board, random, events);
+                Gravity.Refill(Board, random, events, config.RefillAvoidMatchPercent);
             }
 
             throw new InvalidOperationException("Cascade did not settle after " + MaxCascadeSteps + " steps");
+        }
+
+        /// <summary>
+        /// Where a new special piece appears: on the piece the player just moved if it is part of the match,
+        /// else where the two runs of an L or T cross, else in the middle of the line.
+        /// </summary>
+        private static Pos PickSpecialCell(Match match, Pos? swapA, Pos? swapB)
+        {
+            if (swapB.HasValue && match.Cells.Contains(swapB.Value)) return swapB.Value;
+            if (swapA.HasValue && match.Cells.Contains(swapA.Value)) return swapA.Value;
+
+            if (match.Shape != MatchShape.Line)
+            {
+                foreach (Pos cell in match.Cells)
+                {
+                    bool horizontalNeighbour = match.Cells.Contains(new Pos(cell.Col - 1, cell.Row)) || match.Cells.Contains(new Pos(cell.Col + 1, cell.Row));
+                    bool verticalNeighbour = match.Cells.Contains(new Pos(cell.Col, cell.Row - 1)) || match.Cells.Contains(new Pos(cell.Col, cell.Row + 1));
+                    if (horizontalNeighbour && verticalNeighbour) return cell;
+                }
+            }
+
+            return match.Cells[match.Cells.Count / 2];
         }
 
         private void UpdateStatus(List<BoardEvent> events)

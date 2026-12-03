@@ -53,6 +53,37 @@ namespace Match3.Core
         }
     }
 
+    /// <summary>
+    /// A special piece fired. Cells is everything it hits (the special's own cell included). Comes before the
+    /// <see cref="ClearEvent"/> that removes those cells, so the view can play an effect first.
+    /// </summary>
+    public sealed class ActivationEvent : BoardEvent
+    {
+        public readonly Pos At;
+        public readonly Piece Piece;
+        public readonly List<Pos> Cells;
+
+        public ActivationEvent(Pos at, Piece piece, List<Pos> cells)
+        {
+            At = at;
+            Piece = piece;
+            Cells = cells;
+        }
+    }
+
+    /// <summary>A match created a special piece. It appears in a cell the preceding <see cref="ClearEvent"/> just emptied.</summary>
+    public sealed class SpecialSpawnEvent : BoardEvent
+    {
+        public readonly Pos At;
+        public readonly Piece Piece;
+
+        public SpecialSpawnEvent(Pos at, Piece piece)
+        {
+            At = at;
+            Piece = piece;
+        }
+    }
+
     /// <summary>An existing piece fell from one cell down to another.</summary>
     public sealed class FallEvent : BoardEvent
     {
