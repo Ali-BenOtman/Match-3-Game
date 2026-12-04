@@ -14,7 +14,7 @@ public class LevelData : ScriptableObject
         public GoalKind kind;
         [Tooltip("Only used when kind is CollectColor")]
         public TileType color;
-        [Tooltip("Points to reach, or number of tiles to collect")]
+        [Tooltip("Points to reach, or number of tiles to collect. Ignored for ClearIce: every ice cell in the Ice Layout must be broken")]
         public int amount;
     }
 
@@ -30,6 +30,11 @@ public class LevelData : ScriptableObject
 
     [Header("Goals (the level is won when ALL are done)")]
     public List<LevelGoal> goals = new List<LevelGoal>();
+
+    [Header("Ice (optional)")]
+    [TextArea(8, 10)]
+    [Tooltip("One line per board row, TOP row first. '.' = no ice, '1' = ice that breaks on the first hit, '2' = needs two hits. Missing characters mean no ice. Add a ClearIce goal to make breaking it the goal.")]
+    public string iceLayout;
 
     [Header("Star Requirements")]
     [Tooltip("Not used any more: a win is always worth one star")]
@@ -56,21 +61,50 @@ public class LevelData : ScriptableObject
             RefillAvoidMatchPercent = DefaultRefillAvoidMatchPercent
         };
 
-        if (goals != null && goals.Count > 0)
+        config.Ice.AddRange(ParseIce(width, height));
+
+        if (goals != null)
         {
             foreach (LevelGoal goal in goals)
             {
                 int amount = Mathf.Max(1, goal.amount);
                 if (goal.kind == GoalKind.CollectColor)
+                {
                     config.Goals.Add(GoalSpec.Collect((int)goal.color, amount));
+                }
+                else if (goal.kind == GoalKind.ClearIce)
+                {
+                    if (config.Ice.Count > 0) config.Goals.Add(GoalSpec.ClearIce(config.Ice.Count));
+                    else Debug.LogWarning(name + ": has a ClearIce goal but the Ice Layout has no ice, so the goal is ignored");
+                }
                 else
+                {
                     config.Goals.Add(GoalSpec.Score(amount));
+                }
             }
         }
-        else
-        {
-            config.Goals.Add(GoalSpec.Score(Mathf.Max(1, targetScore)));
-        }
+
+        if (config.Goals.Count == 0) config.Goals.Add(GoalSpec.Score(Mathf.Max(1, targetScore)));
         return config;
+    }
+
+    // Reads the ice layout text. The first line is the TOP row of the board. Characters outside the board are ignored.
+    private List<IceSpec> ParseIce(int width, int height)
+    {
+        var ice = new List<IceSpec>();
+        if (string.IsNullOrEmpty(iceLayout)) return ice;
+
+        string[] lines = iceLayout.Replace("\r", "").Split('\n');
+        for (int line = 0; line < lines.Length && line < height; line++)
+        {
+            int row = height - 1 - line;
+            string text = lines[line].Trim();
+            for (int col = 0; col < text.Length && col < width; col++)
+            {
+                if (text[col] == '1') ice.Add(new IceSpec(col, row, 1));
+                else if (text[col] == '2') ice.Add(new IceSpec(col, row, 2));
+            }
+        }
+        return ice;
     }
 }

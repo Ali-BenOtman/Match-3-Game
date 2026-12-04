@@ -114,6 +114,22 @@ namespace Match3.Core
         }
     }
 
+    /// <summary>
+    /// Ice under a cell was hit because the piece above it was cleared. HitsLeft is 0 when the ice broke.
+    /// Comes right after the <see cref="ClearEvent"/> that cleared the cell.
+    /// </summary>
+    public sealed class IceHitEvent : BoardEvent
+    {
+        public readonly Pos At;
+        public readonly int HitsLeft;
+
+        public IceHitEvent(Pos at, int hitsLeft)
+        {
+            At = at;
+            HitsLeft = hitsLeft;
+        }
+    }
+
     /// <summary>The board had no possible move and was shuffled. Holds the full new layout.</summary>
     public sealed class ShuffleEvent : BoardEvent
     {

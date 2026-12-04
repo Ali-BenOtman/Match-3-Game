@@ -82,6 +82,16 @@ namespace Match3.Core
             MovesLeft = config.Moves;
             Status = LevelStatus.Playing;
             foreach (GoalSpec spec in config.Goals) goals.Add(Goal.Create(spec));
+
+            foreach (IceSpec ice in config.Ice)
+            {
+                if (!board.InBounds(ice.Col, ice.Row)) throw new ArgumentException("Ice at " + ice.Col + "," + ice.Row + " is outside the board");
+                if (ice.Hits < 1) throw new ArgumentException("Ice needs at least 1 hit");
+                board.SetIce(ice.Col, ice.Row, ice.Hits);
+            }
+            foreach (Goal goal in goals)
+                if (goal.Kind == GoalKind.ClearIce && goal.Target > board.IceCellCount)
+                    throw new ArgumentException("A clear-ice goal needs at least as many ice cells as its amount");
         }
 
         private static Board CreateBoard(LevelConfig config, IRandom random)
@@ -215,6 +225,18 @@ namespace Match3.Core
 
                 foreach (Pos cell in cells) Board.Set(cell, Piece.Empty);
                 events.Add(new ClearEvent(cells, pieces, level, points));
+
+                // Ice under a cleared cell takes a hit. It stays in its cell while the pieces above it fall.
+                foreach (Pos cell in cells)
+                {
+                    int hits = Board.GetIce(cell);
+                    if (hits <= 0) continue;
+
+                    Board.SetIce(cell.Col, cell.Row, hits - 1);
+                    events.Add(new IceHitEvent(cell, hits - 1));
+                    if (hits - 1 == 0)
+                        foreach (Goal goal in goals) goal.OnIceBroken();
+                }
 
                 // A match of 4 or more, or an L or T, leaves a special piece behind.
                 foreach (Match match in matches)

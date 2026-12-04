@@ -36,6 +36,7 @@ public class GameBoard : MonoBehaviour
     [SerializeField] private float shuffleDuration = 0.4f;
     [SerializeField] private float specialPopDuration = 0.2f;
     [SerializeField] private float activationDuration = 0.3f;
+    [SerializeField] private float iceBreakDuration = 0.3f;
     [SerializeField] private float bonusPause = 0.5f;
     [SerializeField] private float endOfLevelDelay = 0.4f;
 
@@ -47,6 +48,9 @@ public class GameBoard : MonoBehaviour
     private int displayedScore;
     private int pendingTweens;
     private int[] shownProgress = new int[0]; // goal progress as the player has seen it so far
+    private GameObject[,] iceObjects;          // the ice picture over each cell (null = no ice)
+    private int iceSortingLayerID;
+    private int iceSortingOrder = 2;
 
     // True while a turn is being animated
     public bool IsBusy
@@ -95,6 +99,7 @@ public class GameBoard : MonoBehaviour
         pendingTweens = 0;
 
         DestroyAllTiles();
+        DestroyAllIce();
         DestroyEffects();
 
         LevelConfig config = levelData.ToConfig(width, height, TileTypeCount);
@@ -108,6 +113,8 @@ public class GameBoard : MonoBehaviour
                 tiles[col, row] = CreateTile(col, row, game.Board.Get(col, row).Color, row);
             }
         }
+
+        CreateAllIce();
 
         displayedScore = 0;
         shownProgress = new int[game.Goals.Count];
@@ -174,6 +181,13 @@ public class GameBoard : MonoBehaviour
                 ShowGoals();
                 yield return StartCoroutine(PlayClear(clear));
                 i++;
+            }
+            else if (e is IceHitEvent)
+            {
+                // Ice hit by the same clear cracks or breaks together
+                int start = i;
+                while (i < events.Count && events[i] is IceHitEvent) i++;
+                yield return StartCoroutine(PlayIceHits(events, start, i));
             }
             else if (e is ActivationEvent)
             {
@@ -432,6 +446,118 @@ public class GameBoard : MonoBehaviour
         yield return StartCoroutine(WaitForTweens());
     }
 
+    // ---------- ice ----------
+
+    void CreateAllIce()
+    {
+        iceObjects = new GameObject[width, height];
+
+        // Lie over the tiles: take the layer and order from a tile's own picture
+        iceSortingLayerID = 0;
+        iceSortingOrder = 2;
+        Tile sample = tiles[0, 0];
+        SpriteRenderer baseRenderer = sample != null ? sample.GetComponentInChildren<SpriteRenderer>() : null;
+        if (baseRenderer != null)
+        {
+            iceSortingLayerID = baseRenderer.sortingLayerID;
+            iceSortingOrder = baseRenderer.sortingOrder + 2;
+        }
+
+        for (int col = 0; col < width; col++)
+        {
+            for (int row = 0; row < height; row++)
+            {
+                int hits = game.Board.GetIce(col, row);
+                if (hits > 0) iceObjects[col, row] = CreateIceObject(col, row, hits);
+            }
+        }
+    }
+
+    GameObject CreateIceObject(int col, int row, int hits)
+    {
+        GameObject ice = new GameObject("Ice (" + col + ", " + row + ")");
+        ice.transform.SetParent(transform, false);
+        ice.transform.position = CellPosition(col, row);
+        ice.transform.localScale = Vector3.one * 1.02f;
+
+        SpriteRenderer spriteRenderer = ice.AddComponent<SpriteRenderer>();
+        spriteRenderer.sprite = IceMarks.GetSprite(hits);
+        spriteRenderer.sortingLayerID = iceSortingLayerID;
+        spriteRenderer.sortingOrder = iceSortingOrder;
+        return ice;
+    }
+
+    void DestroyAllIce()
+    {
+        if (iceObjects == null) return;
+
+        for (int col = 0; col < iceObjects.GetLength(0); col++)
+        {
+            for (int row = 0; row < iceObjects.GetLength(1); row++)
+            {
+                if (iceObjects[col, row] != null) Destroy(iceObjects[col, row]);
+                iceObjects[col, row] = null;
+            }
+        }
+    }
+
+    // Ice under cleared tiles cracks (2-hit ice turns into the cracked picture) or breaks (swells and fades away).
+    IEnumerator PlayIceHits(List<BoardEvent> events, int start, int end)
+    {
+        for (int k = start; k < end; k++)
+        {
+            IceHitEvent hit = (IceHitEvent)events[k];
+            GameObject ice = iceObjects != null ? iceObjects[hit.At.Col, hit.At.Row] : null;
+
+            if (hit.HitsLeft > 0)
+            {
+                if (ice != null)
+                {
+                    ice.GetComponent<SpriteRenderer>().sprite = IceMarks.GetSprite(hit.HitsLeft);
+                    ice.transform.localScale = Vector3.one * 1.2f;
+                    pendingTweens++;
+                    Tween.Scale(ice.transform, 1.02f, iceBreakDuration * 0.5f).OnComplete(() => pendingTweens--);
+                }
+                continue;
+            }
+
+            // Broken: the goal counter moves while the ice pops
+            for (int g = 0; g < shownProgress.Length; g++)
+                if (game.Goals[g].Kind == GoalKind.ClearIce) shownProgress[g]++;
+
+            if (ice != null)
+            {
+                iceObjects[hit.At.Col, hit.At.Row] = null;
+                ice.name = "Effect"; // so a level restart cleans it up if it is still fading
+                StartCoroutine(IceBreakRoutine(ice));
+            }
+        }
+
+        ShowGoals();
+        yield return StartCoroutine(WaitForTweens());
+    }
+
+    IEnumerator IceBreakRoutine(GameObject ice)
+    {
+        pendingTweens++;
+        SpriteRenderer spriteRenderer = ice.GetComponent<SpriteRenderer>();
+        Vector3 fromScale = ice.transform.localScale;
+        Vector3 toScale = fromScale * 1.5f;
+
+        float elapsed = 0f;
+        while (elapsed < iceBreakDuration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / iceBreakDuration);
+            ice.transform.localScale = Vector3.Lerp(fromScale, toScale, t);
+            spriteRenderer.color = new Color(1f, 1f, 1f, 1f - t);
+            yield return null;
+        }
+
+        Destroy(ice);
+        pendingTweens--;
+    }
+
     // ---------- special pieces: marks and effects ----------
 
     // Adds the picture that shows a tile is special. The picture is a child of the tile, so it moves and scales with it.
@@ -637,6 +763,8 @@ public class GameBoard : MonoBehaviour
             if (g > 0) text.Append("\n");
             if (goal.Kind == GoalKind.Score)
                 text.Append("Score ").Append(progress).Append(" / ").Append(goal.Target);
+            else if (goal.Kind == GoalKind.ClearIce)
+                text.Append("Break ice ").Append(progress).Append(" / ").Append(goal.Target);
             else
                 text.Append("Collect ").Append((TileType)goal.Color).Append(" ").Append(progress).Append(" / ").Append(goal.Target);
             if (progress >= goal.Target) text.Append("  (done)");

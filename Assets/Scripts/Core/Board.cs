@@ -6,6 +6,7 @@ namespace Match3.Core
     public sealed class Board
     {
         private readonly Piece[,] cells;
+        private readonly int[,] ice;
 
         public int Width { get; private set; }
         public int Height { get; private set; }
@@ -21,6 +22,7 @@ namespace Match3.Core
             Height = height;
             ColorCount = colorCount;
             cells = new Piece[width, height];
+            ice = new int[width, height];
             for (int col = 0; col < width; col++)
                 for (int row = 0; row < height; row++)
                     cells[col, row] = Piece.Empty;
@@ -59,6 +61,41 @@ namespace Match3.Core
             Set(pos.Col, pos.Row, piece);
         }
 
+        /// <summary>
+        /// Ice lies under a cell and stays there while pieces fall over it. Returns the hits it still needs
+        /// (0 = no ice), or 0 when the cell is outside the board.
+        /// </summary>
+        public int GetIce(int col, int row)
+        {
+            return InBounds(col, row) ? ice[col, row] : 0;
+        }
+
+        public int GetIce(Pos pos)
+        {
+            return GetIce(pos.Col, pos.Row);
+        }
+
+        public void SetIce(int col, int row, int hits)
+        {
+            if (!InBounds(col, row))
+                throw new ArgumentOutOfRangeException("col/row", "Cell " + col + "," + row + " is outside the board");
+            if (hits < 0) throw new ArgumentOutOfRangeException("hits");
+            ice[col, row] = hits;
+        }
+
+        /// <summary>How many cells still have ice under them.</summary>
+        public int IceCellCount
+        {
+            get
+            {
+                int count = 0;
+                for (int col = 0; col < Width; col++)
+                    for (int row = 0; row < Height; row++)
+                        if (ice[col, row] > 0) count++;
+                return count;
+            }
+        }
+
         public void Swap(Pos a, Pos b)
         {
             Piece pieceA = Get(a);
@@ -71,7 +108,10 @@ namespace Match3.Core
             var copy = new Board(Width, Height, ColorCount);
             for (int col = 0; col < Width; col++)
                 for (int row = 0; row < Height; row++)
+                {
                     copy.cells[col, row] = cells[col, row];
+                    copy.ice[col, row] = ice[col, row];
+                }
             return copy;
         }
     }
