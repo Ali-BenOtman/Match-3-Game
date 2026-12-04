@@ -2438,6 +2438,7 @@ MonoBehaviour:
   shuffleDuration: 0.4
   specialPopDuration: 0.2
   activationDuration: 0.3
+  iceBreakDuration: 0.3
   bonusPause: 0.5
   endOfLevelDelay: 0.4
 --- !u!4 &1700525307
@@ -2960,6 +2961,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 674de7cc78cdb9c4ab166515b8e91888, type: 2}
   - {fileID: 11400000, guid: 7361b1a36fc973a46b32d1d6e74e309b, type: 2}
   - {fileID: 11400000, guid: 040184286f67ad64d871eaf3603db320, type: 2}
+  - {fileID: 11400000, guid: 7c833d31158d645429219f3722f72cab, type: 2}
   levelText: {fileID: 637038106}
 --- !u!4 &2075181958
 Transform:

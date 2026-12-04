@@ -8,7 +8,7 @@ namespace Match3.Core
         private const int MaxAttempts = 1000;
 
         /// <summary>
-        /// Fills every cell with a random piece so that the board has no ready-made match
+        /// Fills every cell that is not a block with a random piece so that the board has no ready-made match
         /// and at least one possible move. Needs at least 3 colours.
         /// </summary>
         public static void Fill(Board board, IRandom random)
@@ -23,6 +23,8 @@ namespace Match3.Core
                 {
                     for (int col = 0; col < board.Width; col++)
                     {
+                        if (board.IsBlock(col, row)) continue;
+
                         allowed.Clear();
                         for (int color = 0; color < board.ColorCount; color++) allowed.Add(color);
 

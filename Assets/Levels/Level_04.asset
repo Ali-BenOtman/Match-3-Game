@@ -12,17 +12,30 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6872c1ac46d057a49a861cd227ed6640, type: 3}
   m_Name: Level_04
   m_EditorClassIdentifier: Assembly-CSharp::LevelData
-  levelNumber: 2
-  levelName: '"Level 2"'
-  targetScore: 800
-  movesAllowed: 15
+  levelNumber: 4
+  levelName: '"Frozen"'
+  targetScore: 1000
+  movesAllowed: 20
   goals:
-  - kind: 1
+  - kind: 2
     color: 0
-    amount: 15
-  - kind: 0
-    color: 0
-    amount: 400
-  oneStarScore: 800
-  twoStarScore: 1000
-  threeStarScore: 1200
+    amount: 20
+  iceLayout: '........
+
+    ..2222..
+
+    .1....1.
+
+    .1....1.
+
+    ..1111..
+
+    ........
+
+    ........
+
+    ........'
+  blockLayout: 
+  oneStarScore: 1000
+  twoStarScore: 1200
+  threeStarScore: 2200

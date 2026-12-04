@@ -83,15 +83,36 @@ namespace Match3.Core
             Status = LevelStatus.Playing;
             foreach (GoalSpec spec in config.Goals) goals.Add(Goal.Create(spec));
 
+            PlaceBlocks(board, config);
             foreach (IceSpec ice in config.Ice)
             {
                 if (!board.InBounds(ice.Col, ice.Row)) throw new ArgumentException("Ice at " + ice.Col + "," + ice.Row + " is outside the board");
                 if (ice.Hits < 1) throw new ArgumentException("Ice needs at least 1 hit");
+                if (board.IsBlock(ice.Col, ice.Row)) throw new ArgumentException("A cell cannot hold both ice and a block (" + ice.Col + "," + ice.Row + ")");
                 board.SetIce(ice.Col, ice.Row, ice.Hits);
             }
             foreach (Goal goal in goals)
+            {
                 if (goal.Kind == GoalKind.ClearIce && goal.Target > board.IceCellCount)
                     throw new ArgumentException("A clear-ice goal needs at least as many ice cells as its amount");
+                if (goal.Kind == GoalKind.ClearBlocks && goal.Target > board.BlockCount)
+                    throw new ArgumentException("A clear-blocks goal needs at least as many blocks as its amount");
+            }
+        }
+
+        // Puts the level's blocks on the board (they empty their cell) and refuses layouts that would leave a permanent hole.
+        private static void PlaceBlocks(Board board, LevelConfig config)
+        {
+            foreach (BlockSpec block in config.Blocks)
+            {
+                if (!board.InBounds(block.Col, block.Row)) throw new ArgumentException("Block at " + block.Col + "," + block.Row + " is outside the board");
+                if (block.Hits < 1) throw new ArgumentException("A block needs at least 1 hit");
+                board.SetBlock(block.Col, block.Row, block.Hits);
+            }
+
+            Pos? hole = Gravity.FindUnfillableCell(board);
+            if (hole.HasValue)
+                throw new ArgumentException("Cell " + hole.Value.Col + "," + hole.Value.Row + " could never be filled with this block layout");
         }
 
         private static Board CreateBoard(LevelConfig config, IRandom random)
@@ -99,6 +120,7 @@ namespace Match3.Core
             if (config == null) throw new ArgumentNullException("config");
             if (random == null) throw new ArgumentNullException("random");
             var board = new Board(config.Width, config.Height, config.ColorCount);
+            PlaceBlocks(board, config);
             BoardGenerator.Fill(board, random);
             return board;
         }
@@ -195,6 +217,7 @@ namespace Match3.Core
                     foreach (Activation activation in swapActivations) pending.Enqueue(activation);
 
                 // Fire specials. A special caught in another's blast fires too (chain reaction).
+                var blastBlocks = new List<Pos>();
                 var fired = new HashSet<Pos>();
                 while (pending.Count > 0)
                 {
@@ -204,6 +227,7 @@ namespace Match3.Core
 
                     var hit = new List<Pos>();
                     SpecialEffects.CollectCells(Board, activation.At, special, activation.TargetColor, hit);
+                    SpecialEffects.CollectBlocks(Board, activation.At, special, blastBlocks);
                     events.Add(new ActivationEvent(activation.At, special, hit));
 
                     foreach (Pos cell in hit)
@@ -238,6 +262,9 @@ namespace Match3.Core
                         foreach (Goal goal in goals) goal.OnIceBroken();
                 }
 
+                // A block takes one hit per step if a special blasted over it or a cleared cell touches it.
+                HitBlocks(cells, blastBlocks, events);
+
                 // A match of 4 or more, or an L or T, leaves a special piece behind.
                 foreach (Match match in matches)
                 {
@@ -250,11 +277,39 @@ namespace Match3.Core
                     events.Add(new SpecialSpawnEvent(at, created));
                 }
 
-                Gravity.Collapse(Board, events);
-                Gravity.Refill(Board, random, events, config.RefillAvoidMatchPercent);
+                Gravity.Settle(Board, random, events, config.RefillAvoidMatchPercent);
             }
 
             throw new InvalidOperationException("Cascade did not settle after " + MaxCascadeSteps + " steps");
+        }
+
+        private static readonly Pos[] Neighbours = { new Pos(1, 0), new Pos(-1, 0), new Pos(0, 1), new Pos(0, -1) };
+
+        private void HitBlocks(List<Pos> clearedCells, List<Pos> blastBlocks, List<BoardEvent> events)
+        {
+            var toHit = new List<Pos>();
+            var seen = new HashSet<Pos>();
+
+            foreach (Pos block in blastBlocks)
+                if (Board.IsBlock(block.Col, block.Row) && seen.Add(block)) toHit.Add(block);
+
+            foreach (Pos cell in clearedCells)
+            {
+                foreach (Pos step in Neighbours)
+                {
+                    var next = new Pos(cell.Col + step.Col, cell.Row + step.Row);
+                    if (Board.IsBlock(next.Col, next.Row) && seen.Add(next)) toHit.Add(next);
+                }
+            }
+
+            foreach (Pos block in toHit)
+            {
+                int hitsLeft = Board.GetBlock(block) - 1;
+                Board.SetBlock(block.Col, block.Row, hitsLeft);
+                events.Add(new BlockHitEvent(block, hitsLeft));
+                if (hitsLeft == 0)
+                    foreach (Goal goal in goals) goal.OnBlockBroken();
+            }
         }
 
         /// <summary>

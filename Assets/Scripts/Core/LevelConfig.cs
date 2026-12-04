@@ -17,6 +17,21 @@ namespace Match3.Core
         }
     }
 
+    /// <summary>A block in one cell. Hits is how many hits break it (1 to 3).</summary>
+    public struct BlockSpec
+    {
+        public int Col;
+        public int Row;
+        public int Hits;
+
+        public BlockSpec(int col, int row, int hits)
+        {
+            Col = col;
+            Row = row;
+            Hits = hits;
+        }
+    }
+
     /// <summary>Everything that defines one level. Later this is filled from data files.</summary>
     public sealed class LevelConfig
     {
@@ -29,6 +44,8 @@ namespace Match3.Core
         public List<GoalSpec> Goals = new List<GoalSpec>();
         /// <summary>Cells that start with ice under them.</summary>
         public List<IceSpec> Ice = new List<IceSpec>();
+        /// <summary>Cells that start with a block in them.</summary>
+        public List<BlockSpec> Blocks = new List<BlockSpec>();
         /// <summary>A win is always one star. Reaching these scores (after the leftover-move bonus) gives two and three.</summary>
         public int TwoStarScore;
         public int ThreeStarScore;

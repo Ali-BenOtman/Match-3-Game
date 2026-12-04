@@ -14,7 +14,7 @@ public class LevelData : ScriptableObject
         public GoalKind kind;
         [Tooltip("Only used when kind is CollectColor")]
         public TileType color;
-        [Tooltip("Points to reach, or number of tiles to collect. Ignored for ClearIce: every ice cell in the Ice Layout must be broken")]
+        [Tooltip("Points to reach, or number of tiles to collect. Ignored for ClearIce and ClearBlocks: everything in the layout must be broken")]
         public int amount;
     }
 
@@ -35,6 +35,11 @@ public class LevelData : ScriptableObject
     [TextArea(8, 10)]
     [Tooltip("One line per board row, TOP row first. '.' = no ice, '1' = ice that breaks on the first hit, '2' = needs two hits. Missing characters mean no ice. Add a ClearIce goal to make breaking it the goal.")]
     public string iceLayout;
+
+    [Header("Ice blocks (optional)")]
+    [TextArea(8, 10)]
+    [Tooltip("One line per board row, TOP row first. '.' = no block, '1', '2' or '3' = a block that takes that many hits. A match next to a block, or a rocket or bomb over it, hits it once. Add a ClearBlocks goal to make breaking them the goal.")]
+    public string blockLayout;
 
     [Header("Star Requirements")]
     [Tooltip("Not used any more: a win is always worth one star")]
@@ -62,6 +67,7 @@ public class LevelData : ScriptableObject
         };
 
         config.Ice.AddRange(ParseIce(width, height));
+        config.Blocks.AddRange(ParseBlocks(width, height));
 
         if (goals != null)
         {
@@ -71,6 +77,11 @@ public class LevelData : ScriptableObject
                 if (goal.kind == GoalKind.CollectColor)
                 {
                     config.Goals.Add(GoalSpec.Collect((int)goal.color, amount));
+                }
+                else if (goal.kind == GoalKind.ClearBlocks)
+                {
+                    if (config.Blocks.Count > 0) config.Goals.Add(GoalSpec.ClearBlocks(config.Blocks.Count));
+                    else Debug.LogWarning(name + ": has a ClearBlocks goal but the Block Layout has no blocks, so the goal is ignored");
                 }
                 else if (goal.kind == GoalKind.ClearIce)
                 {
@@ -86,6 +97,25 @@ public class LevelData : ScriptableObject
 
         if (config.Goals.Count == 0) config.Goals.Add(GoalSpec.Score(Mathf.Max(1, targetScore)));
         return config;
+    }
+
+    // Reads the block layout text the same way: '1' to '3' = a block with that many hits.
+    private List<BlockSpec> ParseBlocks(int width, int height)
+    {
+        var blocks = new List<BlockSpec>();
+        if (string.IsNullOrEmpty(blockLayout)) return blocks;
+
+        string[] lines = blockLayout.Replace("\r", "").Split('\n');
+        for (int line = 0; line < lines.Length && line < height; line++)
+        {
+            int row = height - 1 - line;
+            string text = lines[line].Trim();
+            for (int col = 0; col < text.Length && col < width; col++)
+            {
+                if (text[col] >= '1' && text[col] <= '3') blocks.Add(new BlockSpec(col, row, text[col] - '0'));
+            }
+        }
+        return blocks;
     }
 
     // Reads the ice layout text. The first line is the TOP row of the board. Characters outside the board are ignored.

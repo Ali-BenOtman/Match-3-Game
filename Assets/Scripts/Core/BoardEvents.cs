@@ -130,7 +130,23 @@ namespace Match3.Core
         }
     }
 
-    /// <summary>The board had no possible move and was shuffled. Holds the full new layout.</summary>
+    /// <summary>
+    /// A block was hit: a clear next to it, or a special's blast over it. HitsLeft is 0 when the block broke
+    /// (its cell is then empty and gets filled like any other). Comes after the <see cref="ClearEvent"/> that caused it.
+    /// </summary>
+    public sealed class BlockHitEvent : BoardEvent
+    {
+        public readonly Pos At;
+        public readonly int HitsLeft;
+
+        public BlockHitEvent(Pos at, int hitsLeft)
+        {
+            At = at;
+            HitsLeft = hitsLeft;
+        }
+    }
+
+    /// <summary>The board had no possible move and was shuffled. Holds the new layout of every cell that holds a piece (block cells are left out).</summary>
     public sealed class ShuffleEvent : BoardEvent
     {
         public readonly List<Pos> Cells;
