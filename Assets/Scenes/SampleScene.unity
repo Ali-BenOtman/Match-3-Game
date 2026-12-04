@@ -2190,7 +2190,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: -50, y: -150}
+  m_AnchoredPosition: {x: 100, y: -150}
   m_SizeDelta: {x: 600, y: 150}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1528224777
@@ -2206,7 +2206,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
   m_Material: {fileID: 0}
-  m_Color: {r: 0.19607843, g: 0.19607843, b: 0.19607843, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -2215,7 +2215,7 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 29
+    m_FontSize: 30
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 1
@@ -2435,9 +2435,12 @@ MonoBehaviour:
   clearDuration: 0.15
   fallBaseDuration: 0.12
   fallPerTileDuration: 0.06
+  slideDuration: 0.15
+  waveOverlap: 0.4
   shuffleDuration: 0.4
   specialPopDuration: 0.2
   activationDuration: 0.3
+  iceBreakDuration: 0.3
   bonusPause: 0.5
   endOfLevelDelay: 0.4
 --- !u!4 &1700525307
@@ -2960,6 +2963,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 674de7cc78cdb9c4ab166515b8e91888, type: 2}
   - {fileID: 11400000, guid: 7361b1a36fc973a46b32d1d6e74e309b, type: 2}
   - {fileID: 11400000, guid: 040184286f67ad64d871eaf3603db320, type: 2}
+  - {fileID: 11400000, guid: 7c833d31158d645429219f3722f72cab, type: 2}
+  - {fileID: 11400000, guid: 414c0e9b2d4480d45bbf5319b194abba, type: 2}
   levelText: {fileID: 637038106}
 --- !u!4 &2075181958
 Transform:

@@ -49,6 +49,36 @@ namespace Match3.Core
             }
         }
 
+        /// <summary>
+        /// Adds the cells with a block that a special at <paramref name="at"/> blasts over (a block is not a piece, so
+        /// <see cref="CollectCells"/> leaves it out). Rockets cover their whole row or column and a bomb its square;
+        /// a colour bomb only hits pieces.
+        /// </summary>
+        public static void CollectBlocks(Board board, Pos at, Piece piece, List<Pos> into)
+        {
+            switch (piece.Special)
+            {
+                case SpecialKind.RocketRow:
+                    for (int col = 0; col < board.Width; col++) AddIfBlock(board, new Pos(col, at.Row), into);
+                    break;
+
+                case SpecialKind.RocketColumn:
+                    for (int row = 0; row < board.Height; row++) AddIfBlock(board, new Pos(at.Col, row), into);
+                    break;
+
+                case SpecialKind.Bomb:
+                    for (int dc = -BombRadius; dc <= BombRadius; dc++)
+                        for (int dr = -BombRadius; dr <= BombRadius; dr++)
+                            AddIfBlock(board, new Pos(at.Col + dc, at.Row + dr), into);
+                    break;
+            }
+        }
+
+        private static void AddIfBlock(Board board, Pos pos, List<Pos> into)
+        {
+            if (board.IsBlock(pos.Col, pos.Row) && !into.Contains(pos)) into.Add(pos);
+        }
+
         /// <summary>The colour with the most pieces on the board (the lowest index wins a tie). Colour bombs are not counted.</summary>
         public static int MostCommonColor(Board board)
         {

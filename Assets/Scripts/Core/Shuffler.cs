@@ -8,7 +8,7 @@ namespace Match3.Core
         private const int MaxRepairSwaps = 500;
 
         /// <summary>
-        /// Rearranges the pieces of a full board (no empty cells): shuffles them, then swaps pieces around until
+        /// Rearranges the pieces of a full board (no empty cells except block cells, which stay as they are): shuffles them, then swaps pieces around until
         /// no match is left, so the board keeps exactly the same pieces. If that fails after several tries it
         /// generates a fresh board instead. Adds a <see cref="ShuffleEvent"/> with the new layout.
         /// </summary>
@@ -17,7 +17,7 @@ namespace Match3.Core
             var pieces = new List<Piece>();
             for (int row = 0; row < board.Height; row++)
                 for (int col = 0; col < board.Width; col++)
-                    pieces.Add(board.Get(col, row));
+                    if (!board.IsBlock(col, row)) pieces.Add(board.Get(col, row));
 
             bool playable = false;
             for (int attempt = 0; attempt < MaxAttempts && !playable; attempt++)
@@ -33,7 +33,7 @@ namespace Match3.Core
                 int index = 0;
                 for (int row = 0; row < board.Height; row++)
                     for (int col = 0; col < board.Width; col++)
-                        board.Set(col, row, pieces[index++]);
+                        if (!board.IsBlock(col, row)) board.Set(col, row, pieces[index++]);
 
                 // A random order almost always contains matches. Move a matched piece to a random cell until none are left.
                 for (int repair = 0; repair < MaxRepairSwaps; repair++)
@@ -41,7 +41,7 @@ namespace Match3.Core
                     Pos matched;
                     if (!FindMatchedCell(board, out matched)) break;
                     var other = new Pos(random.Next(board.Width), random.Next(board.Height));
-                    if (other != matched) board.Swap(matched, other);
+                    if (other != matched && !board.IsBlock(other.Col, other.Row)) board.Swap(matched, other);
                 }
 
                 playable = !MatchFinder.HasAnyMatch(board) && MoveFinder.HasPossibleMove(board);
@@ -55,6 +55,7 @@ namespace Match3.Core
             {
                 for (int col = 0; col < board.Width; col++)
                 {
+                    if (board.IsBlock(col, row)) continue;
                     cells.Add(new Pos(col, row));
                     layout.Add(board.Get(col, row));
                 }

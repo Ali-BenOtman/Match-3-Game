@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6872c1ac46d057a49a861cd227ed6640, type: 3}
+  m_Name: Level_04_Blocks
+  m_EditorClassIdentifier: Assembly-CSharp::LevelData
+  levelNumber: 5
+  levelName: '"Ice Blocks"'
+  targetScore: 0
+  movesAllowed: 18
+  goals:
+  - kind: 3
+    color: 0
+    amount: 18
+  iceLayout: 
+  blockLayout: '........
+
+    .3.3.3.3
+
+    ........
+
+    3.3.3.3.
+
+    ........
+
+    ........
+
+    ........
+
+    ........'
+  oneStarScore: 0
+  twoStarScore: 0
+  threeStarScore: 0
