@@ -12,13 +12,30 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6872c1ac46d057a49a861cd227ed6640, type: 3}
   m_Name: Level_04_Blocks
   m_EditorClassIdentifier: Assembly-CSharp::LevelData
-  levelNumber: 0
-  levelName: 
+  levelNumber: 5
+  levelName: '"Ice Blocks"'
   targetScore: 0
-  movesAllowed: 0
-  goals: []
+  movesAllowed: 18
+  goals:
+  - kind: 3
+    color: 0
+    amount: 18
   iceLayout: 
-  blockLayout: 
+  blockLayout: '........
+
+    .3.3.3.3
+
+    ........
+
+    3.3.3.3.
+
+    ........
+
+    ........
+
+    ........
+
+    ........'
   oneStarScore: 0
   twoStarScore: 0
   threeStarScore: 0

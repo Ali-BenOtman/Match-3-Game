@@ -2435,6 +2435,8 @@ MonoBehaviour:
   clearDuration: 0.15
   fallBaseDuration: 0.12
   fallPerTileDuration: 0.06
+  slideDuration: 0.15
+  waveOverlap: 0.4
   shuffleDuration: 0.4
   specialPopDuration: 0.2
   activationDuration: 0.3
@@ -2962,6 +2964,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 7361b1a36fc973a46b32d1d6e74e309b, type: 2}
   - {fileID: 11400000, guid: 040184286f67ad64d871eaf3603db320, type: 2}
   - {fileID: 11400000, guid: 7c833d31158d645429219f3722f72cab, type: 2}
+  - {fileID: 11400000, guid: 414c0e9b2d4480d45bbf5319b194abba, type: 2}
   levelText: {fileID: 637038106}
 --- !u!4 &2075181958
 Transform:
