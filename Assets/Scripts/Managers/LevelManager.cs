@@ -12,6 +12,10 @@ public class LevelManager : MonoBehaviour
     [Header("UI References")]
     [SerializeField] private Text levelText;
 
+    [Header("Testing")]
+    [Tooltip("Which level the game starts on (0 = first level). Leave at 0 for normal play.")]
+    [SerializeField] private int startLevelIndex = 0;
+
     private LevelData currentLevel;
     private int currentLevelIndex = 0;
 
@@ -71,9 +75,27 @@ public class LevelManager : MonoBehaviour
     {
         if (currentLevel == null)
         {
-            LoadLevel(0);
+            LoadLevel(Mathf.Clamp(startLevelIndex, 0, allLevels.Length - 1));
         }
     }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    // Testing keys, left out of release builds: ] next level, [ previous level, R restart this level.
+    void Update()
+    {
+        if (currentLevel == null) return;
+
+        int target = currentLevelIndex;
+        if (Input.GetKeyDown(KeyCode.RightBracket)) target++;
+        else if (Input.GetKeyDown(KeyCode.LeftBracket)) target--;
+        else if (!Input.GetKeyDown(KeyCode.R)) return;
+
+        if (target < 0 || target >= allLevels.Length) return;
+
+        LoadLevel(target);
+        if (GameManager.Instance != null) GameManager.Instance.ResetGameState();
+    }
+#endif
 
     public void LoadLevel(int levelIndex)
     {
