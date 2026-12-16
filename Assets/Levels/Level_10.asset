@@ -10,32 +10,52 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6872c1ac46d057a49a861cd227ed6640, type: 3}
-  m_Name: Level_04_Blocks
+  m_Name: Level_10
   m_EditorClassIdentifier: Assembly-CSharp::LevelData
-  levelNumber: 5
-  levelName: '"Ice Blocks"'
-  targetScore: 0
-  movesAllowed: 18
+  levelNumber: 10
+  levelName: '"Level 10"'
+  targetScore: 1100
+  movesAllowed: 16
   goals:
+  - kind: 1
+    color: 3
+    amount: 20
+  - kind: 2
+    color: 3
+    amount: 16
   - kind: 3
-    color: 0
-    amount: 18
-  iceLayout: 
+    color: 3
+    amount: 4
+  iceLayout: '........
+
+    ........
+
+    .111111.
+
+    .1....1.
+
+    .1....1.
+
+    .111111.
+
+    ........
+
+    ........'
   blockLayout: '........
 
-    .3.3.3.3
+    .2....2.
 
     ........
 
-    3.3.3.3.
+    ...2....
 
-    ........
+    ....2...
 
     ........
 
     ........
 
     ........'
-  oneStarScore: 0
-  twoStarScore: 0
-  threeStarScore: 0
+  oneStarScore: 1100
+  twoStarScore: 1600
+  threeStarScore: 2400
