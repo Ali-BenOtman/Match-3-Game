@@ -23,6 +23,8 @@ MonoBehaviour:
   - kind: 0
     color: 0
     amount: 400
+  iceLayout: 
+  blockLayout: 
   oneStarScore: 800
-  twoStarScore: 1000
-  threeStarScore: 1200
+  twoStarScore: 1200
+  threeStarScore: 1700

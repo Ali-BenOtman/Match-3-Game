@@ -13,29 +13,29 @@ MonoBehaviour:
   m_Name: Level_04
   m_EditorClassIdentifier: Assembly-CSharp::LevelData
   levelNumber: 4
-  levelName: '"Frozen"'
+  levelName: Cler Ice
   targetScore: 1000
-  movesAllowed: 20
+  movesAllowed: 14
   goals:
   - kind: 2
     color: 0
-    amount: 20
+    amount: 12
   iceLayout: '........
 
-    ..2222..
-
-    .1....1.
-
-    .1....1.
+    ........
 
     ..1111..
 
-    ........
+    ..1..1..
+
+    ..1..1..
+
+    ..1111..
 
     ........
 
     ........'
   blockLayout: 
   oneStarScore: 1000
-  twoStarScore: 1200
-  threeStarScore: 2200
+  twoStarScore: 1100
+  threeStarScore: 1700

@@ -15,8 +15,10 @@ MonoBehaviour:
   levelNumber: 3
   levelName: '"Level 3"'
   targetScore: 1200
-  movesAllowed: 20
+  movesAllowed: 18
   goals: []
+  iceLayout: 
+  blockLayout: 
   oneStarScore: 1200
-  twoStarScore: 1500
-  threeStarScore: 1800
+  twoStarScore: 1700
+  threeStarScore: 2200

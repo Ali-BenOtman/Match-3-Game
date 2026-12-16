@@ -2965,6 +2965,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 040184286f67ad64d871eaf3603db320, type: 2}
   - {fileID: 11400000, guid: 7c833d31158d645429219f3722f72cab, type: 2}
   - {fileID: 11400000, guid: 414c0e9b2d4480d45bbf5319b194abba, type: 2}
+  - {fileID: 11400000, guid: b88e5c7f75da8e44aa52d697db2efa59, type: 2}
+  - {fileID: 11400000, guid: f162ff68ee4861f4598cdc7aae5f28c4, type: 2}
+  - {fileID: 11400000, guid: ce3aba573a9a84c44a1b54545e0172ea, type: 2}
+  - {fileID: 11400000, guid: e0e072e0616bde84c81684870e53493f, type: 2}
+  - {fileID: 11400000, guid: 206e12cdac1170644b2e09c281007d34, type: 2}
   levelText: {fileID: 637038106}
 --- !u!4 &2075181958
 Transform:
