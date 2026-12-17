@@ -36,6 +36,8 @@ MonoBehaviour:
     ........
 
     ........'
+  startBoard: 
+  seed: 0
   oneStarScore: 800
   twoStarScore: 1000
   threeStarScore: 1500

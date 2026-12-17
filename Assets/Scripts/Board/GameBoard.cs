@@ -113,7 +113,13 @@ public class GameBoard : MonoBehaviour
         DestroyEffects();
 
         LevelConfig config = levelData.ToConfig(width, height, TileTypeCount);
-        game = new Match3Game(config, new XorShiftRandom(UnityEngine.Random.Range(1, int.MaxValue)));
+        // A fixed seed in the level replays the same game; otherwise a new seed is picked. It is printed so a bug can be replayed.
+        int seed = levelData.seed != 0 ? levelData.seed : UnityEngine.Random.Range(1, int.MaxValue);
+        Debug.Log(levelData.levelName + ": seed " + seed);
+
+        var random = new XorShiftRandom(seed);
+        Board startBoard = levelData.BuildStartBoard(width, height, TileTypeCount, random);
+        game = startBoard != null ? new Match3Game(config, startBoard, random) : new Match3Game(config, random);
 
         tiles = new Tile[width, height];
         for (int col = 0; col < width; col++)

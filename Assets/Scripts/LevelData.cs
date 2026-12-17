@@ -41,6 +41,13 @@ public class LevelData : ScriptableObject
     [Tooltip("One line per board row, TOP row first. '.' = no block, '1', '2' or '3' = a block that takes that many hits. A match next to a block, or a rocket or bomb over it, hits it once. Add a ClearBlocks goal to make breaking them the goal.")]
     public string blockLayout;
 
+    [Header("Testing (optional)")]
+    [TextArea(8, 10)]
+    [Tooltip("Start from an exact board. One line per board row, TOP row first. A = red, B = blue, C = green, D = yellow, E = purple. '.' = a random colour. Missing rows or characters are random too. Leave empty for a normal random board. The board must not already contain a match.")]
+    public string startBoard;
+    [Tooltip("0 = a different random game each time. Any other number replays the same board and the same refills (the number used is printed in the Console when the level starts).")]
+    public int seed;
+
     [Header("Star Requirements")]
     [Tooltip("Not used any more: a win is always worth one star")]
     public int oneStarScore;
@@ -97,6 +104,13 @@ public class LevelData : ScriptableObject
 
         if (config.Goals.Count == 0) config.Goals.Add(GoalSpec.Score(Mathf.Max(1, targetScore)));
         return config;
+    }
+
+    // The hand-drawn starting board, or null when this level starts from a random board.
+    public Board BuildStartBoard(int width, int height, int colorCount, IRandom random)
+    {
+        if (string.IsNullOrWhiteSpace(startBoard)) return null;
+        return BoardText.Parse(startBoard, width, height, colorCount, random);
     }
 
     // Reads the block layout text the same way: '1' to '3' = a block with that many hits.
