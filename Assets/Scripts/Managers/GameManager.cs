@@ -1,9 +1,10 @@
+using Match3.Core;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 
 
-public class GameManager : MonoBehaviour 
+public class GameManager : MonoBehaviour
 {
     public static GameManager Instance;
 
@@ -20,6 +21,12 @@ public class GameManager : MonoBehaviour
 
     [Header("Victory Panel")]
     [SerializeField] private GameObject victoryPanel;
+
+    [Header("Progression")]
+    [Tooltip("The same ProgressionConfig asset the keyboard hub uses. A win is saved through it.")]
+    [SerializeField] private ProgressionConfig progressionConfig;
+    [Tooltip("Scene the Continue button on the win panel goes to")]
+    [SerializeField] private string hubSceneName = "KeyboardHub";
 
     void Awake()
     {
@@ -60,6 +67,8 @@ public class GameManager : MonoBehaviour
 
     public void ShowWinScreen()
     {
+        RecordLevelWon();
+
         // Score and stars come from the core (the score includes the leftover-moves bonus)
         int finalScore = GameBoard.Instance.Score;
         int stars = GameBoard.Instance.Stars;
@@ -98,9 +107,27 @@ public class GameManager : MonoBehaviour
         winPanel.SetActive(false);
     }
 
+    // Saves the win. The first win of the next level gives a star; replays and test levels give nothing.
+    void RecordLevelWon()
+    {
+        if (progressionConfig == null)
+        {
+            Debug.LogWarning("GameManager has no ProgressionConfig, so this win is not saved.");
+            return;
+        }
+
+        ProgressRepository repository = progressionConfig.CreateRepository();
+        PlayerProgress progress = repository.Load();
+        if (progress.CompleteLevel(LevelManager.Instance.GetCurrentLevelNumber()))
+        {
+            repository.Save(progress);
+        }
+    }
+
+    // The win panel's button: back to the keyboard hub to spend the star.
     void LoadNextLevel()
     {
-        LevelManager.Instance.LoadNextLevel();
+        LeaveGameFor(hubSceneName);
     }
 
     public void ShowAllLevelsComplete()
@@ -130,18 +157,21 @@ public class GameManager : MonoBehaviour
     public void ReturnToMainMenu()
     {
         Debug.Log("Returning to Main Menu...");
+        LeaveGameFor("MainMenu");
+    }
 
+    void LeaveGameFor(string sceneName)
+    {
         //Reseting the time scale in case the game was paused
         Time.timeScale = 1f;
 
-        //Destroys LevelManager so it starst fresh next time
+        //Destroys LevelManager so it starts fresh (and re-reads the saved progress) next time
         if (LevelManager.Instance != null)
         {
             Destroy(LevelManager.Instance.gameObject);
         }
 
-        //Load main menu scene
-        SceneManager.LoadScene("MainMenu");
+        SceneManager.LoadScene(sceneName);
     }
 
     

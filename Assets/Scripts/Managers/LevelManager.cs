@@ -1,3 +1,4 @@
+using Match3.Core;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
@@ -11,6 +12,14 @@ public class LevelManager : MonoBehaviour
 
     [Header("UI References")]
     [SerializeField] private Text levelText;
+
+    [Header("Progression")]
+    [Tooltip("The same ProgressionConfig asset the keyboard hub uses. The game starts on the player's next unplayed level.")]
+    [SerializeField] private ProgressionConfig progressionConfig;
+
+    [Header("Testing")]
+    [Tooltip("Which level the game starts on, as a position in the list above. Leave at 0 for normal play (then the saved progress decides).")]
+    [SerializeField] private int startLevelIndex = 0;
 
     private LevelData currentLevel;
     private int currentLevelIndex = 0;
@@ -71,9 +80,48 @@ public class LevelManager : MonoBehaviour
     {
         if (currentLevel == null)
         {
-            LoadLevel(0);
+            LoadLevel(PickStartLevelIndex());
         }
     }
+
+    // The testing override wins. Otherwise the level whose number is the player's next level to play
+    // (once every level is won, the last playable level can be replayed).
+    int PickStartLevelIndex()
+    {
+        if (startLevelIndex > 0 || progressionConfig == null)
+        {
+            return Mathf.Clamp(startLevelIndex, 0, allLevels.Length - 1);
+        }
+
+        PlayerProgress progress = progressionConfig.CreateRepository().Load();
+        int levelNumber = Mathf.Min(progress.NextLevel, progressionConfig.PlayableLevelCount);
+
+        for (int i = 0; i < allLevels.Length; i++)
+        {
+            if (allLevels[i].levelNumber == levelNumber) return i;
+        }
+
+        Debug.LogWarning("No level with number " + levelNumber + " in the list, starting on the first one.");
+        return 0;
+    }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    // Testing keys, left out of release builds: ] next level, [ previous level, R restart this level.
+    void Update()
+    {
+        if (currentLevel == null) return;
+
+        int target = currentLevelIndex;
+        if (Input.GetKeyDown(KeyCode.RightBracket)) target++;
+        else if (Input.GetKeyDown(KeyCode.LeftBracket)) target--;
+        else if (!Input.GetKeyDown(KeyCode.R)) return;
+
+        if (target < 0 || target >= allLevels.Length) return;
+
+        LoadLevel(target);
+        if (GameManager.Instance != null) GameManager.Instance.ResetGameState();
+    }
+#endif
 
     public void LoadLevel(int levelIndex)
     {

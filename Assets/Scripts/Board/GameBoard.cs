@@ -49,6 +49,7 @@ public class GameBoard : MonoBehaviour
     private bool busy;
     private int displayedScore;
     private int pendingTweens;
+    private readonly Dictionary<Tile, Tween> movingTiles = new Dictionary<Tile, Tween>(); // each tile's latest move
     private int[] shownProgress = new int[0]; // goal progress as the player has seen it so far
     private GameObject[,] iceObjects;          // the ice picture over each cell (null = no ice)
     private GameObject[,] blockObjects;        // the block that fills each cell (null = no block)
@@ -101,6 +102,9 @@ public class GameBoard : MonoBehaviour
     {
         StopAllCoroutines();
         busy = false;
+        foreach (Tween move in movingTiles.Values)
+            if (move.isAlive) move.Stop();
+        movingTiles.Clear();
         pendingTweens = 0;
 
         DestroyAllTiles();
@@ -109,7 +113,13 @@ public class GameBoard : MonoBehaviour
         DestroyEffects();
 
         LevelConfig config = levelData.ToConfig(width, height, TileTypeCount);
-        game = new Match3Game(config, new XorShiftRandom(UnityEngine.Random.Range(1, int.MaxValue)));
+        // A fixed seed in the level replays the same game; otherwise a new seed is picked. It is printed so a bug can be replayed.
+        int seed = levelData.seed != 0 ? levelData.seed : UnityEngine.Random.Range(1, int.MaxValue);
+        Debug.Log(levelData.levelName + ": seed " + seed);
+
+        var random = new XorShiftRandom(seed);
+        Board startBoard = levelData.BuildStartBoard(width, height, TileTypeCount, random);
+        game = startBoard != null ? new Match3Game(config, startBoard, random) : new Match3Game(config, random);
 
         tiles = new Tile[width, height];
         for (int col = 0; col < width; col++)
@@ -313,6 +323,7 @@ public class GameBoard : MonoBehaviour
             if (tile == null) continue;
 
             tiles[cell.Col, cell.Row] = null;
+            movingTiles.Remove(tile);
             pendingTweens++;
             Tween.Scale(tile.transform, 0f, clearDuration).OnComplete(() =>
             {
@@ -499,7 +510,11 @@ public class GameBoard : MonoBehaviour
 
         for (int c = 0; c < TileTypeCount; c++)
         {
-            foreach (Tile leftover in pool[c]) Destroy(leftover.gameObject);
+            foreach (Tile leftover in pool[c])
+            {
+                movingTiles.Remove(leftover);
+                Destroy(leftover.gameObject);
+            }
         }
 
         yield return StartCoroutine(WaitForTweens());
@@ -825,10 +840,20 @@ public class GameBoard : MonoBehaviour
 
     // ---------- helpers ----------
 
+    // A tile can get a new move while its last one is still playing (a spawn that then slides around a block).
+    // Two position tweens on one tile fight, and the longer one wins, leaving the tile drawn in the wrong cell.
+    // So the old move is stopped first. Stop() skips OnComplete, so the counter is fixed here.
     void MoveTo(Tile tile, Vector3 target, float duration, Ease ease)
     {
+        Tween previous;
+        if (movingTiles.TryGetValue(tile, out previous) && previous.isAlive)
+        {
+            previous.Stop();
+            pendingTweens--;
+        }
+
         pendingTweens++;
-        Tween.Position(tile.transform, target, duration, ease).OnComplete(() => pendingTweens--);
+        movingTiles[tile] = Tween.Position(tile.transform, target, duration, ease).OnComplete(() => pendingTweens--);
     }
 
     IEnumerator WaitForTweens()
