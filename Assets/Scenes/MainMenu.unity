@@ -311,7 +311,7 @@ MonoBehaviour:
   quitButton: {fileID: 1505241358}
   settingsBackButton: {fileID: 0}
   howToPlayBackButton: {fileID: 0}
-  gameSceneName: SampleScene
+  gameSceneName: KeyboardHub
 --- !u!4 &368666209
 Transform:
   m_ObjectHideFlags: 0

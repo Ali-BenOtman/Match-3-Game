@@ -534,7 +534,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: NEXT LEVEL
+  m_Text: NEXT LEVEL "CONTINUE OPTIONAL"
 --- !u!222 &479675481
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -1879,6 +1879,8 @@ MonoBehaviour:
   winScoreText: {fileID: 483006667}
   nextLevelButton: {fileID: 1283518601}
   victoryPanel: {fileID: 0}
+  progressionConfig: {fileID: 11400000, guid: de69039eefae6ce4885d3ba3e13a7753, type: 2}
+  hubSceneName: KeyboardHub
 --- !u!4 &1307559724
 Transform:
   m_ObjectHideFlags: 0
@@ -2990,6 +2992,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 206e12cdac1170644b2e09c281007d34, type: 2}
   - {fileID: 11400000, guid: b12389a778c05864d8e5f12ba431523f, type: 2}
   levelText: {fileID: 637038106}
+  progressionConfig: {fileID: 11400000, guid: de69039eefae6ce4885d3ba3e13a7753, type: 2}
   startLevelIndex: 0
 --- !u!4 &2075181958
 Transform:
