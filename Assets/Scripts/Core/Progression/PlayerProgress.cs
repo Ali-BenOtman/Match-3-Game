@@ -3,9 +3,9 @@ using System;
 namespace Match3.Core
 {
     /// <summary>
-    /// What the player has achieved so far, and the rules for earning and spending stars.
-    /// Levels are played in order. Winning the next level for the first time gives 1 star.
-    /// Replays and levels outside the plan give nothing. Stars pay for the current chapter's
+    /// What the player has achieved so far, and the rules for earning and spending keycaps (the build currency; not to be confused with the 1 to 3 star score rating of a level).
+    /// Levels are played in order. Winning the next level for the first time gives 1 keycap.
+    /// Replays and levels outside the plan give nothing. Keycaps pay for the current chapter's
     /// build tasks, in order. When the last task is built the chapter is complete, and the
     /// game moves on with AdvanceChapter() (after the "Chapter complete" screen).
     /// </summary>
@@ -19,8 +19,8 @@ namespace Match3.Core
             this.plan = plan;
         }
 
-        /// <summary>Stars earned and not spent yet.</summary>
-        public int Stars { get; private set; }
+        /// <summary>Keycaps earned and not spent yet.</summary>
+        public int Keycaps { get; private set; }
 
         /// <summary>Levels 1..LevelsCompleted have been won.</summary>
         public int LevelsCompleted { get; private set; }
@@ -38,13 +38,13 @@ namespace Match3.Core
             return levelNumber >= 1 && levelNumber <= NextLevel && levelNumber <= plan.PlayableLevelCount;
         }
 
-        /// <summary>Call when the player wins a level. Returns true if it gave a star.</summary>
+        /// <summary>Call when the player wins a level. Returns true if it gave a keycap.</summary>
         public bool CompleteLevel(int levelNumber)
         {
             if (levelNumber != NextLevel || levelNumber > plan.PlayableLevelCount) return false;
 
             LevelsCompleted++;
-            Stars++;
+            Keycaps++;
             return true;
         }
 
@@ -58,7 +58,7 @@ namespace Match3.Core
         /// <summary>True once the last task of the last chapter is built.</summary>
         public bool IsEverythingBuilt { get { return IsChapterComplete && !HasNextChapter; } }
 
-        /// <summary>Star cost of the next task, or 0 when the chapter is already complete.</summary>
+        /// <summary>Keycap cost of the next task, or 0 when the chapter is already complete.</summary>
         public int NextTaskCost
         {
             get { return IsChapterComplete ? 0 : plan.GetChapter(ChapterIndex).CostOfTask(TasksDone); }
@@ -66,15 +66,15 @@ namespace Match3.Core
 
         public bool CanBuildNextTask
         {
-            get { return !IsChapterComplete && Stars >= NextTaskCost; }
+            get { return !IsChapterComplete && Keycaps >= NextTaskCost; }
         }
 
-        /// <summary>Spends the stars and builds the next task. Returns false if it is not possible.</summary>
+        /// <summary>Spends the keycaps and builds the next task. Returns false if it is not possible.</summary>
         public bool BuildNextTask()
         {
             if (!CanBuildNextTask) return false;
 
-            Stars -= NextTaskCost;
+            Keycaps -= NextTaskCost;
             TasksDone++;
             return true;
         }
@@ -93,16 +93,16 @@ namespace Match3.Core
         /// Rebuilds saved progress. Returns null when the numbers cannot be valid for this plan
         /// (for example a save from an older version), so the caller can start fresh instead.
         /// </summary>
-        public static PlayerProgress Restore(ProgressionPlan plan, int stars, int levelsCompleted, int chapterIndex, int tasksDone)
+        public static PlayerProgress Restore(ProgressionPlan plan, int keycaps, int levelsCompleted, int chapterIndex, int tasksDone)
         {
             if (plan == null) throw new ArgumentNullException("plan");
-            if (stars < 0 || levelsCompleted < 0 || levelsCompleted > plan.PlayableLevelCount) return null;
+            if (keycaps < 0 || levelsCompleted < 0 || levelsCompleted > plan.PlayableLevelCount) return null;
             if (chapterIndex < 0 || chapterIndex >= plan.ChapterCount) return null;
             if (tasksDone < 0 || tasksDone > plan.GetChapter(chapterIndex).TaskCount) return null;
 
             return new PlayerProgress(plan)
             {
-                Stars = stars,
+                Keycaps = keycaps,
                 LevelsCompleted = levelsCompleted,
                 ChapterIndex = chapterIndex,
                 TasksDone = tasksDone

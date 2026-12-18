@@ -4,7 +4,7 @@ namespace Match3.Core
 {
     /// <summary>
     /// Turns PlayerProgress into one short line of text and back, for saving.
-    /// Format: "v1;stars;levelsCompleted;chapterIndex;tasksDone". The version prefix lets a
+    /// Format: "v1;keycaps;levelsCompleted;chapterIndex;tasksDone". The version prefix lets a
     /// later version of the game change the format without misreading old saves.
     /// </summary>
     public static class ProgressSerializer
@@ -14,7 +14,7 @@ namespace Match3.Core
         public static string Serialize(PlayerProgress progress)
         {
             return string.Join(";", Version,
-                progress.Stars.ToString(CultureInfo.InvariantCulture),
+                progress.Keycaps.ToString(CultureInfo.InvariantCulture),
                 progress.LevelsCompleted.ToString(CultureInfo.InvariantCulture),
                 progress.ChapterIndex.ToString(CultureInfo.InvariantCulture),
                 progress.TasksDone.ToString(CultureInfo.InvariantCulture));
@@ -29,11 +29,11 @@ namespace Match3.Core
             string[] parts = text.Split(';');
             if (parts.Length != 5 || parts[0] != Version) return false;
 
-            int stars, levels, chapter, tasks;
-            if (!TryInt(parts[1], out stars) || !TryInt(parts[2], out levels) ||
+            int keycaps, levels, chapter, tasks;
+            if (!TryInt(parts[1], out keycaps) || !TryInt(parts[2], out levels) ||
                 !TryInt(parts[3], out chapter) || !TryInt(parts[4], out tasks)) return false;
 
-            progress = PlayerProgress.Restore(plan, stars, levels, chapter, tasks);
+            progress = PlayerProgress.Restore(plan, keycaps, levels, chapter, tasks);
             return progress != null;
         }
 

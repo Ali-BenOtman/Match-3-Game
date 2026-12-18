@@ -69,7 +69,7 @@ namespace Match3.Tests
         {
             var repo = new ProgressRepository(new FakeStore(), MakePlan());
             PlayerProgress p = repo.Load();
-            Assert.AreEqual(0, p.Stars);
+            Assert.AreEqual(0, p.Keycaps);
             Assert.AreEqual(1, p.NextLevel);
         }
 
@@ -86,7 +86,7 @@ namespace Match3.Tests
             repo.Save(p);
 
             PlayerProgress loaded = new ProgressRepository(store, MakePlan()).Load();
-            Assert.AreEqual(1, loaded.Stars);
+            Assert.AreEqual(1, loaded.Keycaps);
             Assert.AreEqual(2, loaded.LevelsCompleted);
             Assert.AreEqual(1, loaded.TasksDone);
         }

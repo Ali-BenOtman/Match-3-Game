@@ -45,6 +45,10 @@ Assets/Tests/EditMode/           Tests for the core
 
 **Progression is also plain C#.** `PlayerProgress`, `ProgressionPlan` and `ProgressSerializer` hold the rules for earning stars, spending them and saving (`v1;stars;levelsCompleted;chapter;tasksDone`). A bad or outdated save is rejected and the game starts fresh. Storage sits behind `IProgressStore`; Unity's `PlayerPrefs` is one implementation.
 
+## Design decisions
+
+The reasoning behind the main choices, with the alternatives that were rejected, is in [docs/DECISIONS.md](docs/DECISIONS.md).
+
 ## Tests
 
 EditMode tests in `Assets/Tests/EditMode` cover matching, gravity, special pieces, ice, blocks, goals, turn order, shuffling, camera fitting, board text parsing, progression and saving. Run them in Unity: Window > General > Test Runner > EditMode > Run All.

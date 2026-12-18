@@ -8,12 +8,12 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "Chapter", menuName = "Match3/Chapter Data")]
 public class ChapterData : ScriptableObject
 {
-    // One step of rebuilding the keyboard. It costs stars and puts whole rows of keys back.
+    // One step of rebuilding the keyboard. It costs keycaps (the field keeps its old name, starCost, so saved assets still load) and puts whole rows of keys back.
     [Serializable]
     public struct BuildTask
     {
         public string name;
-        [Tooltip("Stars needed to build this task (at least 1)")]
+        [Tooltip("Keycaps needed to build this task (at least 1)")]
         public int starCost;
         [Tooltip("Which keyboard rows this task puts back. Row 0 is the top (number) row, row 4 the bottom (space bar) row. Leave empty for a task that places no keys.")]
         public int[] keyRows;

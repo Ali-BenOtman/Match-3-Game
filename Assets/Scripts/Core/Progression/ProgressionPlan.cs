@@ -3,8 +3,8 @@ using System;
 namespace Match3.Core
 {
     /// <summary>
-    /// One chapter (one keyboard): an ordered list of build tasks, each costing some stars.
-    /// Example: new ChapterPlan(1, 1, 1, 1, 1) is five tasks that cost one star each.
+    /// One chapter (one keyboard): an ordered list of build tasks, each costing some keycaps.
+    /// Example: new ChapterPlan(1, 1, 1, 1, 1) is five tasks that cost one keycap each.
     /// </summary>
     public sealed class ChapterPlan
     {
@@ -17,7 +17,7 @@ namespace Match3.Core
 
             foreach (int cost in taskCosts)
             {
-                if (cost < 1) throw new ArgumentException("Every task must cost at least 1 star.", "taskCosts");
+                if (cost < 1) throw new ArgumentException("Every task must cost at least 1 keycap.", "taskCosts");
             }
 
             this.taskCosts = (int[])taskCosts.Clone();
@@ -44,8 +44,8 @@ namespace Match3.Core
 
     /// <summary>
     /// The fixed shape of the whole game's progression: the chapters in order, and how many levels
-    /// count towards stars. Levels are numbered from 1. Any level number above PlayableLevelCount
-    /// (for example a sandbox test level) never gives a star.
+    /// count towards keycaps. Levels are numbered from 1. Any level number above PlayableLevelCount
+    /// (for example a sandbox test level) never gives a keycap.
     /// </summary>
     public sealed class ProgressionPlan
     {
