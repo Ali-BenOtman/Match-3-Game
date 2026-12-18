@@ -5,7 +5,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 // KeyboardHubController.cs
-// The hub screen: shows the keyboard being rebuilt, the star count, the "Build" button for the next task
+// The hub screen: shows the keyboard being rebuilt, the keycap count, the "Build" button for the next task
 // and the Play button. It loads the saved progress when the scene opens and saves after every change.
 public class KeyboardHubController : MonoBehaviour
 {
@@ -62,7 +62,7 @@ public class KeyboardHubController : MonoBehaviour
         int taskCount = chapter.tasks.Length;
 
         chapterTitleText.text = chapter.chapterName + "  " + progress.TasksDone + "/" + taskCount;
-        starsText.text = "Stars: " + progress.Stars;
+        starsText.text = "Keycaps: " + progress.Keycaps; // starsText keeps its old name: renaming a serialized field would break the Inspector link
 
         if (progress.IsChapterComplete)
         {
@@ -73,7 +73,7 @@ public class KeyboardHubController : MonoBehaviour
         {
             ChapterData.BuildTask next = chapter.tasks[progress.TasksDone];
             buildButton.gameObject.SetActive(true);
-            buildButtonText.text = "Build: " + next.name + "  (" + next.starCost + (next.starCost == 1 ? " star)" : " stars)");
+            buildButtonText.text = "Build: " + next.name + "  (" + next.starCost + (next.starCost == 1 ? " keycap)" : " keycaps)");
             buildButton.interactable = progress.CanBuildNextTask && !isBuilding;
             chapterCompletePanel.SetActive(false);
         }
@@ -126,7 +126,7 @@ public class KeyboardHubController : MonoBehaviour
     }
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-    // Testing keys, left out of release builds: G gives one star (as if the next level was won), K wipes the save.
+    // Testing keys, left out of release builds: G gives one keycap (as if the next level was won), K wipes the save.
     void Update()
     {
         if (isBuilding) return;

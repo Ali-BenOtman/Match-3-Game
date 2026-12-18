@@ -5,7 +5,7 @@ namespace Match3.Tests
 {
     public class ProgressionTests
     {
-        // Chapter 0: three tasks costing 1, 2, 2 stars. Chapter 1: two tasks costing 1 star each. Five playable levels.
+        // Chapter 0: three tasks costing 1, 2, 2 keycaps. Chapter 1: two tasks costing 1 keycap each. Five playable levels.
         static ProgressionPlan MakePlan()
         {
             return new ProgressionPlan(5, new ChapterPlan(1, 2, 2), new ChapterPlan(1, 1));
@@ -20,7 +20,7 @@ namespace Match3.Tests
         public void StartsEmpty()
         {
             var p = new PlayerProgress(MakePlan());
-            Assert.AreEqual(0, p.Stars);
+            Assert.AreEqual(0, p.Keycaps);
             Assert.AreEqual(1, p.NextLevel);
             Assert.AreEqual(0, p.ChapterIndex);
             Assert.AreEqual(0, p.TasksDone);
@@ -28,11 +28,11 @@ namespace Match3.Tests
         }
 
         [Test]
-        public void WinningTheNextLevelGivesOneStar()
+        public void WinningTheNextLevelGivesOneKeycap()
         {
             var p = new PlayerProgress(MakePlan());
             Assert.IsTrue(p.CompleteLevel(1));
-            Assert.AreEqual(1, p.Stars);
+            Assert.AreEqual(1, p.Keycaps);
             Assert.AreEqual(2, p.NextLevel);
         }
 
@@ -42,7 +42,7 @@ namespace Match3.Tests
             var p = new PlayerProgress(MakePlan());
             p.CompleteLevel(1);
             Assert.IsFalse(p.CompleteLevel(1));
-            Assert.AreEqual(1, p.Stars);
+            Assert.AreEqual(1, p.Keycaps);
         }
 
         [Test]
@@ -50,16 +50,16 @@ namespace Match3.Tests
         {
             var p = new PlayerProgress(MakePlan());
             Assert.IsFalse(p.CompleteLevel(3));
-            Assert.AreEqual(0, p.Stars);
+            Assert.AreEqual(0, p.Keycaps);
         }
 
         [Test]
-        public void LevelsOutsideThePlanNeverGiveStars()
+        public void LevelsOutsideThePlanNeverGiveKeycaps()
         {
             var p = new PlayerProgress(MakePlan());
             Win(p, 5);
             Assert.IsFalse(p.CompleteLevel(6)); // e.g. the sandbox level
-            Assert.AreEqual(5, p.Stars);
+            Assert.AreEqual(5, p.Keycaps);
         }
 
         [Test]
@@ -82,7 +82,7 @@ namespace Match3.Tests
         }
 
         [Test]
-        public void BuildingNeedsEnoughStarsAndSpendsThem()
+        public void BuildingNeedsEnoughKeycapsAndSpendsThem()
         {
             var p = new PlayerProgress(MakePlan());
             Assert.IsFalse(p.BuildNextTask());
@@ -90,27 +90,27 @@ namespace Match3.Tests
             Win(p, 1);
             Assert.AreEqual(1, p.NextTaskCost);
             Assert.IsTrue(p.BuildNextTask());
-            Assert.AreEqual(0, p.Stars);
+            Assert.AreEqual(0, p.Keycaps);
             Assert.AreEqual(1, p.TasksDone);
             Assert.AreEqual(2, p.NextTaskCost);
         }
 
         [Test]
-        public void ATaskThatCostsMoreThanTheStarsCannotBeBuilt()
+        public void ATaskThatCostsMoreThanTheKeycapsCannotBeBuilt()
         {
             var p = new PlayerProgress(MakePlan());
             Win(p, 2);
-            p.BuildNextTask(); // costs 1, leaves 1 star
+            p.BuildNextTask(); // costs 1, leaves 1 keycap
             Assert.IsFalse(p.CanBuildNextTask); // next costs 2
             Assert.IsFalse(p.BuildNextTask());
-            Assert.AreEqual(1, p.Stars);
+            Assert.AreEqual(1, p.Keycaps);
         }
 
         [Test]
         public void FinishingAllTasksCompletesTheChapter()
         {
             var p = new PlayerProgress(MakePlan());
-            Win(p, 5); // 5 stars = 1 + 2 + 2
+            Win(p, 5); // 5 keycaps = 1 + 2 + 2
             Assert.IsTrue(p.BuildNextTask());
             Assert.IsTrue(p.BuildNextTask());
             Assert.IsTrue(p.BuildNextTask());
@@ -137,13 +137,13 @@ namespace Match3.Tests
         }
 
         [Test]
-        public void StarsLeftOverCarryIntoTheNextChapter()
+        public void KeycapsLeftOverCarryIntoTheNextChapter()
         {
             var p = new PlayerProgress(new ProgressionPlan(5, new ChapterPlan(1), new ChapterPlan(1, 1)));
             Win(p, 3);
             p.BuildNextTask();
             p.AdvanceChapter();
-            Assert.AreEqual(2, p.Stars);
+            Assert.AreEqual(2, p.Keycaps);
             Assert.IsTrue(p.BuildNextTask());
             Assert.IsTrue(p.BuildNextTask());
             Assert.IsTrue(p.IsEverythingBuilt);
@@ -170,7 +170,7 @@ namespace Match3.Tests
             PlayerProgress loaded;
             Assert.IsTrue(ProgressSerializer.TryDeserialize(ProgressSerializer.Serialize(p), plan, out loaded));
 
-            Assert.AreEqual(p.Stars, loaded.Stars);
+            Assert.AreEqual(p.Keycaps, loaded.Keycaps);
             Assert.AreEqual(p.LevelsCompleted, loaded.LevelsCompleted);
             Assert.AreEqual(p.ChapterIndex, loaded.ChapterIndex);
             Assert.AreEqual(p.TasksDone, loaded.TasksDone);
@@ -182,7 +182,7 @@ namespace Match3.Tests
         [TestCase("v2;1;1;0;0")]          // unknown version
         [TestCase("v1;1;1;0")]            // too few fields
         [TestCase("v1;a;1;0;0")]          // not a number
-        [TestCase("v1;-1;1;0;0")]         // negative stars
+        [TestCase("v1;-1;1;0;0")]         // negative keycaps
         [TestCase("v1;0;6;0;0")]          // more levels than the plan has
         [TestCase("v1;0;0;2;0")]          // chapter does not exist
         [TestCase("v1;0;0;0;4")]          // more tasks than the chapter has

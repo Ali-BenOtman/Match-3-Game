@@ -67,14 +67,16 @@ public class GameManager : MonoBehaviour
 
     public void ShowWinScreen()
     {
-        RecordLevelWon();
+        bool earnedKeycap = RecordLevelWon();
 
-        // Score and stars come from the core (the score includes the leftover-moves bonus)
+        // Score and the 1 to 3 star rating come from the core (the score includes the leftover-moves bonus).
+        // The keycap is the separate build currency: only a first win of the next level gives one.
         int finalScore = GameBoard.Instance.Score;
         int stars = GameBoard.Instance.Stars;
 
         winScoreText.text = "Final Score: " + finalScore;
-        starsText.text = GetStarString(stars);
+        // starsText keeps its old name: renaming a serialized field would break the Inspector link
+        starsText.text = GetStarString(stars) + "\n" + (earnedKeycap ? "+1 Keycap" : "Replay: no keycap");
 
         gameOverPanel.SetActive(false);
         winPanel.SetActive(true);
@@ -107,13 +109,14 @@ public class GameManager : MonoBehaviour
         winPanel.SetActive(false);
     }
 
-    // Saves the win. The first win of the next level gives a star; replays and test levels give nothing.
-    void RecordLevelWon()
+    // Saves the win. The first win of the next level gives a keycap; replays and test levels give nothing.
+    // Returns true when a keycap was earned.
+    bool RecordLevelWon()
     {
         if (progressionConfig == null)
         {
             Debug.LogWarning("GameManager has no ProgressionConfig, so this win is not saved.");
-            return;
+            return false;
         }
 
         ProgressRepository repository = progressionConfig.CreateRepository();
@@ -121,10 +124,12 @@ public class GameManager : MonoBehaviour
         if (progress.CompleteLevel(LevelManager.Instance.GetCurrentLevelNumber()))
         {
             repository.Save(progress);
+            return true;
         }
+        return false;
     }
 
-    // The win panel's button: back to the keyboard hub to spend the star.
+    // The win panel's button: back to the keyboard hub to spend the keycap.
     void LoadNextLevel()
     {
         LeaveGameFor(hubSceneName);
