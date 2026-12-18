@@ -84,7 +84,7 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 - ◐ **Portrait, phone-first layout:** the board camera fits any aspect ratio; the HUD, popups and hub layout still need a portrait polish pass; tablet (3:4) and tall-phone (9:19.5) views not yet checked.
 - ☐ Win/lose popups reworked for the new flow (1 star per win, Continue to hub, a way back to the hub from the lose panel).
 - ☐ Polished UI, real SFX (per-switch key sounds) and music.
-- ☐ WebGL build on itch.io that plays on a phone, tested on a real phone.
+- ◐ WebGL build: built and tested on a real phone from a private itch.io page (Dec 18). Still to do: choose a compression setting, make the page public, add a GIF.
 - ☐ README with architecture explanation and a GIF.
 
 **SHOULD (cut first if behind)**
@@ -106,9 +106,9 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 - Design kept for now: singletons (`GameBoard`, `ScoreManager`, `MoveManager`, `GameManager`, `LevelManager`). Restart reloads the scene and `LevelManager` re-applies the level in `OnSceneLoaded`. New code must not add singletons (hub screens load and save progress through `ProgressRepository` each time).
 - **HUD, win and lose panels are small and laid out for landscape.** The win panel still shows the old score-based ★★★ although a win is worth 1 star. The lose panel has only Restart.
 - **Hub polish:** empty key slots read as one solid slab, key labels are small and pale, the chapter-complete text wraps badly.
-- **Pixelation seen in the editor Game view** at phone aspect (unticking "Low Resolution Aspect Ratios" did not fix it). Not diagnosed; may only be the small panel. Check in a real WebGL build.
+- [fixed Dec 18] Pixelation seen in the editor Game view: the WebGL build is sharp on a real phone, so it was only the editor panel.
 - **No real audio.** The hub uses a generated placeholder click (`ClickSynth`).
-- Not yet checked: tablet (3:4) and tall-phone (9:19.5) views, WebGL on a real phone, touch input, notch safe area (matters for a native build only).
+- Not yet checked: tablet (3:4) and tall-phone (9:19.5) views, notch safe area (native build only). Checked on a real phone Dec 18: WebGL load, sharpness, finger drag, audio, saving.
 - Unconfirmed: two level references in the scene's `LevelManager` list changed order on Dec 16 (levels 5 and 6 may be swapped). Progression looks levels up by `levelNumber`, so stars are unaffected, but the `[` `]` hotkeys follow list order.
 - `LevelManager.LoadNextLevel` and `GameManager.ShowAllLevelsComplete` exist but are no longer reached from the win panel.
 
@@ -164,7 +164,7 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 - Dec 16–17: **done, merged as PR #8** (branch `portrait-layout`, deleted): sandbox levels with `BoardText`, responsive board camera, progression core, keyboard hub scene, wins saved and the win panel leads to the hub. The full loop Main Menu → Hub → level → win → Hub was tested by hand and works. All EditMode tests were green after the camera and progression core work; run them once more after the hub tests were added.
 - **Next, in this order:**
   1. Check the tablet (3:4) and tall-phone (9:19.5) views of the game and the hub.
-  2. WebGL build, tested on a real phone (settles the pixelation and touch questions early).
+  2. ~~WebGL build tested on a real phone~~ done Dec 18 (portrait canvas 540x960, compression disabled for now).
   3. UI polish pass: portrait HUD, win/lose panels for the new flow, hub slots and labels, chapter-complete screen.
   4. Real assets (switch sounds per chapter, key and case art, music, SFX), each with an Asset log row first.
   5. SHOULD items as time allows; README with architecture and a GIF.

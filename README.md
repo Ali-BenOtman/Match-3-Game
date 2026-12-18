@@ -58,7 +58,7 @@ EditMode tests in `Assets/Tests/EditMode` cover matching, gravity, special piece
 - The `GameBoard` view class is large and some manager scripts are singletons. Reducing both is planned.
 - UI is placeholder and laid out mostly for landscape; a portrait polish pass is next.
 - Key clicks are generated placeholder sounds; real recordings are not added yet.
-- Tested in the editor. WebGL and real-phone tests are still to do.
+- A WebGL build runs on a real phone (sharp, touch drag, audio and saving work). Not yet tested on tablets or very tall phones, and the build is large (about 64 MB, uncompressed).
 
 ## Tech
 

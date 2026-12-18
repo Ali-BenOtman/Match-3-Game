@@ -42,3 +42,10 @@ Each entry: the problem, what was decided, what was rejected, and the trade-off.
 **Research behind it:** Royal Match and Gardenscapes give one currency star per level and spend it on rebuilding tasks. Royal Kingdom's official help says its levels give *potions* instead (the amount varies). A 1 to 3 rating is a Candy Crush idea. Our game combines the two on purpose.
 **Kept for compatibility:** `ChapterData.BuildTask.starCost` and `KeyboardHubController.starsText` keep their old names, because renaming serialized fields would silently break assets and scene links.
 **Not done yet:** variable keycap rewards per level, and "buy extra moves" on the lose screen (needs a coin economy).
+
+## 9. WebGL build: portrait canvas, no compression for now (Dec 2026)
+**Problem:** The default WebGL page uses a landscape 960 x 600 canvas, which cut off the portrait hub on desktop browsers. Compressed WebGL builds also need the right server headers, and it was unclear how the hosting site serves them.
+**Decision:** Default canvas is 540 x 960 (portrait). Compression is disabled for the first builds. The build is about 64 MB (49 MB is the `.wasm` file).
+**Result:** Tested on a real phone from a private itch.io page. Text is sharp, finger drags swap tiles, key clicks play, and saved progress survives a reload.
+**Trade-off:** The download is bigger than it needs to be. Trying Gzip with decompression fallback is a later step, checked on the phone before it is kept.
+**Lesson:** The pixelation seen in the editor Game view was only the small editor panel. It was not a real problem.
