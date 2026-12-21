@@ -48,15 +48,10 @@ public class GameBoard : MonoBehaviour
     private Tile[,] tiles;
     private bool busy;
     private int displayedScore;
-    private int pendingTweens;
-    private readonly Dictionary<Tile, Tween> movingTiles = new Dictionary<Tile, Tween>(); // each tile's latest move
+    private readonly AnimationTracker animations = new AnimationTracker(); // counts running animations, remembers each tile's move
     private int[] shownProgress = new int[0]; // goal progress as the player has seen it so far
-    private GameObject[,] iceObjects;          // the ice picture over each cell (null = no ice)
-    private GameObject[,] blockObjects;        // the block that fills each cell (null = no block)
-    private int iceSortingLayerID;
-    private int iceSortingOrder = 2;
-    private int blockSortingLayerID;
-    private int blockSortingOrder = 1;
+    private ObstacleLayer iceLayer;            // the ice picture over each cell
+    private ObstacleLayer blockLayer;          // the block that fills each cell
 
     // True while a turn is being animated
     public bool IsBusy
@@ -89,6 +84,8 @@ public class GameBoard : MonoBehaviour
         if (Instance == null)
         {
             Instance = this;
+            iceLayer = new ObstacleLayer(this, transform, animations, CellPosition, "Ice", IceMarks.GetSprite, 1.02f, 1.2f, 2);
+            blockLayer = new ObstacleLayer(this, transform, animations, CellPosition, "Block", IceMarks.GetBlockSprite, 0.96f, 1.12f, 1);
         }
         else
         {
@@ -102,14 +99,11 @@ public class GameBoard : MonoBehaviour
     {
         StopAllCoroutines();
         busy = false;
-        foreach (Tween move in movingTiles.Values)
-            if (move.isAlive) move.Stop();
-        movingTiles.Clear();
-        pendingTweens = 0;
+        animations.Reset();
 
         DestroyAllTiles();
-        DestroyAllIce();
-        DestroyAllBlocks();
+        iceLayer.Clear();
+        blockLayer.Clear();
         DestroyEffects();
 
         LevelConfig config = levelData.ToConfig(width, height, TileTypeCount);
@@ -132,8 +126,9 @@ public class GameBoard : MonoBehaviour
             }
         }
 
-        CreateAllIce();
-        CreateAllBlocks();
+        SpriteRenderer tileRenderer = FindTileRenderer();
+        iceLayer.Populate(width, height, (col, row) => game.Board.GetIce(col, row), tileRenderer);
+        blockLayer.Populate(width, height, (col, row) => game.Board.GetBlock(col, row), tileRenderer);
 
         displayedScore = 0;
         shownProgress = new int[game.Goals.Count];
@@ -323,11 +318,11 @@ public class GameBoard : MonoBehaviour
             if (tile == null) continue;
 
             tiles[cell.Col, cell.Row] = null;
-            movingTiles.Remove(tile);
-            pendingTweens++;
+            animations.Forget(tile);
+            animations.Begin();
             Tween.Scale(tile.transform, 0f, clearDuration).OnComplete(() =>
             {
-                pendingTweens--;
+                animations.End();
                 if (tile != null) Destroy(tile.gameObject);
             });
         }
@@ -345,8 +340,8 @@ public class GameBoard : MonoBehaviour
             Tile tile = tiles[activation.At.Col, activation.At.Row];
             if (tile != null)
             {
-                pendingTweens++;
-                Tween.Scale(tile.transform, 1.35f, activationDuration * 0.5f).OnComplete(() => pendingTweens--);
+                animations.Begin();
+                Tween.Scale(tile.transform, 1.35f, activationDuration * 0.5f).OnComplete(() => animations.End());
             }
 
             SpawnActivationEffect(activation);
@@ -366,8 +361,8 @@ public class GameBoard : MonoBehaviour
 
             AddSpecialMark(tile, change.Piece.Special);
             tile.transform.localScale = Vector3.one * 0.6f;
-            pendingTweens++;
-            Tween.Scale(tile.transform, 1f, specialPopDuration).OnComplete(() => pendingTweens--);
+            animations.Begin();
+            Tween.Scale(tile.transform, 1f, specialPopDuration).OnComplete(() => animations.End());
         }
 
         yield return StartCoroutine(WaitForTweens());
@@ -385,8 +380,8 @@ public class GameBoard : MonoBehaviour
             tiles[spawn.At.Col, spawn.At.Row] = tile;
 
             tile.transform.localScale = Vector3.zero;
-            pendingTweens++;
-            Tween.Scale(tile.transform, 1f, specialPopDuration).OnComplete(() => pendingTweens--);
+            animations.Begin();
+            Tween.Scale(tile.transform, 1f, specialPopDuration).OnComplete(() => animations.End());
         }
 
         yield return StartCoroutine(WaitForTweens());
@@ -512,7 +507,7 @@ public class GameBoard : MonoBehaviour
         {
             foreach (Tile leftover in pool[c])
             {
-                movingTiles.Remove(leftover);
+                animations.Forget(leftover);
                 Destroy(leftover.gameObject);
             }
         }
@@ -520,31 +515,7 @@ public class GameBoard : MonoBehaviour
         yield return StartCoroutine(WaitForTweens());
     }
 
-    // ---------- ice ----------
-
-    void CreateAllIce()
-    {
-        iceObjects = new GameObject[width, height];
-
-        // Lie over the tiles: take the layer and order from a tile's own picture
-        iceSortingLayerID = 0;
-        iceSortingOrder = 2;
-        SpriteRenderer baseRenderer = FindTileRenderer();
-        if (baseRenderer != null)
-        {
-            iceSortingLayerID = baseRenderer.sortingLayerID;
-            iceSortingOrder = baseRenderer.sortingOrder + 2;
-        }
-
-        for (int col = 0; col < width; col++)
-        {
-            for (int row = 0; row < height; row++)
-            {
-                int hits = game.Board.GetIce(col, row);
-                if (hits > 0) iceObjects[col, row] = CreateIceObject(col, row, hits);
-            }
-        }
-    }
+    // ---------- ice and blocks (drawn by two ObstacleLayers) ----------
 
     // The picture of any tile, to copy its sorting layer and order (null if the board has no tile)
     SpriteRenderer FindTileRenderer()
@@ -559,144 +530,19 @@ public class GameBoard : MonoBehaviour
         return null;
     }
 
-    GameObject CreateIceObject(int col, int row, int hits)
-    {
-        GameObject ice = new GameObject("Ice (" + col + ", " + row + ")");
-        ice.transform.SetParent(transform, false);
-        ice.transform.position = CellPosition(col, row);
-        ice.transform.localScale = Vector3.one * 1.02f;
-
-        SpriteRenderer spriteRenderer = ice.AddComponent<SpriteRenderer>();
-        spriteRenderer.sprite = IceMarks.GetSprite(hits);
-        spriteRenderer.sortingLayerID = iceSortingLayerID;
-        spriteRenderer.sortingOrder = iceSortingOrder;
-        return ice;
-    }
-
-    void DestroyAllIce()
-    {
-        if (iceObjects == null) return;
-
-        for (int col = 0; col < iceObjects.GetLength(0); col++)
-        {
-            for (int row = 0; row < iceObjects.GetLength(1); row++)
-            {
-                if (iceObjects[col, row] != null) Destroy(iceObjects[col, row]);
-                iceObjects[col, row] = null;
-            }
-        }
-    }
-
     // Ice under cleared tiles cracks (2-hit ice turns into the cracked picture) or breaks (swells and fades away).
     IEnumerator PlayIceHits(List<BoardEvent> events, int start, int end)
     {
         for (int k = start; k < end; k++)
         {
             IceHitEvent hit = (IceHitEvent)events[k];
-            GameObject ice = iceObjects != null ? iceObjects[hit.At.Col, hit.At.Row] : null;
-
-            if (hit.HitsLeft > 0)
-            {
-                if (ice != null)
-                {
-                    ice.GetComponent<SpriteRenderer>().sprite = IceMarks.GetSprite(hit.HitsLeft);
-                    ice.transform.localScale = Vector3.one * 1.2f;
-                    pendingTweens++;
-                    Tween.Scale(ice.transform, 1.02f, iceBreakDuration * 0.5f).OnComplete(() => pendingTweens--);
-                }
-                continue;
-            }
-
             // Broken: the goal counter moves while the ice pops
-            for (int g = 0; g < shownProgress.Length; g++)
-                if (game.Goals[g].Kind == GoalKind.ClearIce) shownProgress[g]++;
-
-            if (ice != null)
-            {
-                iceObjects[hit.At.Col, hit.At.Row] = null;
-                ice.name = "Effect"; // so a level restart cleans it up if it is still fading
-                StartCoroutine(IceBreakRoutine(ice));
-            }
+            if (iceLayer.Hit(hit.At, hit.HitsLeft, iceBreakDuration * 0.5f, iceBreakDuration))
+                CountBroken(GoalKind.ClearIce);
         }
 
         ShowGoals();
         yield return StartCoroutine(WaitForTweens());
-    }
-
-    IEnumerator IceBreakRoutine(GameObject ice)
-    {
-        pendingTweens++;
-        SpriteRenderer spriteRenderer = ice.GetComponent<SpriteRenderer>();
-        Vector3 fromScale = ice.transform.localScale;
-        Vector3 toScale = fromScale * 1.5f;
-
-        float elapsed = 0f;
-        while (elapsed < iceBreakDuration)
-        {
-            elapsed += Time.deltaTime;
-            float t = Mathf.Clamp01(elapsed / iceBreakDuration);
-            ice.transform.localScale = Vector3.Lerp(fromScale, toScale, t);
-            spriteRenderer.color = new Color(1f, 1f, 1f, 1f - t);
-            yield return null;
-        }
-
-        Destroy(ice);
-        pendingTweens--;
-    }
-
-    // ---------- blocks ----------
-
-    void CreateAllBlocks()
-    {
-        blockObjects = new GameObject[width, height];
-
-        int layerId = 0;
-        int order = 1;
-        SpriteRenderer baseRenderer = FindTileRenderer();
-        if (baseRenderer != null)
-        {
-            layerId = baseRenderer.sortingLayerID;
-            order = baseRenderer.sortingOrder + 1;
-        }
-        blockSortingLayerID = layerId;
-        blockSortingOrder = order;
-
-        for (int col = 0; col < width; col++)
-        {
-            for (int row = 0; row < height; row++)
-            {
-                int hits = game.Board.GetBlock(col, row);
-                if (hits > 0) blockObjects[col, row] = CreateBlockObject(col, row, hits);
-            }
-        }
-    }
-
-    GameObject CreateBlockObject(int col, int row, int hits)
-    {
-        GameObject block = new GameObject("Block (" + col + ", " + row + ")");
-        block.transform.SetParent(transform, false);
-        block.transform.position = CellPosition(col, row);
-        block.transform.localScale = Vector3.one * 0.96f;
-
-        SpriteRenderer spriteRenderer = block.AddComponent<SpriteRenderer>();
-        spriteRenderer.sprite = IceMarks.GetBlockSprite(hits);
-        spriteRenderer.sortingLayerID = blockSortingLayerID;
-        spriteRenderer.sortingOrder = blockSortingOrder;
-        return block;
-    }
-
-    void DestroyAllBlocks()
-    {
-        if (blockObjects == null) return;
-
-        for (int col = 0; col < blockObjects.GetLength(0); col++)
-        {
-            for (int row = 0; row < blockObjects.GetLength(1); row++)
-            {
-                if (blockObjects[col, row] != null) Destroy(blockObjects[col, row]);
-                blockObjects[col, row] = null;
-            }
-        }
     }
 
     // Blocks hit by a clear or a blast: they shake into a more cracked picture, or break (swell and fade away).
@@ -705,34 +551,18 @@ public class GameBoard : MonoBehaviour
         for (int k = start; k < end; k++)
         {
             BlockHitEvent hit = (BlockHitEvent)events[k];
-            GameObject block = blockObjects != null ? blockObjects[hit.At.Col, hit.At.Row] : null;
-
-            if (hit.HitsLeft > 0)
-            {
-                if (block != null)
-                {
-                    block.GetComponent<SpriteRenderer>().sprite = IceMarks.GetBlockSprite(hit.HitsLeft);
-                    block.transform.localScale = Vector3.one * 1.12f;
-                    pendingTweens++;
-                    Tween.Scale(block.transform, 0.96f, iceBreakDuration * 0.6f).OnComplete(() => pendingTweens--);
-                }
-                continue;
-            }
-
-            // Broken: the goal counter moves while the block pops
-            for (int g = 0; g < shownProgress.Length; g++)
-                if (game.Goals[g].Kind == GoalKind.ClearBlocks) shownProgress[g]++;
-
-            if (block != null)
-            {
-                blockObjects[hit.At.Col, hit.At.Row] = null;
-                block.name = "Effect"; // so a level restart cleans it up if it is still fading
-                StartCoroutine(IceBreakRoutine(block));
-            }
+            if (blockLayer.Hit(hit.At, hit.HitsLeft, iceBreakDuration * 0.6f, iceBreakDuration))
+                CountBroken(GoalKind.ClearBlocks);
         }
 
         ShowGoals();
         yield return StartCoroutine(WaitForTweens());
+    }
+
+    void CountBroken(GoalKind kind)
+    {
+        for (int g = 0; g < shownProgress.Length; g++)
+            if (game.Goals[g].Kind == kind) shownProgress[g]++;
     }
 
     // ---------- special pieces: marks and effects ----------
@@ -813,7 +643,7 @@ public class GameBoard : MonoBehaviour
     // Scales an effect from one size to another while it fades out, then removes it.
     IEnumerator FlashRoutine(GameObject flash, SpriteRenderer spriteRenderer, Vector3 fromScale, Vector3 toScale, Color color)
     {
-        pendingTweens++;
+        animations.Begin();
         float elapsed = 0f;
         while (elapsed < activationDuration)
         {
@@ -825,7 +655,7 @@ public class GameBoard : MonoBehaviour
         }
 
         Destroy(flash);
-        pendingTweens--;
+        animations.End();
     }
 
     // Removes effects left behind when a level is restarted in the middle of one
@@ -840,25 +670,14 @@ public class GameBoard : MonoBehaviour
 
     // ---------- helpers ----------
 
-    // A tile can get a new move while its last one is still playing (a spawn that then slides around a block).
-    // Two position tweens on one tile fight, and the longer one wins, leaving the tile drawn in the wrong cell.
-    // So the old move is stopped first. Stop() skips OnComplete, so the counter is fixed here.
     void MoveTo(Tile tile, Vector3 target, float duration, Ease ease)
     {
-        Tween previous;
-        if (movingTiles.TryGetValue(tile, out previous) && previous.isAlive)
-        {
-            previous.Stop();
-            pendingTweens--;
-        }
-
-        pendingTweens++;
-        movingTiles[tile] = Tween.Position(tile.transform, target, duration, ease).OnComplete(() => pendingTweens--);
+        animations.MoveTo(tile, target, duration, ease);
     }
 
     IEnumerator WaitForTweens()
     {
-        while (pendingTweens > 0) yield return null;
+        while (!animations.IsIdle) yield return null;
     }
 
     float FallDuration(int distance)
@@ -940,25 +759,12 @@ public class GameBoard : MonoBehaviour
     {
         if (goalHud == null || game == null) return;
 
-        var text = new System.Text.StringBuilder();
-        for (int g = 0; g < game.Goals.Count; g++)
-        {
-            Goal goal = game.Goals[g];
-            int progress = goal.Kind == GoalKind.Score ? displayedScore : shownProgress[g];
-            progress = Mathf.Min(progress, goal.Target);
+        // A score goal shows the score the player has seen so far; the others show the counted progress
+        var progress = new int[game.Goals.Count];
+        for (int g = 0; g < progress.Length; g++)
+            progress[g] = game.Goals[g].Kind == GoalKind.Score ? displayedScore : shownProgress[g];
 
-            if (g > 0) text.Append("\n");
-            if (goal.Kind == GoalKind.Score)
-                text.Append("Score ").Append(progress).Append(" / ").Append(goal.Target);
-            else if (goal.Kind == GoalKind.ClearBlocks)
-                text.Append("Ice blocks ").Append(progress).Append(" / ").Append(goal.Target);
-            else if (goal.Kind == GoalKind.ClearIce)
-                text.Append("Break ice ").Append(progress).Append(" / ").Append(goal.Target);
-            else
-                text.Append("Collect ").Append((TileType)goal.Color).Append(" ").Append(progress).Append(" / ").Append(goal.Target);
-            if (progress >= goal.Target) text.Append("  (done)");
-        }
-        goalHud.Show(text.ToString());
+        goalHud.Show(GoalText.Lines(game.Goals, progress, color => ((TileType)color).ToString()));
     }
 
     void ShowMoves()
