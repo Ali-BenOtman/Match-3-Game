@@ -56,3 +56,9 @@ Each entry: the problem, what was decided, what was rejected, and the trade-off.
 **Rejected:** Making the layers MonoBehaviours (would need new scene wiring and break the rule that serialized fields stay as they are), and a static counter (hidden global state).
 **Trade-off:** `ObstacleLayer` is given a host MonoBehaviour to run its fade-out coroutine, which is one more constructor argument. In return no Inspector link changed and the view lost about 190 lines.
 **Next:** special-piece marks and flashes, and replacing the event if/else chain in `PlayTurn`.
+
+## 11. Splitting up GameBoard, step 2: special-piece effects and an event table (Dec 2026)
+**Problem:** `GameBoard.PlayTurn` was an 80-line chain of `as` casts and `else if`, one branch per core event, and the special-piece drawing code was mixed into the board view.
+**Decision:** `SpecialEffectsView` (a plain class, like `ObstacleLayer`) draws the mark on a special tile and the flash when one fires. `PlayTurn` is now a short loop over a table from event type to an `EventStep` (the code that plays it, and whether consecutive events of that kind play together). Fall and spawn events share one step, so they still play as one wave.
+**Rejected:** One class per event type with a common interface (more files and more wiring for handlers that all need the board's tile grid), and putting the playback in the core (the core must never wait for an animation).
+**Trade-off:** The table is built in code at `Awake`, so a missing entry is only noticed when that event is played (unknown events are skipped, as before). In return, a new core event is one table line plus one handler instead of another branch.

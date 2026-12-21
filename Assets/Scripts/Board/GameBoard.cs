@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using Match3.Core;
@@ -52,6 +53,8 @@ public class GameBoard : MonoBehaviour
     private int[] shownProgress = new int[0]; // goal progress as the player has seen it so far
     private ObstacleLayer iceLayer;            // the ice picture over each cell
     private ObstacleLayer blockLayer;          // the block that fills each cell
+    private SpecialEffectsView effects;        // marks on special tiles and the flashes when they fire
+    private readonly Dictionary<Type, EventStep> steps = new Dictionary<Type, EventStep>(); // which code plays which kind of event
 
     // True while a turn is being animated
     public bool IsBusy
@@ -86,6 +89,8 @@ public class GameBoard : MonoBehaviour
             Instance = this;
             iceLayer = new ObstacleLayer(this, transform, animations, CellPosition, "Ice", IceMarks.GetSprite, 1.02f, 1.2f, 2);
             blockLayer = new ObstacleLayer(this, transform, animations, CellPosition, "Block", IceMarks.GetBlockSprite, 0.96f, 1.12f, 1);
+            effects = new SpecialEffectsView(this, transform, animations, CellPosition);
+            RegisterEventSteps();
         }
         else
         {
@@ -104,7 +109,7 @@ public class GameBoard : MonoBehaviour
         DestroyAllTiles();
         iceLayer.Clear();
         blockLayer.Clear();
-        DestroyEffects();
+        effects.ClearEffects();
 
         LevelConfig config = levelData.ToConfig(width, height, TileTypeCount);
         // A fixed seed in the level replays the same game; otherwise a new seed is picked. It is printed so a bug can be replayed.
@@ -162,6 +167,41 @@ public class GameBoard : MonoBehaviour
 
     // ---------- playing the events ----------
 
+    // How one kind of event is played. play gets the list and the range [start, end) to play.
+    // When batch is true, consecutive events that use the same step are played together (they animate at the same time).
+    sealed class EventStep
+    {
+        public readonly Func<List<BoardEvent>, int, int, IEnumerator> play;
+        public readonly bool batch;
+
+        public EventStep(Func<List<BoardEvent>, int, int, IEnumerator> play, bool batch)
+        {
+            this.play = play;
+            this.batch = batch;
+        }
+    }
+
+    // The one place that says which code plays which core event. A new kind of event is one line here plus its handler.
+    void RegisterEventSteps()
+    {
+        steps[typeof(SwapEvent)] = new EventStep((ev, start, end) => PlaySwap(((SwapEvent)ev[start]).A, ((SwapEvent)ev[start]).B), false);
+        steps[typeof(InvalidSwapEvent)] = new EventStep((ev, start, end) => PlayInvalidSwap(((InvalidSwapEvent)ev[start]).A, ((InvalidSwapEvent)ev[start]).B), false);
+        steps[typeof(ClearEvent)] = new EventStep((ev, start, end) => PlayClearStep((ClearEvent)ev[start]), false);
+        steps[typeof(ShuffleEvent)] = new EventStep((ev, start, end) => PlayShuffle((ShuffleEvent)ev[start]), false);
+        steps[typeof(BonusEvent)] = new EventStep((ev, start, end) => PlayBonusPause(), false);
+
+        steps[typeof(IceHitEvent)] = new EventStep(PlayIceHits, true);
+        steps[typeof(BlockHitEvent)] = new EventStep(PlayBlockHits, true);
+        steps[typeof(ActivationEvent)] = new EventStep(PlayActivations, true);
+        steps[typeof(SpecialSpawnEvent)] = new EventStep(PlaySpecialSpawns, true);
+        steps[typeof(PieceChangedEvent)] = new EventStep(PlayPieceChanges, true);
+
+        // Everything that falls or spawns after a clear moves at the same time, so both share one step
+        var settle = new EventStep(PlaySettle, true);
+        steps[typeof(FallEvent)] = settle;
+        steps[typeof(SpawnEvent)] = settle;
+    }
+
     IEnumerator PlayTurn(TurnResult result)
     {
         List<BoardEvent> events = result.Events;
@@ -169,89 +209,22 @@ public class GameBoard : MonoBehaviour
 
         while (i < events.Count)
         {
-            BoardEvent e = events[i];
+            EventStep step;
+            if (!steps.TryGetValue(events[i].GetType(), out step))
+            {
+                i++; // an event the view has nothing to show for
+                continue;
+            }
 
-            SwapEvent swap = e as SwapEvent;
-            InvalidSwapEvent invalid = e as InvalidSwapEvent;
-            ClearEvent clear = e as ClearEvent;
-            ShuffleEvent shuffle = e as ShuffleEvent;
-            BonusEvent bonus = e as BonusEvent;
+            int end = i + 1;
+            if (step.batch)
+            {
+                EventStep next;
+                while (end < events.Count && steps.TryGetValue(events[end].GetType(), out next) && next == step) end++;
+            }
 
-            if (swap != null)
-            {
-                yield return StartCoroutine(PlaySwap(swap.A, swap.B));
-                i++;
-            }
-            else if (invalid != null)
-            {
-                yield return StartCoroutine(PlayInvalidSwap(invalid.A, invalid.B));
-                i++;
-            }
-            else if (clear != null)
-            {
-                displayedScore += clear.Points;
-                ShowScore();
-                CountCleared(clear);
-                ShowGoals();
-                yield return StartCoroutine(PlayClear(clear));
-                i++;
-            }
-            else if (e is IceHitEvent)
-            {
-                // Ice hit by the same clear cracks or breaks together
-                int start = i;
-                while (i < events.Count && events[i] is IceHitEvent) i++;
-                yield return StartCoroutine(PlayIceHits(events, start, i));
-            }
-            else if (e is BlockHitEvent)
-            {
-                // Blocks hit by the same clear crack or break together
-                int start = i;
-                while (i < events.Count && events[i] is BlockHitEvent) i++;
-                yield return StartCoroutine(PlayBlockHits(events, start, i));
-            }
-            else if (e is ActivationEvent)
-            {
-                // Specials that fire together play their effects together
-                int start = i;
-                while (i < events.Count && events[i] is ActivationEvent) i++;
-                yield return StartCoroutine(PlayActivations(events, start, i));
-            }
-            else if (e is SpecialSpawnEvent)
-            {
-                int start = i;
-                while (i < events.Count && events[i] is SpecialSpawnEvent) i++;
-                yield return StartCoroutine(PlaySpecialSpawns(events, start, i));
-            }
-            else if (e is FallEvent || e is SpawnEvent)
-            {
-                // Everything that falls or spawns after a clear moves at the same time
-                int start = i;
-                while (i < events.Count && (events[i] is FallEvent || events[i] is SpawnEvent)) i++;
-                yield return StartCoroutine(PlaySettle(events, start, i));
-            }
-            else if (shuffle != null)
-            {
-                yield return StartCoroutine(PlayShuffle(shuffle));
-                i++;
-            }
-            else if (bonus != null)
-            {
-                // The leftover moves are used up: the HUD shows 0, then the pieces turn into specials
-                ShowMoves();
-                yield return new WaitForSeconds(bonusPause);
-                i++;
-            }
-            else if (e is PieceChangedEvent)
-            {
-                int start = i;
-                while (i < events.Count && events[i] is PieceChangedEvent) i++;
-                yield return StartCoroutine(PlayPieceChanges(events, start, i));
-            }
-            else
-            {
-                i++;
-            }
+            yield return StartCoroutine(step.play(events, i, end));
+            i = end;
         }
 
         displayedScore = game.Score;
@@ -273,6 +246,23 @@ public class GameBoard : MonoBehaviour
         }
 
         busy = false;
+    }
+
+    // The score and goal counters move while the tiles pop
+    IEnumerator PlayClearStep(ClearEvent clear)
+    {
+        displayedScore += clear.Points;
+        ShowScore();
+        CountCleared(clear);
+        ShowGoals();
+        yield return StartCoroutine(PlayClear(clear));
+    }
+
+    // The leftover moves are used up: the HUD shows 0, then the pieces turn into specials
+    IEnumerator PlayBonusPause()
+    {
+        ShowMoves();
+        yield return new WaitForSeconds(bonusPause);
     }
 
     IEnumerator PlaySwap(Pos a, Pos b)
@@ -344,7 +334,7 @@ public class GameBoard : MonoBehaviour
                 Tween.Scale(tile.transform, 1.35f, activationDuration * 0.5f).OnComplete(() => animations.End());
             }
 
-            SpawnActivationEffect(activation);
+            effects.PlayActivation(activation, width, height, activationDuration);
         }
 
         yield return StartCoroutine(WaitForTweens());
@@ -359,7 +349,7 @@ public class GameBoard : MonoBehaviour
             Tile tile = tiles[change.At.Col, change.At.Row];
             if (tile == null) continue;
 
-            AddSpecialMark(tile, change.Piece.Special);
+            effects.AddMark(tile, change.Piece.Special);
             tile.transform.localScale = Vector3.one * 0.6f;
             animations.Begin();
             Tween.Scale(tile.transform, 1f, specialPopDuration).OnComplete(() => animations.End());
@@ -376,7 +366,7 @@ public class GameBoard : MonoBehaviour
             SpecialSpawnEvent spawn = (SpecialSpawnEvent)events[k];
 
             Tile tile = CreateTile(spawn.At.Col, spawn.At.Row, spawn.Piece.Color, spawn.At.Row);
-            AddSpecialMark(tile, spawn.Piece.Special);
+            effects.AddMark(tile, spawn.Piece.Special);
             tiles[spawn.At.Col, spawn.At.Row] = tile;
 
             tile.transform.localScale = Vector3.zero;
@@ -563,109 +553,6 @@ public class GameBoard : MonoBehaviour
     {
         for (int g = 0; g < shownProgress.Length; g++)
             if (game.Goals[g].Kind == kind) shownProgress[g]++;
-    }
-
-    // ---------- special pieces: marks and effects ----------
-
-    // Adds the picture that shows a tile is special. The picture is a child of the tile, so it moves and scales with it.
-    void AddSpecialMark(Tile tile, SpecialKind kind)
-    {
-        Sprite sprite = SpecialMarks.GetSprite(kind);
-        if (sprite == null) return;
-
-        SpriteRenderer baseRenderer = tile.GetComponentInChildren<SpriteRenderer>();
-
-        GameObject mark = new GameObject("SpecialMark");
-        mark.transform.SetParent(tile.transform, false);
-        mark.transform.localPosition = Vector3.zero;
-        mark.transform.localScale = Vector3.one * SpecialMarks.ScaleFor(kind);
-
-        SpriteRenderer spriteRenderer = mark.AddComponent<SpriteRenderer>();
-        spriteRenderer.sprite = sprite;
-        if (baseRenderer != null)
-        {
-            spriteRenderer.sortingLayerID = baseRenderer.sortingLayerID;
-            spriteRenderer.sortingOrder = baseRenderer.sortingOrder + 1;
-        }
-        else
-        {
-            spriteRenderer.sortingOrder = 1;
-        }
-    }
-
-    void SpawnActivationEffect(ActivationEvent activation)
-    {
-        Pos at = activation.At;
-
-        switch (activation.Piece.Special)
-        {
-            case SpecialKind.RocketRow:
-                SpawnFlash(SpecialMarks.Square, new Vector3((width - 1) / 2f, at.Row, 0f),
-                    new Vector3(width, 0.5f, 1f), new Vector3(width, 0f, 1f), Color.white);
-                break;
-
-            case SpecialKind.RocketColumn:
-                SpawnFlash(SpecialMarks.Square, new Vector3(at.Col, (height - 1) / 2f, 0f),
-                    new Vector3(0.5f, height, 1f), new Vector3(0f, height, 1f), Color.white);
-                break;
-
-            case SpecialKind.Bomb:
-                float size = 2 * SpecialEffects.BombRadius + 1;
-                SpawnFlash(SpecialMarks.Circle, CellPosition(at.Col, at.Row),
-                    new Vector3(1f, 1f, 1f), new Vector3(size, size, 1f), new Color(1f, 0.6f, 0.1f, 1f));
-                break;
-
-            case SpecialKind.ColorBomb:
-                foreach (Pos cell in activation.Cells)
-                {
-                    SpawnFlash(SpecialMarks.Circle, CellPosition(cell.Col, cell.Row),
-                        new Vector3(1.4f, 1.4f, 1f), new Vector3(0.2f, 0.2f, 1f), Color.white);
-                }
-                break;
-        }
-    }
-
-    void SpawnFlash(Sprite sprite, Vector3 position, Vector3 fromScale, Vector3 toScale, Color color)
-    {
-        GameObject flash = new GameObject("Effect");
-        flash.transform.SetParent(transform, false);
-        flash.transform.position = position;
-        flash.transform.localScale = fromScale;
-
-        SpriteRenderer spriteRenderer = flash.AddComponent<SpriteRenderer>();
-        spriteRenderer.sprite = sprite;
-        spriteRenderer.color = color;
-        spriteRenderer.sortingOrder = 50;
-
-        StartCoroutine(FlashRoutine(flash, spriteRenderer, fromScale, toScale, color));
-    }
-
-    // Scales an effect from one size to another while it fades out, then removes it.
-    IEnumerator FlashRoutine(GameObject flash, SpriteRenderer spriteRenderer, Vector3 fromScale, Vector3 toScale, Color color)
-    {
-        animations.Begin();
-        float elapsed = 0f;
-        while (elapsed < activationDuration)
-        {
-            elapsed += Time.deltaTime;
-            float t = Mathf.Clamp01(elapsed / activationDuration);
-            flash.transform.localScale = Vector3.Lerp(fromScale, toScale, t);
-            spriteRenderer.color = new Color(color.r, color.g, color.b, 1f - t);
-            yield return null;
-        }
-
-        Destroy(flash);
-        animations.End();
-    }
-
-    // Removes effects left behind when a level is restarted in the middle of one
-    void DestroyEffects()
-    {
-        for (int i = transform.childCount - 1; i >= 0; i--)
-        {
-            Transform child = transform.GetChild(i);
-            if (child.name == "Effect") Destroy(child.gameObject);
-        }
     }
 
     // ---------- helpers ----------
