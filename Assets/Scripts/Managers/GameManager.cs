@@ -4,13 +4,16 @@ using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 
 
+// GameManager.cs
+// The end-of-level panels. It listens to the board (LevelStarted, LevelWon, LevelLost), saves a win through the
+// progression, and leads the player back to the hub or the menu. It is an ordinary scene object.
 public class GameManager : MonoBehaviour
 {
-    public static GameManager Instance;
-
-    [Header("Board")]
-    [Tooltip("The board raises LevelWon and LevelLost; this class shows the panels. Also the source of the final score.")]
+    [Header("References")]
+    [Tooltip("The board raises LevelStarted, LevelWon and LevelLost; this class shows or hides the panels. Also the source of the final score.")]
     [SerializeField] private GameBoard board;
+    [Tooltip("Tells which level was played (to save a win) and restarts it.")]
+    [SerializeField] private LevelManager levelManager;
 
     [Header("UI Refrences")]
     [SerializeField] private GameObject gameOverPanel;
@@ -23,26 +26,11 @@ public class GameManager : MonoBehaviour
     [SerializeField] private Text winScoreText;
     [SerializeField] private Button nextLevelButton;
 
-    [Header("Victory Panel")]
-    [SerializeField] private GameObject victoryPanel;
-
     [Header("Progression")]
     [Tooltip("The same ProgressionConfig asset the keyboard hub uses. A win is saved through it.")]
     [SerializeField] private ProgressionConfig progressionConfig;
     [Tooltip("Scene the Continue button on the win panel goes to")]
     [SerializeField] private string hubSceneName = "KeyboardHub";
-
-    void Awake()
-    {
-        if (Instance == null)
-        {
-            Instance = this;
-        }
-        else
-        {
-            Destroy(gameObject);
-        }
-    }
 
     void OnEnable()
     {
@@ -51,6 +39,7 @@ public class GameManager : MonoBehaviour
             Debug.LogError("GameManager has no GameBoard assigned, so the win and lose panels will not show.", this);
             return;
         }
+        board.LevelStarted += HidePanels;
         board.LevelWon += ShowWinScreen;
         board.LevelLost += ShowGameOver;
     }
@@ -58,20 +47,24 @@ public class GameManager : MonoBehaviour
     void OnDisable()
     {
         if (board == null) return;
+        board.LevelStarted -= HidePanels;
         board.LevelWon -= ShowWinScreen;
         board.LevelLost -= ShowGameOver;
     }
 
     void Start()
     {
+        if (levelManager == null) Debug.LogError("GameManager has no LevelManager assigned, so wins cannot be saved and Restart will not work.", this);
+
         // Hide game over panel at start
         gameOverPanel.SetActive(false);
         winPanel.SetActive(false);
 
-        //Set up restart button 
+        //Set up the buttons
         restartButton.onClick.AddListener(RestartGame);
-        nextLevelButton.onClick.AddListener(LoadNextLevel);
+        nextLevelButton.onClick.AddListener(ContinueToHub);
     }
+
     public void ShowGameOver()
     {
         //Get Final score
@@ -108,24 +101,21 @@ public class GameManager : MonoBehaviour
     {
         switch (stars)
         {
-            case 3: return "★★★";
-            case 2: return "★★☆";
-            case 1: return "★☆☆";
-            default: return "☆☆☆";
+            case 3: return "\u2605\u2605\u2605";
+            case 2: return "\u2605\u2605\u2606";
+            case 1: return "\u2605\u2606\u2606";
+            default: return "\u2606\u2606\u2606";
         }
     }
 
-    
-
-    //Full restart (reloads scene) - for the actual restart button
-    public void RestartGame()
+    // Restarts the current level in place: the board starts it again, and its LevelStarted event hides the panels.
+    void RestartGame()
     {
-        UnityEngine.SceneManagement.SceneManager.LoadScene(
-            UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+        if (levelManager != null) levelManager.RestartLevel();
     }
 
-    //Hides the end-of-level panels for the next level. LevelManager starts the new level on the board.
-    public void ResetGameState()
+    // Hides the end-of-level panels when a level starts
+    void HidePanels()
     {
         gameOverPanel.SetActive(false);
         winPanel.SetActive(false);
@@ -140,10 +130,11 @@ public class GameManager : MonoBehaviour
             Debug.LogWarning("GameManager has no ProgressionConfig, so this win is not saved.");
             return false;
         }
+        if (levelManager == null) return false;
 
         ProgressRepository repository = progressionConfig.CreateRepository();
         PlayerProgress progress = repository.Load();
-        if (progress.CompleteLevel(LevelManager.Instance.GetCurrentLevelNumber()))
+        if (progress.CompleteLevel(levelManager.GetCurrentLevelNumber()))
         {
             repository.Save(progress);
             return true;
@@ -152,35 +143,12 @@ public class GameManager : MonoBehaviour
     }
 
     // The win panel's button: back to the keyboard hub to spend the keycap.
-    void LoadNextLevel()
+    void ContinueToHub()
     {
         LeaveGameFor(hubSceneName);
     }
 
-    public void ShowAllLevelsComplete()
-    {
-        Debug.Log("All levels complete!");
-
-        // Hide the win panel (we don't need it for final victory)
-        
-
-        // Show the special victory panel
-        if (victoryPanel != null)
-        {
-            victoryPanel.SetActive(true);
-        }
-        else
-        {
-            // Fallback: If you haven't created VictoryPanel yet, use WinPanel
-            winScoreText.text = "ALL LEVELS COMPLETE! Final Score: " + board.Score;
-            starsText.text = "🎉 YAAAY! 🎉";
-            winPanel.SetActive(true);
-            // Hide next level button since there are no more levels
-            nextLevelButton.gameObject.SetActive(false);
-        }
-    }
-
-
+    // Wired to two buttons in the Inspector (On Click), so keep the name.
     public void ReturnToMainMenu()
     {
         Debug.Log("Returning to Main Menu...");
@@ -192,14 +160,6 @@ public class GameManager : MonoBehaviour
         //Reseting the time scale in case the game was paused
         Time.timeScale = 1f;
 
-        //Destroys LevelManager so it starts fresh (and re-reads the saved progress) next time
-        if (LevelManager.Instance != null)
-        {
-            Destroy(LevelManager.Instance.gameObject);
-        }
-
         SceneManager.LoadScene(sceneName);
     }
-
-    
 }

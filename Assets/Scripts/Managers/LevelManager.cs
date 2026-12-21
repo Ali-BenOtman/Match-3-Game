@@ -1,11 +1,14 @@
 using Match3.Core;
 using UnityEngine;
 using UnityEngine.UI;
-using UnityEngine.SceneManagement;
 
+// LevelManager.cs
+// Picks which level is played and tells the board to start it. It is an ordinary scene object: the board and the
+// level text are serialized references, and nothing needs to survive a scene reload (restarting a level just starts it again).
 public class LevelManager : MonoBehaviour
 {
-    public static LevelManager Instance;
+    [Header("References")]
+    [SerializeField] private GameBoard board;
 
     [Header("Level Settings")]
     [SerializeField] private LevelData[] allLevels;
@@ -24,64 +27,15 @@ public class LevelManager : MonoBehaviour
     private LevelData currentLevel;
     private int currentLevelIndex = 0;
 
-    void Awake()
-    {
-        if (Instance == null)
-        {
-            Instance = this;
-            DontDestroyOnLoad(gameObject);
-        }
-        else
-        {
-            Destroy(gameObject);
-        }
-    }
-
-    void OnEnable()
-    {
-        SceneManager.sceneLoaded += OnSceneLoaded;
-    }
-
-    void OnDisable()
-    {
-        SceneManager.sceneLoaded -= OnSceneLoaded;
-    }
-
-    void OnSceneLoaded(Scene scene, LoadSceneMode mode)
-    {
-        // When game scene loads, reconnect UI and update it
-        if (scene.name == "SampleScene")
-        {
-            // If levelText wasn't assigned in Inspector, find it
-            if (levelText == null)
-            {
-                GameObject textObj = GameObject.Find("LevelText");
-                if (textObj != null)
-                {
-                    levelText = textObj.GetComponent<Text>();
-                    Debug.Log("LevelText found and reconnected!");
-                }
-                else
-                {
-                    Debug.LogError("LevelText not found in scene!");
-                }
-            }
-
-            // Apply current level settings to update UI
-            if (currentLevel != null)
-            {
-                ApplyLevelSettings();
-                Debug.Log("Applied settings for: " + currentLevel.levelName);
-            }
-        }
-    }
-
     void Start()
     {
-        if (currentLevel == null)
+        if (board == null)
         {
-            LoadLevel(PickStartLevelIndex());
+            Debug.LogError("LevelManager has no GameBoard assigned, so no level can start.", this);
+            return;
         }
+
+        LoadLevel(PickStartLevelIndex());
     }
 
     // The testing override wins. Otherwise the level whose number is the player's next level to play
@@ -119,55 +73,27 @@ public class LevelManager : MonoBehaviour
         if (target < 0 || target >= allLevels.Length) return;
 
         LoadLevel(target);
-        if (GameManager.Instance != null) GameManager.Instance.ResetGameState();
     }
 #endif
 
     public void LoadLevel(int levelIndex)
     {
-        if (levelIndex >= 0 && levelIndex < allLevels.Length)
-        {
-            currentLevelIndex = levelIndex;
-            currentLevel = allLevels[levelIndex];
-            Debug.Log("Loading " + currentLevel.levelName);
+        if (levelIndex < 0 || levelIndex >= allLevels.Length) return;
 
-            if (levelText != null)
-            {
-                levelText.text = currentLevel.levelName;
-            }
+        currentLevelIndex = levelIndex;
+        currentLevel = allLevels[levelIndex];
+        Debug.Log("Loading " + currentLevel.levelName);
 
-            ApplyLevelSettings();
-        }
+        // The board builds a fresh game from this level's data (moves, goals, star scores)
+        board.StartLevel(currentLevel);
+
+        if (levelText != null) levelText.text = currentLevel.levelName;
     }
 
-    void ApplyLevelSettings()
+    /// <summary>Starts the current level over, in place (no scene reload).</summary>
+    public void RestartLevel()
     {
-        // The board builds a fresh game from this level's data (moves, goal, star scores)
-        if (GameBoard.Instance != null)
-        {
-            GameBoard.Instance.StartLevel(currentLevel);
-        }
-
-        if (levelText != null)
-        {
-            levelText.text = currentLevel.levelName;
-            Debug.Log("UI updated to: " + currentLevel.levelName);
-        }
-    }
-
-    public void LoadNextLevel()
-    {
-        int nextLevel = currentLevelIndex + 1;
-        if (nextLevel < allLevels.Length)
-        {
-            LoadLevel(nextLevel);
-            GameManager.Instance.ResetGameState();
-        }
-        else
-        {
-            Debug.Log("No more levels! You won the game!!!");
-            GameManager.Instance.ShowAllLevelsComplete();
-        }
+        LoadLevel(currentLevelIndex);
     }
 
     public LevelData GetCurrentLevel()

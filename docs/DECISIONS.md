@@ -69,3 +69,11 @@ Each entry: the problem, what was decided, what was rejected, and the trade-off.
 **Rejected:** UnityEvents wired in the Inspector (more clicking, and the connections are harder to see in code review), and a static event bus (a singleton in disguise).
 **Trade-off:** The scene needs four new references dragged in by hand. A missing reference is reported with a clear error message instead of failing silently.
 **Still singletons:** `GameBoard`, `GameManager` and `LevelManager`. `LevelManager` survives scene reloads, so it cannot hold references to scene objects. Step 3b removes that by restarting a level in place instead of reloading the scene.
+
+## 13. Removing singletons, step 3b: restart in place, no persistent manager (Dec 2026)
+**Problem:** `LevelManager` was `DontDestroyOnLoad` only so that "Restart" (a scene reload) could remember the current level. That forced it to find the level text with `GameObject.Find`, check a hard-coded scene name, and be reached through statics by `GameManager`, which in turn was reached through a static by `LevelManager`.
+**Decision:** Restart now starts the current level again in place (`LevelManager.RestartLevel`), exactly what the `R` testing key already did, because `GameBoard.StartLevel` resets everything. With nothing to survive a reload, `LevelManager`, `GameManager` and `GameBoard` are ordinary scene objects with serialized references and no `Instance`. Dependencies now run one way: `GameManager` to `LevelManager` to `GameBoard`, and `GameManager` also listens to the board's events (a new `LevelStarted` event hides the end-of-level panels, so `LevelManager` does not need to know `GameManager`).
+**Rejected:** A static "current level" holder (a singleton in disguise), and keeping the persistent object while adding more references to it (a persistent object cannot hold references to scene objects that are recreated on reload).
+**Also removed:** dead code (`LoadNextLevel`, `ShowAllLevelsComplete`, the `victoryPanel` field).
+**Trade-off:** Restart no longer gives a fresh scene, so anything that was not reset by `StartLevel` would now leak between attempts. Nothing has been found, and restarting with `R` has always worked this way.
+**Result:** the game scene has no singletons.

@@ -11,9 +11,6 @@ using UnityEngine;
 // as animation (swap, bounce back, clear, fall, spawn, shuffle).
 public class GameBoard : MonoBehaviour
 {
-    // Singleton so the input and UI scripts can reach the board
-    public static GameBoard Instance;
-
     [Header("Board Settings")]
     [SerializeField] public int width = 8;
     [SerializeField] public int height = 8;
@@ -61,6 +58,8 @@ public class GameBoard : MonoBehaviour
     public event Action<int> ScoreChanged;
     /// <summary>The moves left to show changed.</summary>
     public event Action<int> MovesChanged;
+    /// <summary>A level was (re)started: the board is fresh, so end-of-level panels should hide.</summary>
+    public event Action LevelStarted;
     /// <summary>The turn was played to the end and the level is won.</summary>
     public event Action LevelWon;
     /// <summary>The turn was played to the end and the level is lost.</summary>
@@ -94,18 +93,10 @@ public class GameBoard : MonoBehaviour
 
     void Awake()
     {
-        if (Instance == null)
-        {
-            Instance = this;
-            iceLayer = new ObstacleLayer(this, transform, animations, CellPosition, "Ice", IceMarks.GetSprite, 1.02f, 1.2f, 2);
-            blockLayer = new ObstacleLayer(this, transform, animations, CellPosition, "Block", IceMarks.GetBlockSprite, 0.96f, 1.12f, 1);
-            effects = new SpecialEffectsView(this, transform, animations, CellPosition);
-            RegisterEventSteps();
-        }
-        else
-        {
-            Destroy(gameObject);
-        }
+        iceLayer = new ObstacleLayer(this, transform, animations, CellPosition, "Ice", IceMarks.GetSprite, 1.02f, 1.2f, 2);
+        blockLayer = new ObstacleLayer(this, transform, animations, CellPosition, "Block", IceMarks.GetBlockSprite, 0.96f, 1.12f, 1);
+        effects = new SpecialEffectsView(this, transform, animations, CellPosition);
+        RegisterEventSteps();
     }
 
     // Starts (or restarts) a level: builds a fresh core game and the tiles to show it.
@@ -154,6 +145,8 @@ public class GameBoard : MonoBehaviour
         ShowScore();
         ShowMoves();
         ShowGoals();
+
+        if (LevelStarted != null) LevelStarted();
     }
 
     public Tile GetTileAt(int col, int row)

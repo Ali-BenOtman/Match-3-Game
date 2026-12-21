@@ -1874,6 +1874,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   board: {fileID: 1700525306}
+  levelManager: {fileID: 2075181957}
   gameOverPanel: {fileID: 446253656}
   finalScoreText: {fileID: 948174179}
   restartButton: {fileID: 962786687}
@@ -1881,7 +1882,6 @@ MonoBehaviour:
   starsText: {fileID: 709091711}
   winScoreText: {fileID: 483006667}
   nextLevelButton: {fileID: 1283518601}
-  victoryPanel: {fileID: 0}
   progressionConfig: {fileID: 11400000, guid: de69039eefae6ce4885d3ba3e13a7753, type: 2}
   hubSceneName: KeyboardHub
 --- !u!4 &1307559724
