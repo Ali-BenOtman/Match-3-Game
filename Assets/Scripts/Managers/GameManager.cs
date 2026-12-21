@@ -8,6 +8,10 @@ public class GameManager : MonoBehaviour
 {
     public static GameManager Instance;
 
+    [Header("Board")]
+    [Tooltip("The board raises LevelWon and LevelLost; this class shows the panels. Also the source of the final score.")]
+    [SerializeField] private GameBoard board;
+
     [Header("UI Refrences")]
     [SerializeField] private GameObject gameOverPanel;
     [SerializeField] private Text finalScoreText;
@@ -40,6 +44,24 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    void OnEnable()
+    {
+        if (board == null)
+        {
+            Debug.LogError("GameManager has no GameBoard assigned, so the win and lose panels will not show.", this);
+            return;
+        }
+        board.LevelWon += ShowWinScreen;
+        board.LevelLost += ShowGameOver;
+    }
+
+    void OnDisable()
+    {
+        if (board == null) return;
+        board.LevelWon -= ShowWinScreen;
+        board.LevelLost -= ShowGameOver;
+    }
+
     void Start()
     {
         // Hide game over panel at start
@@ -54,7 +76,7 @@ public class GameManager : MonoBehaviour
     {
         //Get Final score
 
-        int finalScore = GameBoard.Instance.Score;
+        int finalScore = board.Score;
 
         //Update UI
         finalScoreText.text = "Final Score: " + finalScore;
@@ -71,8 +93,8 @@ public class GameManager : MonoBehaviour
 
         // Score and the 1 to 3 star rating come from the core (the score includes the leftover-moves bonus).
         // The keycap is the separate build currency: only a first win of the next level gives one.
-        int finalScore = GameBoard.Instance.Score;
-        int stars = GameBoard.Instance.Stars;
+        int finalScore = board.Score;
+        int stars = board.Stars;
 
         winScoreText.text = "Final Score: " + finalScore;
         // starsText keeps its old name: renaming a serialized field would break the Inspector link
@@ -150,7 +172,7 @@ public class GameManager : MonoBehaviour
         else
         {
             // Fallback: If you haven't created VictoryPanel yet, use WinPanel
-            winScoreText.text = "ALL LEVELS COMPLETE! Final Score: " + GameBoard.Instance.Score;
+            winScoreText.text = "ALL LEVELS COMPLETE! Final Score: " + board.Score;
             starsText.text = "🎉 YAAAY! 🎉";
             winPanel.SetActive(true);
             // Hide next level button since there are no more levels

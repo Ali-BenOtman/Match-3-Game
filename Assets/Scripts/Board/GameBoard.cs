@@ -56,6 +56,16 @@ public class GameBoard : MonoBehaviour
     private SpecialEffectsView effects;        // marks on special tiles and the flashes when they fire
     private readonly Dictionary<Type, EventStep> steps = new Dictionary<Type, EventStep>(); // which code plays which kind of event
 
+    // The board announces what happened; the HUD and the win and lose panels listen. The board does not know who they are.
+    /// <summary>The score to show changed (it counts up while tiles pop).</summary>
+    public event Action<int> ScoreChanged;
+    /// <summary>The moves left to show changed.</summary>
+    public event Action<int> MovesChanged;
+    /// <summary>The turn was played to the end and the level is won.</summary>
+    public event Action LevelWon;
+    /// <summary>The turn was played to the end and the level is lost.</summary>
+    public event Action LevelLost;
+
     // True while a turn is being animated
     public bool IsBusy
     {
@@ -241,11 +251,11 @@ public class GameBoard : MonoBehaviour
             yield return new WaitForSeconds(endOfLevelDelay);
             if (game.Status == LevelStatus.Won)
             {
-                GameManager.Instance.ShowWinScreen();
+                if (LevelWon != null) LevelWon();
             }
             else
             {
-                GameManager.Instance.ShowGameOver();
+                if (LevelLost != null) LevelLost();
             }
         }
 
@@ -630,7 +640,7 @@ public class GameBoard : MonoBehaviour
 
     void ShowScore()
     {
-        if (ScoreManager.Instance != null) ScoreManager.Instance.ShowScore(displayedScore);
+        if (ScoreChanged != null) ScoreChanged(displayedScore);
     }
 
     // Adds the pieces of a clear to the collect goals, so the counters move while tiles pop
@@ -660,6 +670,6 @@ public class GameBoard : MonoBehaviour
 
     void ShowMoves()
     {
-        if (MoveManager.Instance != null) MoveManager.Instance.ShowMoves(game.MovesLeft);
+        if (MovesChanged != null) MovesChanged(game.MovesLeft);
     }
 }

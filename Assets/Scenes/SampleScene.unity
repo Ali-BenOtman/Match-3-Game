@@ -1468,6 +1468,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3036ac63e3a4f8b41b69a4752dfdc63f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ScoreManager
+  board: {fileID: 1700525306}
   scoreText: {fileID: 1797182582}
 --- !u!4 &1183218396
 Transform:
@@ -1496,6 +1497,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9de89ea21b609fb4c94785dbacc17ec3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MoveManager
+  board: {fileID: 1700525306}
   movesText: {fileID: 287614214}
 --- !u!114 &1183218398
 MonoBehaviour:
@@ -1871,6 +1873,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 435949d7b4ea76d4486dc0c0a18a776e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
+  board: {fileID: 1700525306}
   gameOverPanel: {fileID: 446253656}
   finalScoreText: {fileID: 948174179}
   restartButton: {fileID: 962786687}
@@ -2777,6 +2780,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InputManager
   minDragDistance: 0.3
+  gameBoard: {fileID: 1700525306}
 --- !u!4 &1770691204
 Transform:
   m_ObjectHideFlags: 0
