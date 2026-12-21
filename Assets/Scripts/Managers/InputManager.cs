@@ -7,13 +7,15 @@ public class InputManager : MonoBehaviour
     [Header("Input")]
     [SerializeField] private float minDragDistance = 0.3f;
 
+    [Header("References")]
+    [SerializeField] private GameBoard gameBoard;
+
     private Tile selectedTile;
-    private GameBoard gameBoard;
     private Camera mainCamera;
 
     void Start()
     {
-        gameBoard = GameBoard.Instance;
+        if (gameBoard == null) Debug.LogError("InputManager has no GameBoard assigned, so input is disabled.", this);
         mainCamera = Camera.main;
     }
 

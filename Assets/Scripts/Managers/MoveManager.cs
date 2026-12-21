@@ -2,24 +2,29 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // MoveManager.cs
-// Only shows the moves left now. Moves, goals and win/lose live in Match3.Core (Match3Game).
+// Only shows the moves left. Moves, goals and win/lose live in Match3.Core (Match3Game). It listens to the
+// board's MovesChanged event, so the board does not need to know this class exists.
 public class MoveManager : MonoBehaviour
 {
-    public static MoveManager Instance;
+    [Header("References")]
+    [SerializeField] private GameBoard board;
 
     [Header("UI References")]
     [SerializeField] private Text movesText;
 
-    void Awake()
+    void OnEnable()
     {
-        if (Instance == null)
+        if (board == null)
         {
-            Instance = this;
+            Debug.LogError("MoveManager has no GameBoard assigned, so the moves will not show.", this);
+            return;
         }
-        else
-        {
-            Destroy(gameObject);
-        }
+        board.MovesChanged += ShowMoves;
+    }
+
+    void OnDisable()
+    {
+        if (board != null) board.MovesChanged -= ShowMoves;
     }
 
     public void ShowMoves(int movesLeft)
