@@ -99,4 +99,4 @@ Unity 6 (6000.2.8f1), C#, URP 2D, [PrimeTween](https://github.com/KyryloKuzyk/Pr
 
 ## Controls and testing keys
 
-Drag a tile towards a neighbour to swap. In the editor and development builds only: `]` next level, `[` previous level, `R` restart. In the hub: `G` gives a keycap, `K` wipes the save. Levels can start from a text board and a fixed seed (the `startBoard` and `seed` fields of a level), see `Sandbox_4Match`.
+Drag a tile towards a neighbour to swap. In the editor and development builds only: `]` next level, `[` previous level, `R` restart. In the hub: `G` gives a keycap, `K` wipes the save. Levels can start from a text board and a fixed seed (the `startBoard` and `seed` fields of a level) and can place special pieces on it with `specialLayout` (`R` row rocket, `C` column rocket, `B` bomb, `X` colour bomb), see `Sandbox_4Match`.

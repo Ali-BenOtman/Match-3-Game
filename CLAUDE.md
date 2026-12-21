@@ -97,7 +97,7 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 
 ## Testing aids (editor and development builds only)
 - **Game scene:** `]` next level, `[` previous level, `R` restart the level. `LevelManager.startLevelIndex` (above 0) starts on a chosen position in the level list, overriding saved progress.
-- **Sandbox levels:** `LevelData.startBoard` (text layout, top row first, `A`–`E` colours, `.` random) and `seed` (non-zero replays the same game; the seed is logged when a level starts). Example: `Sandbox_4Match`.
+- **Sandbox levels:** `LevelData.startBoard` (text layout, top row first, `A`–`E` colours, `.` random) and `seed` (non-zero replays the same game; the seed is logged when a level starts). `LevelData.specialLayout` places specials on the start board (top row first: `R` row rocket, `C` column rocket, `B` bomb, `X` colour bomb, `.` nothing; the special keeps the colour of the piece in that cell). Example: `Sandbox_4Match`.
 - **Hub scene:** `G` gives one keycap (as if the next level was won), `K` wipes the save.
 - Save data lives in PlayerPrefs key `match3.progress`.
 

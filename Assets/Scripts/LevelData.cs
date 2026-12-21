@@ -45,6 +45,9 @@ public class LevelData : ScriptableObject
     [TextArea(8, 10)]
     [Tooltip("Start from an exact board. One line per board row, TOP row first. A = red, B = blue, C = green, D = yellow, E = purple. '.' = a random colour. Missing rows or characters are random too. Leave empty for a normal random board. The board must not already contain a match.")]
     public string startBoard;
+    [TextArea(8, 10)]
+    [Tooltip("Place special pieces on the start board. One line per board row, TOP row first. R = row rocket, C = column rocket, B = bomb, X = colour bomb, '.' = nothing. A special keeps the colour of the piece in that cell. Works with or without a Start Board.")]
+    public string specialLayout;
     [Tooltip("0 = a different random game each time. Any other number replays the same board and the same refills (the number used is printed in the Console when the level starts).")]
     public int seed;
 
@@ -106,11 +109,16 @@ public class LevelData : ScriptableObject
         return config;
     }
 
-    // The hand-drawn starting board, or null when this level starts from a random board.
+    // The hand-drawn starting board (with any special pieces placed on it), or null when this level starts from a random board.
     public Board BuildStartBoard(int width, int height, int colorCount, IRandom random)
     {
-        if (string.IsNullOrWhiteSpace(startBoard)) return null;
-        return BoardText.Parse(startBoard, width, height, colorCount, random);
+        bool hasStartBoard = !string.IsNullOrWhiteSpace(startBoard);
+        bool hasSpecials = !string.IsNullOrWhiteSpace(specialLayout);
+        if (!hasStartBoard && !hasSpecials) return null;
+
+        Board board = BoardText.Parse(hasStartBoard ? startBoard : "", width, height, colorCount, random);
+        if (hasSpecials) BoardText.ApplySpecials(board, specialLayout);
+        return board;
     }
 
     // Reads the block layout text the same way: '1' to '3' = a block with that many hits.

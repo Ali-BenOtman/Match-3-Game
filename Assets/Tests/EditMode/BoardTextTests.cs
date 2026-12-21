@@ -50,5 +50,63 @@ namespace Match3.Tests
             Board board = BoardText.Parse("Z", 3, 3, 3, new XorShiftRandom(2));
             Assert.IsTrue(board.Get(0, 2).Color >= 0 && board.Get(0, 2).Color < 3);
         }
+
+        [Test]
+        public void EachLetterMakesItsSpecialAndKeepsTheColour()
+        {
+            Board board = TestBoard.FromRows(5, "ABCD", "BCDA", "CDAB", "DABC");
+            BoardText.ApplySpecials(board, "RCBX");
+
+            Assert.AreEqual(new Piece(0, SpecialKind.RocketRow), board.Get(0, 3));
+            Assert.AreEqual(new Piece(1, SpecialKind.RocketColumn), board.Get(1, 3));
+            Assert.AreEqual(new Piece(2, SpecialKind.Bomb), board.Get(2, 3));
+            Assert.AreEqual(new Piece(3, SpecialKind.ColorBomb), board.Get(3, 3));
+        }
+
+        [Test]
+        public void TopRowFirstAndLowerCaseAndDotsAreAccepted()
+        {
+            Board board = TestBoard.FromRows(5, "ABCD", "BCDA", "CDAB", "DABC");
+            BoardText.ApplySpecials(board, "....\r\n....\r\n....\r\n.b..");
+
+            Assert.AreEqual(SpecialKind.Bomb, board.Get(1, 0).Special);
+            Assert.AreEqual(SpecialKind.None, board.Get(0, 0).Special);
+            Assert.AreEqual(SpecialKind.None, board.Get(1, 3).Special);
+        }
+
+        [Test]
+        public void UnknownCharactersAndTextOutsideTheBoardAreIgnored()
+        {
+            Board board = TestBoard.FromRows(5, "AB", "BC");
+            BoardText.ApplySpecials(board, "?!zzzR\n..\nRRRR");
+
+            for (int col = 0; col < 2; col++)
+                for (int row = 0; row < 2; row++)
+                    Assert.AreEqual(SpecialKind.None, board.Get(col, row).Special);
+        }
+
+        [Test]
+        public void ASpecialOnAnEmptyCellIsRefused()
+        {
+            Board board = TestBoard.FromRows(5, "A.", "BC");
+            Expect.Throws<System.ArgumentException>(() => BoardText.ApplySpecials(board, ".R"));
+        }
+
+        [Test]
+        public void APlacedRocketFiresWhenSwappedAndClearsItsRow()
+        {
+            Board board = TestBoard.FromRows(5, "ABCD", "BCDA", "CDAB", "DABC");
+            BoardText.ApplySpecials(board, "R...");
+            LevelConfig config = Scenarios.Level(board, 5, GoalSpec.Score(100000));
+            var game = new Match3Game(config, board, new XorShiftRandom(3));
+
+            TurnResult result = game.TrySwap(new Pos(0, 3), new Pos(1, 3));
+
+            Assert.IsTrue(result.Accepted);
+            ActivationEvent fired = TestBoard.FirstOf<ActivationEvent>(result.Events);
+            Assert.IsNotNull(fired);
+            Assert.AreEqual(SpecialKind.RocketRow, fired.Piece.Special);
+            Assert.AreEqual(4, fired.Cells.Count);
+        }
     }
 }
