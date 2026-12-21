@@ -8,7 +8,7 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 - Purpose: portfolio piece for **Dream Games, Software Engineer (New Grad), Istanbul**. Their posting asks for OOP knowledge, interest in Unity and C#, passion for games and teamwork, and mentions code reviews and flexible, easy-to-update code. So **code quality and architecture matter as much as how it looks.**
 - The recruiter will open the GitHub repo and play a build. Both must be clean.
 - **Target feel:** a Royal Match / Candy Crush style game: goal-based levels, special pieces, obstacles, and a progression layer. More gameplay layers may be added later, so the core must make new mechanics cheap to add.
-- **The twist (decided Dec 17):** the progression layer is an ASMR mechanical keyboard. Winning levels earns stars; stars rebuild a broken keyboard, mostly its keys. Every built key is pressable with a satisfying click. Each chapter is a different keyboard with a different switch sound. The keyboard hub replaces the planned level map.
+- **The twist (decided Dec 17):** the progression layer is an ASMR mechanical keyboard. Winning levels earns keycaps; keycaps rebuild a broken keyboard, mostly its keys. Every built key is pressable with a satisfying click. Each chapter is a different keyboard with a different switch sound. The keyboard hub replaces the planned level map.
 - **What makes it stand out:** tested Unity-free core, levels as data, the keyboard hub, README that explains the architecture, and (if time) a bot that plays levels and reports win rates.
 - The applicant must be able to explain every file. Claude explains non-obvious design choices when handing code over.
 
@@ -24,8 +24,8 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 | Area | Where | Role |
 |---|---|---|
 | Rules | `Assets/Scripts/Core/` (namespace `Match3.Core`, asmdef `Match3.Core`, no engine references) | `Match3Game`, board, match finding, gravity, goals, specials, ice and blocks, `BoardText` (start board from text), `CameraFit` (camera maths) |
-| Progression rules | `Assets/Scripts/Core/Progression/` | `PlayerProgress`, `ProgressionPlan`/`ChapterPlan`, `ProgressSerializer` (save text `v1;stars;levelsCompleted;chapter;tasksDone`), `ProgressRepository` + `IProgressStore`, `KeyboardLayout` (5 rows × 15 units), `ClickSynth` (placeholder click sound) |
-| Game views | `Assets/Scripts/Board/`, `Managers/`, `Tiles/`, `HUD/` | `GameBoard` (board view), `BoardCameraFit`, `GameManager`, `LevelManager`, input and HUD |
+| Progression rules | `Assets/Scripts/Core/Progression/` | `PlayerProgress`, `ProgressionPlan`/`ChapterPlan`, `ProgressSerializer` (save text `v1;keycaps;levelsCompleted;chapter;tasksDone`), `ProgressRepository` + `IProgressStore`, `KeyboardLayout` (5 rows × 15 units), `ClickSynth` (placeholder click sound) |
+| Game views | `Assets/Scripts/Board/`, `Managers/`, `Tiles/`, `HUD/` | `GameBoard` (board view; plays core events through a table of `EventStep`s), `ObstacleLayer` (ice and block pictures), `SpecialEffectsView` (special marks and flashes), `AnimationTracker` (running-animation counter), `BoardCameraFit`, `GameManager`, `LevelManager`, input and HUD |
 | Hub views | `Assets/Scripts/Progression/` | `ChapterData`, `ProgressionConfig` (ScriptableObjects), `PlayerPrefsProgressStore`, `KeyView`, `KeyboardView`, `KeyboardHubController` |
 | Data | `Assets/Levels/`, `Assets/Progression/` | `LevelData` assets (10 levels + `Sandbox_4Match`), two `ChapterData` assets, one `ProgressionConfig` |
 | Tests | `Assets/Tests/EditMode/` | EditMode tests for all of Core |
@@ -66,12 +66,12 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 - Invalid swap bounces back and costs no move. Input is locked while the board is moving.
 
 **Progression (decided Dec 17, follows Royal Match):**
-- Levels are played in order. **Winning the next level for the first time gives 1 star.** Replays, skipped levels and test levels (number above `playableLevelCount`, e.g. the sandbox) give nothing. The old score-threshold star fields on `LevelData` are unused.
-- Stars are one shared pool. They pay for the current chapter's **build tasks**, in order. A task places whole keyboard rows. The first task also repairs the keyboard body.
-- When the last task of a chapter is built, a "Chapter complete" screen appears, then Continue moves to the next keyboard. Leftover stars carry over.
+- Levels are played in order. **Winning the next level for the first time gives 1 keycap** (the currency; the 1 to 3 star score rating of a level is a separate thing, kept in the core and shown on the win panel). Replays, skipped levels and test levels (number above `playableLevelCount`, e.g. the sandbox) give nothing. `LevelData.oneStarScore` is unused; `twoStarScore` and `threeStarScore` feed the rating.
+- Keycaps are one shared pool. They pay for the current chapter's **build tasks**, in order. A task places whole keyboard rows. The first task also repairs the keyboard body.
+- When the last task of a chapter is built, a "Chapter complete" screen appears, then Continue moves to the next keyboard. Leftover keycaps carry over.
 - Levels are **not** locked behind tasks.
-- Current content: 2 chapters × 5 tasks × 1 star = 10 stars for 10 levels. Tasks: Case (no keys), Number row (row 0), Top letters (row 1), Home and bottom letters (rows 2 and 3), Space bar row (row 4).
-- Flow: Main Menu → Hub → level → win → Hub (spend stars, then Play). The game scene starts on the player's next unplayed level.
+- Current content: 2 chapters × 5 tasks × 1 keycap = 10 keycaps for 10 levels. Tasks: Case (no keys), Number row (row 0), Top letters (row 1), Home and bottom letters (rows 2 and 3), Space bar row (row 4).
+- Flow: Main Menu → Hub → level → win → Hub (spend keycaps, then Play). The game scene starts on the player's next unplayed level.
 
 ## Scope
 **MUST (the demo is not done without these)**
@@ -80,9 +80,9 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 - ✅ Special pieces: 4-match (line clear), 5-match (colour bomb), L/T-match (bomb).
 - ✅ Goal types: score, collect a colour, clear obstacles; obstacles: ice and ice blocks.
 - ✅ 10 levels in data files.
-- ✅ Progression: keyboard hub with stars, chapters and saved progress (placeholder art and sound).
+- ✅ Progression: keyboard hub with keycaps, chapters and saved progress (placeholder art and sound).
 - ◐ **Portrait, phone-first layout:** the board camera fits any aspect ratio; the HUD, popups and hub layout still need a portrait polish pass; tablet (3:4) and tall-phone (9:19.5) views not yet checked.
-- ☐ Win/lose popups reworked for the new flow (1 star per win, Continue to hub, a way back to the hub from the lose panel).
+- ☐ Win/lose popups reworked for the new flow (1 keycap per win, Continue to hub — done; a way back to the hub from the lose panel — still to do).
 - ☐ Polished UI, real SFX (per-switch key sounds) and music.
 - ◐ WebGL build: built and tested on a real phone from a private itch.io page (Dec 18). Still to do: choose a compression setting, make the page public, add a GIF.
 - ☐ README with architecture explanation and a GIF.
@@ -98,18 +98,18 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 ## Testing aids (editor and development builds only)
 - **Game scene:** `]` next level, `[` previous level, `R` restart the level. `LevelManager.startLevelIndex` (above 0) starts on a chosen position in the level list, overriding saved progress.
 - **Sandbox levels:** `LevelData.startBoard` (text layout, top row first, `A`–`E` colours, `.` random) and `seed` (non-zero replays the same game; the seed is logged when a level starts). Example: `Sandbox_4Match`.
-- **Hub scene:** `G` gives one star (as if the next level was won), `K` wipes the save.
+- **Hub scene:** `G` gives one keycap (as if the next level was won), `K` wipes the save.
 - Save data lives in PlayerPrefs key `match3.progress`.
 
 ## Known issues (update as fixed)
 - [fixed Dec 2] editor-only `using` lines break builds; failed swaps not undone; input not locked during cascades; win/lose race at the last move; starting board could contain matches; no shuffle; combo scoring unused.
 - Design kept for now: singletons (`GameBoard`, `ScoreManager`, `MoveManager`, `GameManager`, `LevelManager`). Restart reloads the scene and `LevelManager` re-applies the level in `OnSceneLoaded`. New code must not add singletons (hub screens load and save progress through `ProgressRepository` each time).
-- **HUD, win and lose panels are small and laid out for landscape.** The win panel still shows the old score-based ★★★ although a win is worth 1 star. The lose panel has only Restart.
+- **HUD, win and lose panels are small and laid out for landscape.** The win panel shows the 1 to 3 star rating plus "+1 Keycap" or "Replay: no keycap" (layout fixed Dec 18). The lose panel has only Restart.
 - **Hub polish:** empty key slots read as one solid slab, key labels are small and pale, the chapter-complete text wraps badly.
 - [fixed Dec 18] Pixelation seen in the editor Game view: the WebGL build is sharp on a real phone, so it was only the editor panel.
 - **No real audio.** The hub uses a generated placeholder click (`ClickSynth`).
 - Not yet checked: tablet (3:4) and tall-phone (9:19.5) views, notch safe area (native build only). Checked on a real phone Dec 18: WebGL load, sharpness, finger drag, audio, saving.
-- Unconfirmed: two level references in the scene's `LevelManager` list changed order on Dec 16 (levels 5 and 6 may be swapped). Progression looks levels up by `levelNumber`, so stars are unaffected, but the `[` `]` hotkeys follow list order.
+- Unconfirmed: two level references in the scene's `LevelManager` list changed order on Dec 16 (levels 5 and 6 may be swapped). Progression looks levels up by `levelNumber`, so keycaps are unaffected, but the `[` `]` hotkeys follow list order.
 - `LevelManager.LoadNextLevel` and `GameManager.ShowAllLevelsComplete` exist but are no longer reached from the win panel.
 
 ## Unity gotchas learned (give Claude's instructions accordingly)
@@ -133,10 +133,10 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 | Dec 2 | Art and sound: mix of free CC0 packs and the applicant's/friend's own art | CC0 saves time; own art makes it more original. Every asset logged below |
 | Dec 16 | Sandbox levels: a level can start from a text board and a fixed seed | Reproduce bugs and test special pieces on exact layouts |
 | Dec 17 | No fixed deadline any more | Demo for GitHub; quality over speed. Keep `main` playable |
-| Dec 17 | Progression theme: rebuild a mechanical keyboard (ASMR), replacing the level map. Stars pay for tasks that place keyboard rows; keys are the interactive focus | Distinctive; the keys are the satisfying, testable part; one hub screen is less UI than a map |
-| Dec 17 | **1 star per first win of the next level; replays give nothing** (supersedes the Dec 2 "stars from score thresholds") | Industry standard (Royal Match); keeps the economy simple and predictable |
-| Dec 17 | Tasks are built in a fixed order; stars are one shared pool; levels are not locked behind tasks; leftover stars carry over | Simplest model that matches Royal Match; changing it later is a small edit to `PlayerProgress` |
-| Dec 17 | 2 chapters × 5 tasks × 1 star for the demo (matches the 10 existing levels) | Shows the chapter switch and a second sound set without needing more levels |
+| Dec 17 | Progression theme: rebuild a mechanical keyboard (ASMR), replacing the level map. Keycaps pay for tasks that place keyboard rows; keys are the interactive focus | Distinctive; the keys are the satisfying, testable part; one hub screen is less UI than a map |
+| Dec 17 | **1 keycap per first win of the next level; replays give nothing** (supersedes the Dec 2 "stars from score thresholds"; the currency was renamed from stars to keycaps on Dec 18) | Industry standard (Royal Match); keeps the economy simple and predictable |
+| Dec 17 | Tasks are built in a fixed order; keycaps are one shared pool; levels are not locked behind tasks (confirmed Dec 21: stay unlocked for now); leftover keycaps carry over | Simplest model that matches Royal Match; changing it later is a small edit to `PlayerProgress` |
+| Dec 17 | 2 chapters × 5 tasks × 1 keycap for the demo (matches the 10 existing levels) | Shows the chapter switch and a second sound set without needing more levels |
 | Dec 17 | Different switch sound per chapter; keys play at a slightly random pitch (0.94–1.06) | The sound is the point of the game; pitch variation avoids repetition |
 | Dec 17 | Save with PlayerPrefs, one versioned text line; each screen loads and saves through `ProgressRepository` | Works on WebGL and Android; no new singleton; bad saves are ignored safely |
 | Dec 17 | Board camera is computed by `Match3.Core.CameraFit` (width limits tall phones, height limits landscape) | Works on phones and tablets without per-device code; unit tested |
@@ -162,10 +162,13 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 - Day 4 (Dec 3–4): **done.** Goals panel, collect-a-colour goals, ice, ice blocks (PRs #5 and #6).
 - Day 5 (Dec 16): **done.** Levels 5–10 added, levels 2–4 retuned (PR #7).
 - Dec 16–17: **done, merged as PR #8** (branch `portrait-layout`, deleted): sandbox levels with `BoardText`, responsive board camera, progression core, keyboard hub scene, wins saved and the win panel leads to the hub. The full loop Main Menu → Hub → level → win → Hub was tested by hand and works. All EditMode tests were green after the camera and progression core work; run them once more after the hub tests were added.
+- Dec 18: **done** (PRs #10 to #13): README rewrite, currency renamed to keycaps with the 1 to 3 star rating kept separately, win panel layout, WebGL tested on a real phone, `docs/DECISIONS.md`.
+- Dec 21: **done** (PRs #14 and #15): `GameBoard` refactor steps 1 and 2 (968 to 661 lines): `ObstacleLayer`, `AnimationTracker`, `GoalText` (core, tested), `SpecialEffectsView`, and an event-type table in place of the `PlayTurn` if/else chain. 168 EditMode tests green. Docs refreshed (README rewrite, "stars" renamed to "keycaps" here).
 - **Next, in this order:**
-  1. Check the tablet (3:4) and tall-phone (9:19.5) views of the game and the hub.
-  2. ~~WebGL build tested on a real phone~~ done Dec 18 (portrait canvas 540x960, compression disabled for now).
-  3. UI polish pass: portrait HUD, win/lose panels for the new flow, hub slots and labels, chapter-complete screen.
-  4. Real assets (switch sounds per chapter, key and case art, music, SFX), each with an Asset log row first.
-  5. SHOULD items as time allows; README with architecture and a GIF.
-- **Open questions for the applicant:** keep levels unlocked while a chapter is unfinished (current) or lock the next chapter's levels? How many chapters and levels beyond 2 × 5? Where will the real switch sounds come from? How should stars be shown on the win panel now that a win is worth 1 star?
+  1. Special-piece testing aid: a second text layout in `LevelData` that places specials on the start board (core method plus tests).
+  2. `GameBoard` refactor step 3: replace the `ScoreManager`, `MoveManager` and `GameManager` singleton calls with events and serialized references (needs Inspector wiring).
+  3. Check the tablet (3:4) and tall-phone (9:19.5) views of the game and the hub.
+  4. UI polish pass: portrait HUD, win/lose panels (the lose panel needs a way back to the hub), hub slots and labels, chapter-complete screen.
+  5. Real assets (switch sounds per chapter, key and case art, music, SFX), each with an Asset log row first. Resolve the tile sprite license first.
+  6. README GIF and a public WebGL link; Gzip compression test; SHOULD items (bot with win rates, second obstacle, special combos). Turning obstacles and special pieces into small classes behind interfaces would make new mechanics cheaper to add.
+- **Open questions for the applicant:** ~~keep levels unlocked~~ decided Dec 21: keep them unlocked for now; revisit when there is content past 10 levels. How many chapters and levels beyond 2 × 5? Where will the real switch sounds come from? Where did the tile sprites (`Assets/Sprites/tile*_03.png`) come from, and under which license?
