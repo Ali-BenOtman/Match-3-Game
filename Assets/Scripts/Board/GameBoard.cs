@@ -126,8 +126,12 @@ public class GameBoard : MonoBehaviour
             for (int row = 0; row < height; row++)
             {
                 // A cell with a block holds no tile
-                if (!game.Board.Get(col, row).IsEmpty)
-                    tiles[col, row] = CreateTile(col, row, game.Board.Get(col, row).Color, row);
+                Piece piece = game.Board.Get(col, row);
+                if (piece.IsEmpty) continue;
+
+                tiles[col, row] = CreateTile(col, row, piece.Color, row);
+                // A level can start with specials on the board (see LevelData.specialLayout): show them as such
+                if (piece.IsSpecial) effects.AddMark(tiles[col, row], piece.Special);
             }
         }
 
