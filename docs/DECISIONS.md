@@ -49,3 +49,10 @@ Each entry: the problem, what was decided, what was rejected, and the trade-off.
 **Result:** Tested on a real phone from a private itch.io page. Text is sharp, finger drags swap tiles, key clicks play, and saved progress survives a reload.
 **Trade-off:** The download is bigger than it needs to be. Trying Gzip with decompression fallback is a later step, checked on the phone before it is kept.
 **Lesson:** The pixelation seen in the editor Game view was only the small editor panel. It was not a real problem.
+
+## 10. Splitting up GameBoard, step 1: obstacles, animation counter and goal text (Dec 2026)
+**Problem:** `GameBoard` was 968 lines. Ice and blocks each had their own near-identical create, hit and destroy code, and the HUD wording was built inside the view.
+**Decision:** `ObstacleLayer` is one plain class that draws one kind of obstacle; the board owns two instances (ice, blocks) that differ only in constructor numbers. `AnimationTracker` owns the "how many animations are still running" counter and each tile's latest move, so helper classes can share it without touching `GameBoard`'s fields. `GoalText` (in the core, tested) builds the goal lines.
+**Rejected:** Making the layers MonoBehaviours (would need new scene wiring and break the rule that serialized fields stay as they are), and a static counter (hidden global state).
+**Trade-off:** `ObstacleLayer` is given a host MonoBehaviour to run its fade-out coroutine, which is one more constructor argument. In return no Inspector link changed and the view lost about 190 lines.
+**Next:** special-piece marks and flashes, and replacing the event if/else chain in `PlayTurn`.
