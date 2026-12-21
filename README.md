@@ -88,7 +88,6 @@ The reasoning behind the main choices, with the alternatives that were rejected,
 ## Honest gaps and roadmap
 
 - **Not yet extensible enough:** goals and levels are cheap to add, but new obstacle types and special pieces still mean editing `switch` statements in the core and the view. Turning them into small classes behind an interface is the next architecture step.
-- **Singletons:** `GameManager`, `LevelManager`, `ScoreManager`, `MoveManager` and `GameBoard` are still singletons. Replacing them with events and serialized references is planned.
 - **Art, sound and UI are placeholders.** Key clicks are generated from maths. The HUD and panels still need a portrait polish pass. The tile art is temporary, and its source and license are still being tracked down; this is to be settled or replaced before the project is shared publicly.
 - **Planned:** a bot that plays levels and reports win rates, a second obstacle, combos of two specials, more chapters.
 - **Build:** a WebGL build works on a real phone (touch drag, audio and saving checked). It is about 64 MB because compression is off for now.

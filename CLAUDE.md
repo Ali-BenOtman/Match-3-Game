@@ -103,7 +103,7 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 
 ## Known issues (update as fixed)
 - [fixed Dec 2] editor-only `using` lines break builds; failed swaps not undone; input not locked during cascades; win/lose race at the last move; starting board could contain matches; no shuffle; combo scoring unused.
-- Design kept for now: singletons (`GameBoard`, `ScoreManager`, `MoveManager`, `GameManager`, `LevelManager`). Restart reloads the scene and `LevelManager` re-applies the level in `OnSceneLoaded`. New code must not add singletons (hub screens load and save progress through `ProgressRepository` each time).
+- [fixed Dec 21] The game scene's singletons are gone: `GameBoard` raises events (`ScoreChanged`, `MovesChanged`, `LevelStarted`, `LevelWon`, `LevelLost`), and `ScoreManager`, `MoveManager`, `GameManager`, `LevelManager` and `InputManager` use serialized references. Restart starts the level again in place (no scene reload). New code must not add singletons (hub screens load and save progress through `ProgressRepository` each time).
 - **HUD, win and lose panels are small and laid out for landscape.** The win panel shows the 1 to 3 star rating plus "+1 Keycap" or "Replay: no keycap" (layout fixed Dec 18). The lose panel has only Restart.
 - **Hub polish:** empty key slots read as one solid slab, key labels are small and pale, the chapter-complete text wraps badly.
 - [fixed Dec 18] Pixelation seen in the editor Game view: the WebGL build is sharp on a real phone, so it was only the editor panel.
@@ -163,12 +163,15 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 - Day 5 (Dec 16): **done.** Levels 5–10 added, levels 2–4 retuned (PR #7).
 - Dec 16–17: **done, merged as PR #8** (branch `portrait-layout`, deleted): sandbox levels with `BoardText`, responsive board camera, progression core, keyboard hub scene, wins saved and the win panel leads to the hub. The full loop Main Menu → Hub → level → win → Hub was tested by hand and works. All EditMode tests were green after the camera and progression core work; run them once more after the hub tests were added.
 - Dec 18: **done** (PRs #10 to #13): README rewrite, currency renamed to keycaps with the 1 to 3 star rating kept separately, win panel layout, WebGL tested on a real phone, `docs/DECISIONS.md`.
-- Dec 21: **done** (PRs #14 and #15): `GameBoard` refactor steps 1 and 2 (968 to 661 lines): `ObstacleLayer`, `AnimationTracker`, `GoalText` (core, tested), `SpecialEffectsView`, and an event-type table in place of the `PlayTurn` if/else chain. 168 EditMode tests green. Docs refreshed (README rewrite, "stars" renamed to "keycaps" here).
+- Dec 21: **done** (PRs #14 to #19):
+  - `GameBoard` split up (968 to about 660 lines): `ObstacleLayer`, `AnimationTracker`, `GoalText` (core, tested), `SpecialEffectsView`, and an event-type table in place of the `PlayTurn` if/else chain.
+  - `LevelData.specialLayout` places specials on a start board for testing (`BoardText.ApplySpecials`, tested).
+  - Singletons removed from the game scene: the board raises events; managers use serialized references; Restart starts the level in place.
+  - README rewrite and "stars" renamed to "keycaps" in the docs. 173 EditMode tests green.
 - **Next, in this order:**
-  1. Special-piece testing aid: a second text layout in `LevelData` that places specials on the start board (core method plus tests).
-  2. `GameBoard` refactor step 3: replace the `ScoreManager`, `MoveManager` and `GameManager` singleton calls with events and serialized references (needs Inspector wiring).
-  3. Check the tablet (3:4) and tall-phone (9:19.5) views of the game and the hub.
-  4. UI polish pass: portrait HUD, win/lose panels (the lose panel needs a way back to the hub), hub slots and labels, chapter-complete screen.
-  5. Real assets (switch sounds per chapter, key and case art, music, SFX), each with an Asset log row first. Resolve the tile sprite license first.
-  6. README GIF and a public WebGL link; Gzip compression test; SHOULD items (bot with win rates, second obstacle, special combos). Turning obstacles and special pieces into small classes behind interfaces would make new mechanics cheaper to add.
+  1. Check the tablet (3:4) and tall-phone (9:19.5) views of the game and the hub.
+  2. UI polish pass: portrait HUD, win/lose panels (the lose panel needs a way back to the hub), hub slots and labels, chapter-complete screen.
+  3. Real assets (switch sounds per chapter, key and case art, music, SFX), each with an Asset log row first. Resolve the tile sprite license first.
+  4. README GIF and a public WebGL link; Gzip compression test.
+  5. SHOULD items: bot with win rates, second obstacle, special combos. Turning obstacles and special pieces into small classes behind interfaces would make new mechanics cheaper to add.
 - **Open questions for the applicant:** ~~keep levels unlocked~~ decided Dec 21: keep them unlocked for now; revisit when there is content past 10 levels. How many chapters and levels beyond 2 × 5? Where will the real switch sounds come from? Where did the tile sprites (`Assets/Sprites/tile*_03.png`) come from, and under which license?
