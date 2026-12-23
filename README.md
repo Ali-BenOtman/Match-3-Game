@@ -2,7 +2,7 @@
 
 ![Unity](https://img.shields.io/badge/Unity-6000.2-black?logo=unity)
 ![C#](https://img.shields.io/badge/C%23-game%20rules%20in%20plain%20C%23-512bd4)
-![Tests](https://img.shields.io/badge/EditMode%20tests-168-brightgreen)
+![Tests](https://img.shields.io/badge/EditMode%20tests-173-brightgreen)
 
 A mobile-style match-3 game where **winning levels rebuilds a broken mechanical keyboard, key by key, and every key you build clicks when you press it.**
 
@@ -53,7 +53,7 @@ Assets/Scripts/
   Board/           GameBoard plus the small view classes it delegates to
   Managers/ Tiles/ HUD/   Input, level loading, win and lose panels, HUD
   Progression/     Unity side of the keyboard hub (ScriptableObjects, views)
-Assets/Tests/EditMode/     168 tests for the core
+Assets/Tests/EditMode/     173 tests for the core
 ```
 
 **The core never knows about Unity.** `Match3.Core` has `noEngineReferences` turned on, so the compiler refuses any `UnityEngine` use. That is what lets the rules run in plain unit tests, and it would let a bot play levels without opening the editor.
@@ -79,7 +79,7 @@ Assets/Tests/EditMode/     168 tests for the core
 
 ## Tests
 
-168 EditMode tests in `Assets/Tests/EditMode` cover matching, gravity and refill, special pieces and their chains, ice, blocks, goals, turn order, shuffling, camera fitting, board text parsing, goal wording, progression and saving. Run them in Unity: Window > General > Test Runner > EditMode > Run All.
+173 EditMode tests in `Assets/Tests/EditMode` cover matching, gravity and refill, special pieces and their chains, ice, blocks, goals, turn order, shuffling, camera fitting, board text parsing, goal wording, progression and saving. Run them in Unity: Window > General > Test Runner > EditMode > Run All.
 
 ## Design decisions
 
