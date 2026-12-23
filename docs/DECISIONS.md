@@ -6,7 +6,7 @@ Each entry: the problem, what was decided, what was rejected, and the trade-off.
 **Problem:** Game rules mixed with MonoBehaviours are hard to test and slow to change.
 **Decision:** All rules are plain C# in `Match3.Core`, in an assembly with `noEngineReferences` turned on, so the compiler rejects any `UnityEngine` use. Unity scripts are thin views.
 **Rejected:** Rules inside MonoBehaviours (needs Play Mode to test).
-**Trade-off:** Some mapping code between core types and Unity objects. In return the rules run in fast EditMode tests (160 at the time of writing) and could run in a bot.
+**Trade-off:** Some mapping code between core types and Unity objects. In return the rules run in fast EditMode tests (173 at the time of writing) and could run in a bot.
 
 ## 2. The core returns events; the view animates them
 **Problem:** Animation timing must not decide game rules.
