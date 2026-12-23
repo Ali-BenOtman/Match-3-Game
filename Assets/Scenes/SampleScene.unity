@@ -2983,6 +2983,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e71eee42fb812ac419cec669e96a7d76, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LevelManager
+  board: {fileID: 1700525306}
   allLevels:
   - {fileID: 11400000, guid: 674de7cc78cdb9c4ab166515b8e91888, type: 2}
   - {fileID: 11400000, guid: 7361b1a36fc973a46b32d1d6e74e309b, type: 2}
@@ -3026,4 +3027,3 @@ SceneRoots:
   - {fileID: 2035427475}
   - {fileID: 1307559724}
   - {fileID: 2075181958}
-  board: {fileID: 1700525306}
