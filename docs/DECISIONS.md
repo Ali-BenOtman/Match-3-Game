@@ -98,3 +98,9 @@ A build task currently adds whole keyboard rows. Later tasks could add columns, 
 **Decision:** Pausing sets the time scale to 0, which stops the tweens and waits; `InputManager` also ignores the board then, because it reads the mouse directly and a UI panel would not block it. The volume sliders are one prefab (`SettingsPanel`) used on the hub and in the pause menu, saved through `GameSettings`. `GameSounds` listens to two new board events (`PiecesSwapped`, `PiecesCleared`), so the board knows nothing about audio. Until real files exist the sounds are generated with `ClickSynth`. "Main Menu" in the game now means the keyboard hub.
 **Rejected:** An AudioMixer (two volume numbers are enough, and I have not checked how well it works in a WebGL build), and playing sounds from inside `GameBoard`.
 **Trade-off:** The Music slider saves a value but no music plays yet. Music that carries on between scenes will need an object that survives loading.
+
+## 17. Stars on the level map (Dec 2026)
+**Problem:** The 1 to 3 star rating was shown on the win panel and then forgotten.
+**Decision:** `PlayerProgress` keeps the best rating per level (a replay can raise it, never lower it). The save format is now `v2` with one digit per completed level; `v1` saves still load, with no stars. Both are tested.
+**Rejected:** A second PlayerPrefs key for stars (two saves that can disagree), and giving keycaps for stars (it would change the economy).
+**Trade-off:** Levels won before this change show no stars until replayed. The stars are plain dots until there is star art.

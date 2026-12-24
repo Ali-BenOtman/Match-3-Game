@@ -17,16 +17,16 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 - UI text: the game scene (`SampleScene`) uses legacy uGUI `Text`. The keyboard hub scripts use **TextMeshPro** (`TMP_Text`). A serialized field accepts only one of the two types, so do not mix them in one field.
 - Repo: `github.com/Ali-BenOtman/Match-3-Game`. Unity Cloud project: `MatchGame` (org `theirrelevant4`).
 - Scenes (Build Settings order): `MainMenu` → `KeyboardHub` → `SampleScene` (the game). The menu's Play button loads the hub; the hub's Play button loads the game.
-- Scene objects in `SampleScene` (from code): `GameBoard`, `ScoreManager`, `MoveManager`, `GameManager`, `LevelManager`, `InputManager`; `TileSwapper` and `InputManager` must be on the **same GameObject**.
+- Scene objects in `SampleScene` (from code): `GameBoard`, `ScoreManager`, `MoveManager`, `GameManager`, `LevelManager`, `InputManager`.
 - Player Settings are still 1920×1080 landscape. The camera adapts to any aspect ratio (see `BoardCameraFit`), so this is not blocking. Default Orientation lives only on the Android/iOS tabs, which need those build modules installed; set it to Portrait when an Android build is made.
 
 ## Project map
 | Area | Where | Role |
 |---|---|---|
 | Rules | `Assets/Scripts/Core/` (namespace `Match3.Core`, asmdef `Match3.Core`, no engine references) | `Match3Game`, board, match finding, gravity, goals, specials, ice and blocks, `BoardText` (start board from text), `CameraFit` (camera maths) |
-| Progression rules | `Assets/Scripts/Core/Progression/` | `PlayerProgress`, `ProgressionPlan`/`ChapterPlan`, `ProgressSerializer` (save text `v1;keycaps;levelsCompleted;chapter;tasksDone`), `ProgressRepository` + `IProgressStore`, `KeyboardLayout` (5 rows × 15 units), `ClickSynth` (placeholder click sound) |
-| Game views | `Assets/Scripts/Board/`, `Managers/`, `Tiles/`, `HUD/` | `GameBoard` (board view; plays core events through a table of `EventStep`s), `ObstacleLayer` (ice and block pictures), `SpecialEffectsView` (special marks and flashes), `AnimationTracker` (running-animation counter), `BoardCameraFit`, `GameManager`, `LevelManager`, input and HUD |
-| Hub views | `Assets/Scripts/Progression/` | `ChapterData`, `ProgressionConfig` (ScriptableObjects), `PlayerPrefsProgressStore`, `KeyView`, `KeyboardView`, `KeyboardHubController` |
+| Progression rules | `Assets/Scripts/Core/Progression/` | `PlayerProgress`, `ProgressionPlan`/`ChapterPlan`, `ProgressSerializer` (save text `v2;keycaps;levelsCompleted;chapter;tasksDone;stars`; `v1` saves still load), `ProgressRepository` + `IProgressStore`, `KeyboardLayout` (5 rows × 15 units), `ClickSynth` (placeholder click sound) |
+| Game views | `Assets/Scripts/Board/`, `Managers/`, `Tiles/`, `HUD/` | `GameBoard` (board view; plays core events through a table of `EventStep`s), `ObstacleLayer` (ice and block pictures), `SpecialEffectsView` (special marks and flashes), `AnimationTracker` (running-animation counter), `BoardCameraFit`, `GameManager`, `LevelManager`, input and HUD, `PauseMenu`, `SettingsPanel`, `GameSettings`, `GameSounds` |
+| Hub views | `Assets/Scripts/Progression/` | `ChapterData`, `ProgressionConfig` (ScriptableObjects), `PlayerPrefsProgressStore`, `KeyView`, `KeyboardView`, `KeyboardHubController`, `ChapterGalleryView` (Chapters screen), `LevelMapView`, `ChosenLevel` |
 | Data | `Assets/Levels/`, `Assets/Progression/` | `LevelData` assets (10 levels + `Sandbox_4Match`), two `ChapterData` assets, one `ProgressionConfig` |
 | Tests | `Assets/Tests/EditMode/` | EditMode tests for all of Core |
 
@@ -82,7 +82,7 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 - ✅ 10 levels in data files.
 - ✅ Progression: keyboard hub with keycaps, chapters and saved progress (placeholder art and sound).
 - ◐ **Portrait, phone-first layout:** the board camera fits any aspect ratio; the HUD, popups and hub layout still need a portrait polish pass; tablet (3:4) and tall-phone (9:19.5) views not yet checked.
-- ☐ Win/lose popups reworked for the new flow (1 keycap per win, Continue to hub — done; a way back to the hub from the lose panel — still to do).
+- ✅ Win/lose popups reworked for the new flow (1 keycap per win, Continue and Main Menu lead to the hub).
 - ☐ Polished UI, real SFX (per-switch key sounds) and music.
 - ◐ WebGL build: built and tested on a real phone from a private itch.io page (Dec 18). Still to do: choose a compression setting, make the page public, add a GIF.
 - ☐ README with architecture explanation and a GIF.
@@ -104,13 +104,12 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 ## Known issues (update as fixed)
 - [fixed Dec 2] editor-only `using` lines break builds; failed swaps not undone; input not locked during cascades; win/lose race at the last move; starting board could contain matches; no shuffle; combo scoring unused.
 - [fixed Dec 21] The game scene's singletons are gone: `GameBoard` raises events (`ScoreChanged`, `MovesChanged`, `LevelStarted`, `LevelWon`, `LevelLost`), and `ScoreManager`, `MoveManager`, `GameManager`, `LevelManager` and `InputManager` use serialized references. Restart starts the level again in place (no scene reload). New code must not add singletons (hub screens load and save progress through `ProgressRepository` each time).
-- **HUD, win and lose panels are small and laid out for landscape.** The win panel shows the 1 to 3 star rating plus "+1 Keycap" or "Replay: no keycap" (layout fixed Dec 18). The lose panel has only Restart.
+- **HUD, win and lose panels are small and laid out for landscape.** The win panel shows the 1 to 3 star rating plus "+1 Keycap" or "Replay: no keycap" (layout fixed Dec 18). The lose panel has Restart and Main Menu (to the hub).
 - **Hub polish:** empty key slots read as one solid slab, key labels are small and pale, the chapter-complete text wraps badly.
 - [fixed Dec 18] Pixelation seen in the editor Game view: the WebGL build is sharp on a real phone, so it was only the editor panel.
-- **No real audio.** The hub uses a generated placeholder click (`ClickSynth`).
+- **No real audio.** Key clicks, swaps and matches are generated placeholders (`ClickSynth`). The Music slider is saved but no music exists yet.
+- The level map does not scroll (about five levels per chapter fit).
 - Not yet checked: tablet (3:4) and tall-phone (9:19.5) views, notch safe area (native build only). Checked on a real phone Dec 18: WebGL load, sharpness, finger drag, audio, saving.
-- Unconfirmed: two level references in the scene's `LevelManager` list changed order on Dec 16 (levels 5 and 6 may be swapped). Progression looks levels up by `levelNumber`, so keycaps are unaffected, but the `[` `]` hotkeys follow list order.
-- `LevelManager.LoadNextLevel` and `GameManager.ShowAllLevelsComplete` exist but are no longer reached from the win panel.
 
 ## Unity gotchas learned (give Claude's instructions accordingly)
 - Objects must be created **inside the Canvas** (right-click Canvas → Create Empty / UI) to get a Rect Transform; a plain empty object next to the Canvas has no anchors or width/height.
@@ -168,9 +167,10 @@ Update the **Status** and **Decisions** sections at the end of each working day.
   - `LevelData.specialLayout` places specials on a start board for testing (`BoardText.ApplySpecials`, tested).
   - Singletons removed from the game scene: the board raises events; managers use serialized references; Restart starts the level in place.
   - README rewrite and "stars" renamed to "keycaps" in the docs. 173 EditMode tests green.
+- Dec 24: **done**: Chapters screen (fixes the hub lock-up after the last keyboard), level map with replay, pause menu, volume settings, swap and match sounds, saved stars. All EditMode tests green.
 - **Next, in this order:**
   1. Check the tablet (3:4) and tall-phone (9:19.5) views of the game and the hub.
-  2. UI polish pass: portrait HUD, win/lose panels (the lose panel needs a way back to the hub), hub slots and labels, chapter-complete screen.
+  2. UI polish pass: portrait HUD, win/lose panels (the lose panel needs a way back to the hub), hub slots and labels, chapter-complete screen, the new Chapters, map, pause and settings screens.
   3. Real assets (switch sounds per chapter, key and case art, music, SFX), each with an Asset log row first. Resolve the tile sprite license first.
   4. README GIF and a public WebGL link; Gzip compression test.
   5. SHOULD items: bot with win rates, second obstacle, special combos. Turning obstacles and special pieces into small classes behind interfaces would make new mechanics cheaper to add.

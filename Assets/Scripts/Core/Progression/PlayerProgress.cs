@@ -11,12 +11,17 @@ namespace Match3.Core
     /// </summary>
     public sealed class PlayerProgress
     {
+        /// <summary>The highest star rating a level can have.</summary>
+        public const int MaxStars = 3;
+
         private readonly ProgressionPlan plan;
+        private readonly int[] stars; // best rating per level, index 0 is level 1
 
         public PlayerProgress(ProgressionPlan plan)
         {
             if (plan == null) throw new ArgumentNullException("plan");
             this.plan = plan;
+            stars = new int[plan.PlayableLevelCount];
         }
 
         /// <summary>Keycaps earned and not spent yet.</summary>
@@ -45,6 +50,25 @@ namespace Match3.Core
 
             LevelsCompleted++;
             Keycaps++;
+            return true;
+        }
+
+        /// <summary>The best star rating (0 to 3) saved for a level, 0 if it was never won.</summary>
+        public int StarsFor(int levelNumber)
+        {
+            return levelNumber >= 1 && levelNumber <= stars.Length ? stars[levelNumber - 1] : 0;
+        }
+
+        /// <summary>
+        /// Keeps the rating of a won level if it beats the saved one. Call after CompleteLevel, also for replays.
+        /// Returns true when the saved rating changed.
+        /// </summary>
+        public bool RecordStars(int levelNumber, int rating)
+        {
+            if (rating < 0 || rating > MaxStars) throw new ArgumentOutOfRangeException("rating");
+            if (levelNumber < 1 || levelNumber > LevelsCompleted || rating <= stars[levelNumber - 1]) return false;
+
+            stars[levelNumber - 1] = rating;
             return true;
         }
 
