@@ -1,101 +1,121 @@
+<div align="center">
+
 # Match-3 Keyboard
 
+**Win levels. Rebuild a broken mechanical keyboard. Every key you build clicks when you press it.**
+
 ![Unity](https://img.shields.io/badge/Unity-6000.2-black?logo=unity)
-![C#](https://img.shields.io/badge/C%23-game%20rules%20in%20plain%20C%23-512bd4)
-![Tests](https://img.shields.io/badge/EditMode%20tests-173-brightgreen)
+![C#](https://img.shields.io/badge/C%23-pure%20game%20core-512bd4)
+![Tests](https://img.shields.io/badge/EditMode%20tests-183-brightgreen)
+![Status](https://img.shields.io/badge/art%20pass-in%20progress-orange)
 
-A mobile-style match-3 game where **winning levels rebuilds a broken mechanical keyboard, key by key, and every key you build clicks when you press it.**
+[The game](#-the-game) · [Architecture](#-architecture) · [Adding content](#-adding-content) · [Run it](#-run-it) · [Design decisions](docs/DECISIONS.md)
 
-<!-- TODO: add a GIF of a level and of the keyboard hub here, and the playable WebGL link, once the art pass is done. -->
-> GIF and public playable link: coming after the art pass. A WebGL build already runs on a real phone.
+</div>
 
-It is a portfolio project with one main goal: **a codebase where new mechanics are cheap to add.** The rules are plain C# with unit tests, and the Unity code is a thin layer that draws what the rules report.
+---
 
-## The game
+A mobile-style match-3 built as a portfolio project with one main goal: **a codebase where new content and mechanics are cheap to add.** The rules are plain C# with unit tests, and Unity is a thin layer that draws what the rules report.
 
-- **Core loop:** 8x8 board, drag to swap, cascades, automatic shuffle when no move is left.
-- **Special pieces:** a 4-match makes a rocket (row or column), an L or T makes a bomb, a 5-match makes a colour bomb. Specials chain into each other, and two colour bombs swapped together clear the board.
-- **Goals:** reach a score, collect N of a colour, break ice, break ice blocks. A level can combine several goals.
-- **Obstacles:** ice under a cell (1 or 2 hits) and blocks that fill a cell (1 to 3 hits). Pieces fall around blocks and slide diagonally past them.
-- **Fair endings:** the win is checked after the board settles, so a cascade on the last move still counts. Leftover moves turn into specials that fire as a bonus.
-- **Levels as data:** 10 levels plus a sandbox level, all `ScriptableObject` assets.
-- **Meta layer, the twist:** the first win of each next level earns 1 **keycap**. Keycaps pay for build tasks that put whole keyboard rows back. Two chapters, each a different keyboard with its own click sound. Progress is saved.
-- **Phone-first:** portrait layout, a board camera that fits any aspect ratio, drag input that works with a finger.
+> **Work in progress:** the game is fully playable, but its art and sounds are still placeholders. Screenshots, a GIF and a playable web link come with the art pass.
 
-## Architecture
+## 🎮 The game
+
+| | |
+|---|---|
+| **Board** | 8×8, drag to swap, cascades, automatic shuffle when no move is left |
+| **Special pieces** | 4 in a line makes a rocket, an L or T makes a bomb, 5 in a line makes a colour bomb. Specials chain into each other |
+| **Goals** | Reach a score, collect a colour, break ice, break blocks, or several at once |
+| **Obstacles** | Ice under a cell (1 or 2 hits) and blocks that fill a cell (1 to 3 hits) |
+| **Fair endings** | A cascade on the last move still counts. Leftover moves become bonus specials |
+| **Keyboard hub** | The first win of each new level earns a **keycap**, which pays to rebuild the keyboard row by row |
+| **Chapters** | Each keyboard is a chapter with its own colours and click sound, and can be revisited |
+| **Level map** | Every chapter's levels on a winding path, replayable, with your best 1 to 3 stars |
+| **Menus** | Pause, resume, leave to the hub, music and sound sliders |
 
 ```mermaid
 flowchart LR
-    subgraph Core["Match3.Core  (plain C#, no UnityEngine, unit tested)"]
-        G["Match3Game<br/>rules, turns, goals"]
-        E["TurnResult<br/>ordered BoardEvents"]
-        G --> E
-    end
-    subgraph Unity["Unity views  (thin)"]
-        I["InputManager<br/>drag to swap request"]
-        B["GameBoard<br/>plays events"]
-        O["ObstacleLayer<br/>ice, blocks"]
-        S["SpecialEffectsView<br/>marks, flashes"]
-        A["AnimationTracker"]
-    end
-    I -->|"TrySwap(a, b)"| B
-    B -->|"TrySwap"| G
-    E -->|"events"| B
-    B --> O
-    B --> S
-    B --> A
+    H["⌨️ Keyboard hub"] -->|Play| L["🧩 Level"]
+    L -->|win: +1 keycap| H
+    H -->|spend keycaps| K["Build keys"] --> H
+    H -->|Chapters| C["All keyboards"] -->|Select| M["Level map"] -->|replay| L
 ```
+
+## 🏗 Architecture
+
+```mermaid
+flowchart LR
+    I["InputManager<br/>drag to swap"] -->|TrySwap| B["GameBoard<br/>plays events"]
+    B -->|TrySwap| G
+    subgraph Core["Match3.Core: plain C#, unit tested"]
+        G["Match3Game<br/>rules, turns, goals"] --> E["TurnResult<br/>ordered events"]
+    end
+    E --> B
+    B -.->|C# events| U["HUD, sounds,<br/>win and lose panels"]
+```
+
+**The core never knows about Unity.** Its assembly has `noEngineReferences` turned on, so the compiler refuses any `UnityEngine` use. The rules run in plain unit tests.
+
+**The core returns events, the view plays them.** `Match3Game.TrySwap(a, b)` resolves the whole turn at once and returns an ordered list of events (swap, clear, fall, ice hit and so on). `GameBoard` looks each one up in a small table and animates it. The rules never wait for an animation, and the animation never decides a rule.
+
+**Turns are reproducible.** The core takes its randomness through `IRandom`. Each level's seed is logged, and a level can fix a seed and a starting board to replay a bug exactly.
+
+**No singletons in the game scene.** The board announces what happened through C# events. The HUD, sounds and panels listen through references set in the Inspector.
+
+**Progression is plain C# too.** Keycaps, chapters, stars and the versioned save format are tested rules. Storage sits behind `IProgressStore`. Old saves still load, and damaged ones are ignored safely.
+
+<details>
+<summary><b>Folder layout</b></summary>
 
 ```
 Assets/Scripts/
-  Core/            Match3.Core: the rules. No UnityEngine reference (enforced by the assembly definition).
-    Progression/   Keycaps, chapters, save format, keyboard layout, click-sound maths
-  Board/           GameBoard plus the small view classes it delegates to
-  Managers/ Tiles/ HUD/   Input, level loading, win and lose panels, HUD
-  Progression/     Unity side of the keyboard hub (ScriptableObjects, views)
-Assets/Tests/EditMode/     173 tests for the core
+  Core/           Match3.Core: the rules, no UnityEngine
+    Progression/  keycaps, chapters, stars, save format, keyboard layout
+  Board/          GameBoard and the view classes it delegates to
+  Managers/       input, level loading, win and lose panels
+  HUD/ Tiles/     on-screen counters, pause menu, settings, sounds
+  Progression/    keyboard hub, chapters screen, level map
+Assets/Tests/EditMode/   tests for the core
 ```
+</details>
 
-**The core never knows about Unity.** `Match3.Core` has `noEngineReferences` turned on, so the compiler refuses any `UnityEngine` use. That is what lets the rules run in plain unit tests, and it would let a bot play levels without opening the editor.
+## ➕ Adding content
 
-**The core returns events, the view plays them.** `Match3Game.TrySwap(a, b)` finishes the whole turn instantly and returns a `TurnResult` holding an ordered list of events (`SwapEvent`, `ClearEvent`, `FallEvent`, `IceHitEvent`, ...). `GameBoard` looks each event up in a small table (`RegisterEventSteps`) and plays it as animation. The rules never wait for an animation, and the animation never decides a rule.
-
-**One turn, in order:**
-1. The swap must be adjacent and make a match (or involve a special). Otherwise it is refused and costs nothing.
-2. `ResolveCascades` loops: find matches, fire specials (a special caught in another's blast fires too), clear cells, hit ice and blocks, create new specials, then `Gravity.Settle` drops pieces and refills. It repeats until the board is stable.
-3. Only then are goals checked: all complete is a win, no moves left is a loss.
-
-**Randomness is injected.** The core takes an `IRandom` (a seeded `XorShiftRandom` in the game, scripted values in tests), so every turn is reproducible. The seed of each level is logged, and a level can pin a seed and a starting board to replay a bug exactly.
-
-**Progression is plain C# too.** `PlayerProgress`, `ProgressionPlan` and `ProgressSerializer` hold the rules for earning keycaps, spending them and saving (`v1;keycaps;levelsCompleted;chapter;tasksDone`). Storage sits behind `IProgressStore`, with `PlayerPrefs` as one implementation. A damaged or outdated save is rejected and the game starts fresh.
-
-### Adding things
-
-| To add | Touch |
+| To add | What it takes |
 |---|---|
-| **A level** | Create > Match3 > Level Data, fill in moves, goals and the text layouts for ice and blocks, add it to the `LevelManager` list. No code. |
-| **A goal type** | A `Goal` subclass, a `GoalKind` value and `GoalSpec` helper, one case in `Goal.Create`, one case in `GoalText.Line`, and the mapping in `LevelData.ToConfig`. The game loop does not change, because goals receive notifications (`OnPieceCleared`, `OnIceBroken`, ...) and report their own progress. |
-| **A new kind of event** | A `BoardEvent` subclass in the core, emit it in `Match3Game`, then one line in `GameBoard.RegisterEventSteps` and its handler. |
+| **A level** | Create a Level Data asset (moves, goals, text layouts for ice and blocks) and add it to the level list. No code |
+| **Keyboard build tasks** | Edit the chapter asset: rows to add and keycap cost. No code |
+| **A goal type** | A `Goal` subclass plus a few small registrations. The game loop does not change |
+| **A new board event** | An event class in the core, then one table line and a handler in `GameBoard` |
 
-## Tests
+## ✅ Tests
 
-173 EditMode tests in `Assets/Tests/EditMode` cover matching, gravity and refill, special pieces and their chains, ice, blocks, goals, turn order, shuffling, camera fitting, board text parsing, goal wording, progression and saving. Run them in Unity: Window > General > Test Runner > EditMode > Run All.
+183 EditMode tests cover matching, gravity and refill, special pieces and chains, obstacles, goals, turn order, shuffling, camera fitting, progression and saving.
 
-## Design decisions
+In Unity: **Window → General → Test Runner → EditMode → Run All**.
 
-The reasoning behind the main choices, with the alternatives that were rejected, is in [docs/DECISIONS.md](docs/DECISIONS.md). It includes how the 968-line `GameBoard` was split up step by step.
+## ▶ Run it
 
-## Honest gaps and roadmap
+1. Open the project in **Unity 6000.2.8f1**.
+2. Open `Assets/Scenes/MainMenu` and press Play.
+3. Drag a tile towards a neighbour to swap.
 
-- **Not yet extensible enough:** goals and levels are cheap to add, but new obstacle types and special pieces still mean editing `switch` statements in the core and the view. Turning them into small classes behind an interface is the next architecture step.
-- **Art, sound and UI are placeholders.** Key clicks are generated from maths. The HUD and panels still need a portrait polish pass. The tile art is temporary, and its source and license are still being tracked down; this is to be settled or replaced before the project is shared publicly.
-- **Planned:** a bot that plays levels and reports win rates, a second obstacle, combos of two specials, more chapters.
-- **Build:** a WebGL build works on a real phone (touch drag, audio and saving checked). It is about 64 MB because compression is off for now.
+<details>
+<summary><b>Testing shortcuts (editor and development builds)</b></summary>
 
-## Tech
+- In a level: `]` next, `[` previous, `R` restart.
+- In the hub: `G` gives a keycap, `K` **wipes the save**.
+- A level can start from a text board (`startBoard`), a fixed `seed` and placed specials (`specialLayout`). See `Sandbox_4Match`.
+</details>
 
-Unity 6 (6000.2.8f1), C#, URP 2D, [PrimeTween](https://github.com/KyryloKuzyk/PrimeTween) for animation, TextMeshPro in the hub, Unity Test Framework.
+## 🗺 Honest gaps and roadmap
 
-## Controls and testing keys
+- **Art and sound** are placeholders, and there is no music yet. The tile art's source and licence are unconfirmed, so it will be confirmed or replaced.
+- **Obstacles and special pieces** still live in `switch` statements. Turning them into small classes behind an interface is the next architecture step.
+- **Screen sizes:** the newer menus still need checking on tablets and tall phones.
+- **Web build:** an earlier version ran on a real phone. It needs rebuilding with compression.
+- **Planned:** more kinds of build tasks (columns, single keys), special-piece combos, more chapters, and a bot that plays levels and reports win rates.
 
-Drag a tile towards a neighbour to swap. In the editor and development builds only: `]` next level, `[` previous level, `R` restart. In the hub: `G` gives a keycap, `K` wipes the save. Levels can start from a text board and a fixed seed (the `startBoard` and `seed` fields of a level) and can place special pieces on it with `specialLayout` (`R` row rocket, `C` column rocket, `B` bomb, `X` colour bomb), see `Sandbox_4Match`.
+## 🧰 Built with
+
+Unity 6, C#, URP 2D, [PrimeTween](https://github.com/KyryloKuzyk/PrimeTween), TextMeshPro, Unity Test Framework.
