@@ -23,8 +23,8 @@ public class InputManager : MonoBehaviour
     {
         if (gameBoard == null) return;
 
-        // Ignore input while the board is animating or the level is over
-        if (gameBoard.IsBusy || gameBoard.IsLevelOver)
+        // Ignore input while the game is paused, the board is animating or the level is over
+        if (Time.timeScale == 0f || gameBoard.IsBusy || gameBoard.IsLevelOver)
         {
             selectedTile = null;
             return;

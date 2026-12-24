@@ -126,7 +126,7 @@ public class KeyboardView : MonoBehaviour
     {
         if (clip == null) return;
         audioSource.pitch = Random.Range(pitchRange.x, pitchRange.y);
-        audioSource.PlayOneShot(clip);
+        audioSource.PlayOneShot(clip, GameSettings.SoundVolume);
     }
 
     // Uses the chapter's real clip, or a generated placeholder click when there is none.
