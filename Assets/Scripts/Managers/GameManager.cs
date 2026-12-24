@@ -121,7 +121,8 @@ public class GameManager : MonoBehaviour
         winPanel.SetActive(false);
     }
 
-    // Saves the win. The first win of the next level gives a keycap; replays and test levels give nothing.
+    // Saves the win. The first win of the next level gives a keycap; replays and test levels give nothing,
+    // but a replay with a better star rating updates the rating.
     // Returns true when a keycap was earned.
     bool RecordLevelWon()
     {
@@ -134,12 +135,11 @@ public class GameManager : MonoBehaviour
 
         ProgressRepository repository = progressionConfig.CreateRepository();
         PlayerProgress progress = repository.Load();
-        if (progress.CompleteLevel(levelManager.GetCurrentLevelNumber()))
-        {
-            repository.Save(progress);
-            return true;
-        }
-        return false;
+        int levelNumber = levelManager.GetCurrentLevelNumber();
+        bool earnedKeycap = progress.CompleteLevel(levelNumber);
+        bool betterStars = progress.RecordStars(levelNumber, board.Stars);
+        if (earnedKeycap || betterStars) repository.Save(progress);
+        return earnedKeycap;
     }
 
     // The win panel's button: back to the keyboard hub to spend the keycap.

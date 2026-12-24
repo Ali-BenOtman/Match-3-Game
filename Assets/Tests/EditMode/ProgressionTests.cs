@@ -164,6 +164,42 @@ namespace Match3.Tests
         }
 
         [Test]
+        public void OnlyABetterRatingOfAWonLevelIsKept()
+        {
+            var p = new PlayerProgress(MakePlan());
+            Assert.IsFalse(p.RecordStars(1, 3)); // not won yet
+            Win(p, 1);
+            Assert.IsTrue(p.RecordStars(1, 2));
+            Assert.IsFalse(p.RecordStars(1, 1));
+            Assert.AreEqual(2, p.StarsFor(1));
+            Assert.IsTrue(p.RecordStars(1, 3));
+            Assert.AreEqual(3, p.StarsFor(1));
+            Assert.AreEqual(0, p.StarsFor(99));
+        }
+
+        [Test]
+        public void StarsSurviveSavingAndLoading()
+        {
+            var p = new PlayerProgress(MakePlan());
+            Win(p, 2);
+            p.RecordStars(2, 3);
+
+            PlayerProgress loaded;
+            Assert.IsTrue(ProgressSerializer.TryDeserialize(ProgressSerializer.Serialize(p), MakePlan(), out loaded));
+            Assert.AreEqual(0, loaded.StarsFor(1));
+            Assert.AreEqual(3, loaded.StarsFor(2));
+        }
+
+        [Test]
+        public void SavesFromBeforeStarsStillLoad()
+        {
+            PlayerProgress loaded;
+            Assert.IsTrue(ProgressSerializer.TryDeserialize("v1;2;3;0;1", MakePlan(), out loaded));
+            Assert.AreEqual(3, loaded.LevelsCompleted);
+            Assert.AreEqual(0, loaded.StarsFor(1));
+        }
+
+        [Test]
         public void AdvanceChapterOnlyWorksWhenTheChapterIsComplete()
         {
             var p = new PlayerProgress(MakePlan());
@@ -221,7 +257,10 @@ namespace Match3.Tests
         [TestCase(null)]
         [TestCase("")]
         [TestCase("garbage")]
-        [TestCase("v2;1;1;0;0")]          // unknown version
+        [TestCase("v3;1;1;0;0;0")]        // unknown version
+        [TestCase("v2;1;1;0;0")]          // stars field missing
+        [TestCase("v2;1;2;0;0;3")]        // one rating for two completed levels
+        [TestCase("v2;1;1;0;0;4")]        // rating above 3
         [TestCase("v1;1;1;0")]            // too few fields
         [TestCase("v1;a;1;0;0")]          // not a number
         [TestCase("v1;-1;1;0;0")]         // negative keycaps
