@@ -75,5 +75,24 @@ namespace Match3.Core
             if (chapterIndex < 0 || chapterIndex >= chapters.Length) throw new ArgumentOutOfRangeException("chapterIndex");
             return chapters[chapterIndex];
         }
+
+        /// <summary>
+        /// The number of the first level that belongs to a chapter. A chapter owns as many levels as
+        /// its tasks cost keycaps, because each new level won gives one keycap.
+        /// </summary>
+        public int FirstLevelOfChapter(int chapterIndex)
+        {
+            GetChapter(chapterIndex); // rejects a bad index
+            int first = 1;
+            for (int i = 0; i < chapterIndex; i++) first += chapters[i].TotalCost;
+            return first;
+        }
+
+        /// <summary>How many playable levels a chapter has. Smaller than its cost (even 0) if the levels run out.</summary>
+        public int LevelCountOfChapter(int chapterIndex)
+        {
+            int first = FirstLevelOfChapter(chapterIndex);
+            return Math.Max(0, Math.Min(chapters[chapterIndex].TotalCost, PlayableLevelCount - first + 1));
+        }
     }
 }
