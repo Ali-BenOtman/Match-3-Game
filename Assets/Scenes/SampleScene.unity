@@ -3846,7 +3846,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LevelManager
   board: {fileID: 1700525306}
   allLevels:
-  - {fileID: 11400000, guid: b12389a778c05864d8e5f12ba431523f, type: 2}
   - {fileID: 11400000, guid: 674de7cc78cdb9c4ab166515b8e91888, type: 2}
   - {fileID: 11400000, guid: 7361b1a36fc973a46b32d1d6e74e309b, type: 2}
   - {fileID: 11400000, guid: 040184286f67ad64d871eaf3603db320, type: 2}
@@ -3857,6 +3856,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ce3aba573a9a84c44a1b54545e0172ea, type: 2}
   - {fileID: 11400000, guid: e0e072e0616bde84c81684870e53493f, type: 2}
   - {fileID: 11400000, guid: 206e12cdac1170644b2e09c281007d34, type: 2}
+  - {fileID: 11400000, guid: b12389a778c05864d8e5f12ba431523f, type: 2}
   levelText: {fileID: 637038106}
   progressionConfig: {fileID: 11400000, guid: de69039eefae6ce4885d3ba3e13a7753, type: 2}
   startLevelIndex: 0
