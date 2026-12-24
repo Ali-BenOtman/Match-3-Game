@@ -15,7 +15,7 @@ MonoBehaviour:
   levelNumber: 11
   levelName: Sandbox 4-match
   targetScore: 0
-  movesAllowed: 10
+  movesAllowed: 100
   goals:
   - kind: 0
     color: 0
@@ -30,13 +30,28 @@ MonoBehaviour:
 
     ........
 
+    ..A.....
+
+    .ABA....
+
+    ..A.....
+
+    .AA.....'
+  specialLayout: '........
+
+    ........
+
     ........
 
     ........
 
-    CDAEBDCE
+    ........
 
-    AABACDEB'
+    ........
+
+    ........
+
+    XB......'
   seed: 0
   oneStarScore: 0
   twoStarScore: 0
