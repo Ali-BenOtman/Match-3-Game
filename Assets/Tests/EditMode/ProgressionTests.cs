@@ -122,6 +122,30 @@ namespace Match3.Tests
         }
 
         [Test]
+        public void TasksDoneInCoversFinishedCurrentAndUnreachedChapters()
+        {
+            var p = new PlayerProgress(MakePlan());
+            Win(p, 5);
+            p.BuildNextTask();
+            Assert.AreEqual(1, p.TasksDoneIn(0));
+            Assert.AreEqual(0, p.TasksDoneIn(1));
+
+            p.BuildNextTask();
+            p.BuildNextTask();
+            p.AdvanceChapter();
+            Assert.AreEqual(3, p.TasksDoneIn(0));
+            Assert.AreEqual(0, p.TasksDoneIn(1));
+        }
+
+        [Test]
+        public void TasksDoneInRejectsAChapterThatDoesNotExist()
+        {
+            var p = new PlayerProgress(MakePlan());
+            Assert.Throws<System.ArgumentOutOfRangeException>(() => p.TasksDoneIn(2));
+            Assert.Throws<System.ArgumentOutOfRangeException>(() => p.TasksDoneIn(-1));
+        }
+
+        [Test]
         public void AdvanceChapterOnlyWorksWhenTheChapterIsComplete()
         {
             var p = new PlayerProgress(MakePlan());
