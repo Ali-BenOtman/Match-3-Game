@@ -92,3 +92,9 @@ Each entry: the problem, what was decided, what was rejected, and the trade-off.
 
 ## Planned: more kinds of build tasks
 A build task currently adds whole keyboard rows. Later tasks could add columns, single keys, a mix, or the last few missing keys of a nearly full keyboard. The progression rules only count tasks and their keycap costs, so the change would be in the task data (`ChapterData.BuildTask`) and in how `KeyboardView` places keys.
+
+## 16. Pause menu, settings and sound effects (Dec 2026)
+**Problem:** There was no way to pause, leave a level or change the volume, and the game scene was silent.
+**Decision:** Pausing sets the time scale to 0, which stops the tweens and waits; `InputManager` also ignores the board then, because it reads the mouse directly and a UI panel would not block it. The volume sliders are one prefab (`SettingsPanel`) used on the hub and in the pause menu, saved through `GameSettings`. `GameSounds` listens to two new board events (`PiecesSwapped`, `PiecesCleared`), so the board knows nothing about audio. Until real files exist the sounds are generated with `ClickSynth`. "Main Menu" in the game now means the keyboard hub.
+**Rejected:** An AudioMixer (two volume numbers are enough, and I have not checked how well it works in a WebGL build), and playing sounds from inside `GameBoard`.
+**Trade-off:** The Music slider saves a value but no music plays yet. Music that carries on between scenes will need an object that survives loading.

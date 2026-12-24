@@ -64,6 +64,10 @@ public class GameBoard : MonoBehaviour
     public event Action LevelWon;
     /// <summary>The turn was played to the end and the level is lost.</summary>
     public event Action LevelLost;
+    /// <summary>Two pieces start to swap (also when the swap will bounce back).</summary>
+    public event Action PiecesSwapped;
+    /// <summary>A group of pieces starts to pop (once per cascade step).</summary>
+    public event Action PiecesCleared;
 
     // True while a turn is being animated
     public bool IsBusy
@@ -262,6 +266,7 @@ public class GameBoard : MonoBehaviour
         ShowScore();
         CountCleared(clear);
         ShowGoals();
+        PiecesCleared?.Invoke();
         yield return StartCoroutine(PlayClear(clear));
     }
 
@@ -274,6 +279,8 @@ public class GameBoard : MonoBehaviour
 
     IEnumerator PlaySwap(Pos a, Pos b)
     {
+        PiecesSwapped?.Invoke();
+
         Tile tileA = tiles[a.Col, a.Row];
         Tile tileB = tiles[b.Col, b.Row];
 
@@ -292,6 +299,8 @@ public class GameBoard : MonoBehaviour
     // The swap makes no match: the tiles slide towards each other, then bounce back. Nothing changes in the grid.
     IEnumerator PlayInvalidSwap(Pos a, Pos b)
     {
+        PiecesSwapped?.Invoke();
+
         Tile tileA = tiles[a.Col, a.Row];
         Tile tileB = tiles[b.Col, b.Row];
         Vector3 posA = CellPosition(a.Col, a.Row);

@@ -6,7 +6,7 @@ using UnityEngine.SceneManagement;
 
 // GameManager.cs
 // The end-of-level panels. It listens to the board (LevelStarted, LevelWon, LevelLost), saves a win through the
-// progression, and leads the player back to the hub or the menu. It is an ordinary scene object.
+// progression, and leads the player back to the hub. It is an ordinary scene object.
 public class GameManager : MonoBehaviour
 {
     [Header("References")]
@@ -29,7 +29,7 @@ public class GameManager : MonoBehaviour
     [Header("Progression")]
     [Tooltip("The same ProgressionConfig asset the keyboard hub uses. A win is saved through it.")]
     [SerializeField] private ProgressionConfig progressionConfig;
-    [Tooltip("Scene the Continue button on the win panel goes to")]
+    [Tooltip("Scene the Continue, Main Menu and Home buttons go to")]
     [SerializeField] private string hubSceneName = "KeyboardHub";
 
     void OnEnable()
@@ -148,11 +148,11 @@ public class GameManager : MonoBehaviour
         LeaveGameFor(hubSceneName);
     }
 
-    // Wired to two buttons in the Inspector (On Click), so keep the name.
+    // Wired to the Main Menu / Home buttons in the Inspector (On Click), so keep the name.
+    // For the player the main menu is the keyboard hub.
     public void ReturnToMainMenu()
     {
-        Debug.Log("Returning to Main Menu...");
-        LeaveGameFor("MainMenu");
+        LeaveGameFor(hubSceneName);
     }
 
     void LeaveGameFor(string sceneName)
