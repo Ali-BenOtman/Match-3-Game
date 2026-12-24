@@ -104,3 +104,9 @@ A build task currently adds whole keyboard rows. Later tasks could add columns, 
 **Decision:** `PlayerProgress` keeps the best rating per level (a replay can raise it, never lower it). The save format is now `v2` with one digit per completed level; `v1` saves still load, with no stars. Both are tested.
 **Rejected:** A second PlayerPrefs key for stars (two saves that can disagree), and giving keycaps for stars (it would change the economy).
 **Trade-off:** Levels won before this change show no stars until replayed. The stars are plain dots until there is star art.
+
+## 18. Sliding across the keys (Dec 2026)
+**Problem:** Each key needed its own tap, but running a finger over a keyboard is part of the fun.
+**Decision:** `KeyView` also presses when a held pointer enters it, and releases when the pointer leaves or is let go. Clicks take turns on a few audio sources, so changing the pitch of one does not bend a click that is still playing.
+**Rejected:** Checking every frame which key is under the pointer (Unity's pointer events already say so).
+**Trade-off:** It follows one pointer. Several fingers at once were not designed for or tested.
