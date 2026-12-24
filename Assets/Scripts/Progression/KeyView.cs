@@ -7,8 +7,9 @@ using UnityEngine.UI;
 // KeyView.cs
 // One key on the keyboard. While the key is missing only its dark slot shows. Once it is built the keycap
 // appears with a small pop, and pressing it makes the cap sink (and tells the keyboard to play the click).
+// Sliding a held finger or mouse across the keyboard presses each key it passes over.
 // Prefab layout:  Key (Image = the slot, this script)  >  Cap (Image)  >  Label (Text)
-public class KeyView : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
+public class KeyView : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerEnterHandler, IPointerExitHandler
 {
     [SerializeField] private Image socketImage;
     [SerializeField] private RectTransform cap;
@@ -69,13 +70,48 @@ public class KeyView : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 
     public void OnPointerDown(PointerEventData eventData)
     {
+        Press();
+    }
+
+    // Sliding onto a key with the button (or finger) already down presses it.
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        if (Input.GetMouseButton(0)) Press();
+    }
+
+    public void OnPointerUp(PointerEventData eventData)
+    {
+        Release();
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        Release();
+    }
+
+    // A screen closed while a key was down must not leave it sunk.
+    void OnDisable()
+    {
+        Release();
+    }
+
+    void Press()
+    {
         if (!IsPlaced) return;
 
         cap.anchoredPosition = capRestPosition + Vector2.down * pressDepth;
         if (Pressed != null) Pressed(this);
+        StartCoroutine(ReleaseWhenLetGo());
     }
 
-    public void OnPointerUp(PointerEventData eventData)
+    // Unity only sends "pointer up" to the key where the press started, so a key reached by sliding watches for it.
+    IEnumerator ReleaseWhenLetGo()
+    {
+        while (Input.GetMouseButton(0)) yield return null;
+        Release();
+    }
+
+    void Release()
     {
         cap.anchoredPosition = capRestPosition;
     }
