@@ -38,8 +38,8 @@ public class LevelManager : MonoBehaviour
         LoadLevel(PickStartLevelIndex());
     }
 
-    // The testing override wins. Otherwise the level whose number is the player's next level to play
-    // (once every level is won, the last playable level can be replayed).
+    // The testing override wins. Then the level tapped on the hub's level map. Otherwise the level whose number
+    // is the player's next level to play (once every level is won, the last playable level can be replayed).
     int PickStartLevelIndex()
     {
         if (startLevelIndex > 0 || progressionConfig == null)
@@ -49,6 +49,9 @@ public class LevelManager : MonoBehaviour
 
         PlayerProgress progress = progressionConfig.CreateRepository().Load();
         int levelNumber = Mathf.Min(progress.NextLevel, progressionConfig.PlayableLevelCount);
+
+        int chosen = ChosenLevel.Take();
+        if (progress.IsLevelUnlocked(chosen)) levelNumber = chosen;
 
         for (int i = 0; i < allLevels.Length; i++)
         {

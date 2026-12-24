@@ -146,6 +146,24 @@ namespace Match3.Tests
         }
 
         [Test]
+        public void EachChapterOwnsAsManyLevelsAsItsTasksCost()
+        {
+            var plan = new ProgressionPlan(10, new ChapterPlan(1, 2, 2), new ChapterPlan(1, 1));
+            Assert.AreEqual(1, plan.FirstLevelOfChapter(0));
+            Assert.AreEqual(5, plan.LevelCountOfChapter(0));
+            Assert.AreEqual(6, plan.FirstLevelOfChapter(1));
+            Assert.AreEqual(2, plan.LevelCountOfChapter(1));
+        }
+
+        [Test]
+        public void ChapterLevelsStopAtTheLastPlayableLevel()
+        {
+            var plan = new ProgressionPlan(4, new ChapterPlan(1, 1, 1), new ChapterPlan(1, 1, 1), new ChapterPlan(1));
+            Assert.AreEqual(1, plan.LevelCountOfChapter(1));
+            Assert.AreEqual(0, plan.LevelCountOfChapter(2));
+        }
+
+        [Test]
         public void AdvanceChapterOnlyWorksWhenTheChapterIsComplete()
         {
             var p = new PlayerProgress(MakePlan());

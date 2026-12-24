@@ -83,3 +83,12 @@ Each entry: the problem, what was decided, what was rejected, and the trade-off.
 **Decision:** A Chapters screen on the hub shows every keyboard as far as it has been built. "How much of chapter N is built" is a progression rule, so it lives in `PlayerProgress.TasksDoneIn` with tests. `ChapterGalleryView` only reads progress and reuses `KeyboardView`, so these keyboards look and sound like the hub one. On the last chapter, Continue now just closes the panel.
 **Rejected:** Arrows that flip the hub keyboard between chapters (mixes "what I am looking at" with "what I am building"), and a separate scene (more loading and wiring for one screen).
 **Trade-off:** One keyboard per chapter is placed in the scene by hand, so a third chapter needs one more entry. A scrolling list built from a prefab would be worth it with more chapters.
+
+## 15. Level map (Dec 2026)
+**Problem:** Players could not see the levels they had played or replay one.
+**Decision:** Each chapter has a map of its levels, opened from the Chapters screen. A chapter owns as many levels as its tasks cost keycaps (`ProgressionPlan.FirstLevelOfChapter`, `LevelCountOfChapter`, tested), so no extra data is needed. The tapped level number is handed to the game scene through PlayerPrefs (`ChosenLevel`), read once and cleared; `LevelManager` only accepts it if the level is unlocked.
+**Rejected:** A persistent object or static field that carries the choice (a singleton in disguise), and a separate list of levels per chapter (two places to keep in step).
+**Trade-off:** The map does not scroll, so it fits about five levels per chapter. Levels are numbered straight through, so adding some to an early chapter shifts the later ones and old saves no longer line up.
+
+## Planned: more kinds of build tasks
+A build task currently adds whole keyboard rows. Later tasks could add columns, single keys, a mix, or the last few missing keys of a nearly full keyboard. The progression rules only count tasks and their keycap costs, so the change would be in the task data (`ChapterData.BuildTask`) and in how `KeyboardView` places keys.
