@@ -77,3 +77,9 @@ Each entry: the problem, what was decided, what was rejected, and the trade-off.
 **Also removed:** dead code (`LoadNextLevel`, `ShowAllLevelsComplete`, the `victoryPanel` field).
 **Trade-off:** Restart no longer gives a fresh scene, so anything that was not reset by `StartLevel` would now leak between attempts. Nothing has been found, and restarting with `R` has always worked this way.
 **Result:** the game scene has no singletons.
+
+## 14. Chapters screen (Dec 2026)
+**Problem:** Once the player continued to the next keyboard, the finished one could not be seen or played again. After the last keyboard, the "Chapter complete" panel also had no button and blocked the whole hub.
+**Decision:** A Chapters screen on the hub shows every keyboard as far as it has been built. "How much of chapter N is built" is a progression rule, so it lives in `PlayerProgress.TasksDoneIn` with tests. `ChapterGalleryView` only reads progress and reuses `KeyboardView`, so these keyboards look and sound like the hub one. On the last chapter, Continue now just closes the panel.
+**Rejected:** Arrows that flip the hub keyboard between chapters (mixes "what I am looking at" with "what I am building"), and a separate scene (more loading and wiring for one screen).
+**Trade-off:** One keyboard per chapter is placed in the scene by hand, so a third chapter needs one more entry. A scrolling list built from a prefab would be worth it with more chapters.

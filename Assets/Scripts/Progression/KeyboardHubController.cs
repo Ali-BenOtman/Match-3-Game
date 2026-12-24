@@ -33,6 +33,10 @@ public class KeyboardHubController : MonoBehaviour
     [SerializeField] private TMP_Text chapterCompleteText;
     [SerializeField] private Button continueButton;
 
+    [Header("Chapters screen")]
+    [SerializeField] private Button chaptersButton;
+    [SerializeField] private ChapterGalleryView chapterGallery;
+
     private ProgressRepository repository;
     private PlayerProgress progress;
     private bool isBuilding;
@@ -45,6 +49,7 @@ public class KeyboardHubController : MonoBehaviour
         buildButton.onClick.AddListener(OnBuildClicked);
         playButton.onClick.AddListener(OnPlayClicked);
         continueButton.onClick.AddListener(OnContinueClicked);
+        chaptersButton.onClick.AddListener(OnChaptersClicked);
 
         ShowCurrentChapter();
     }
@@ -79,6 +84,7 @@ public class KeyboardHubController : MonoBehaviour
         }
 
         playButton.interactable = !isBuilding;
+        chaptersButton.interactable = !isBuilding;
         playButtonText.text = progress.NextLevel <= config.PlayableLevelCount
             ? "Play Level " + progress.NextLevel
             : "Play Again";
@@ -90,7 +96,6 @@ public class KeyboardHubController : MonoBehaviour
         chapterCompleteText.text = progress.HasNextChapter
             ? config.GetChapter(progress.ChapterIndex).chapterName + " complete!"
             : "Every keyboard is built!";
-        continueButton.gameObject.SetActive(progress.HasNextChapter);
     }
 
     void OnBuildClicked()
@@ -113,11 +118,22 @@ public class KeyboardHubController : MonoBehaviour
 
     void OnContinueClicked()
     {
+        // After the last keyboard there is nowhere to advance to: just close the screen, so the hub stays usable.
+        if (!progress.HasNextChapter)
+        {
+            chapterCompletePanel.SetActive(false);
+            return;
+        }
         if (!progress.AdvanceChapter()) return;
 
         repository.Save(progress);
         chapterCompletePanel.SetActive(false);
         ShowCurrentChapter();
+    }
+
+    void OnChaptersClicked()
+    {
+        chapterGallery.Show(config, progress);
     }
 
     void OnPlayClicked()

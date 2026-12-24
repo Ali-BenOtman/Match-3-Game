@@ -58,6 +58,17 @@ namespace Match3.Core
         /// <summary>True once the last task of the last chapter is built.</summary>
         public bool IsEverythingBuilt { get { return IsChapterComplete && !HasNextChapter; } }
 
+        /// <summary>
+        /// How many tasks of any chapter are built: all of them for finished chapters,
+        /// TasksDone for the current one, none for chapters not reached yet.
+        /// </summary>
+        public int TasksDoneIn(int chapterIndex)
+        {
+            int taskCount = plan.GetChapter(chapterIndex).TaskCount; // also rejects a bad index
+            if (chapterIndex < ChapterIndex) return taskCount;
+            return chapterIndex == ChapterIndex ? TasksDone : 0;
+        }
+
         /// <summary>Keycap cost of the next task, or 0 when the chapter is already complete.</summary>
         public int NextTaskCost
         {
