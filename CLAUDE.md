@@ -81,7 +81,7 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 - ✅ Goal types: score, collect a colour, clear obstacles; obstacles: ice and ice blocks.
 - ✅ 10 levels in data files.
 - ✅ Progression: keyboard hub with keycaps, chapters and saved progress (placeholder art and sound).
-- ◐ **Portrait, phone-first layout:** the board camera fits any aspect ratio; the HUD, popups and hub layout still need a portrait polish pass; tablet (3:4) and tall-phone (9:19.5) views not yet checked.
+- ◐ **Portrait, phone-first layout:** every scene fits tablet (3:4) and tall-phone (9:19.5) shapes in the editor (Dec 25); the win and lose panels were only viewed at 9:16; a visual polish pass is still to do.
 - ✅ Win/lose popups reworked for the new flow (1 keycap per win, Continue and Main Menu lead to the hub).
 - ☐ Polished UI, real SFX (per-switch key sounds) and music.
 - ◐ WebGL build: built and tested on a real phone from a private itch.io page (Dec 18). Still to do: choose a compression setting, make the page public, add a GIF.
@@ -109,7 +109,7 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 - [fixed Dec 18] Pixelation seen in the editor Game view: the WebGL build is sharp on a real phone, so it was only the editor panel.
 - **No real audio.** Key clicks, swaps and matches are generated placeholders (`ClickSynth`). The Music slider is saved but no music exists yet.
 - The level map does not scroll (about five levels per chapter fit).
-- Not yet checked: tablet (3:4) and tall-phone (9:19.5) views, notch safe area (native build only). Checked on a real phone Dec 18: WebGL load, sharpness, finger drag, audio, saving.
+- Not yet checked: win and lose panels at tablet and tall-phone shapes, notch safe area (native build only). Checked on a real phone Dec 18: WebGL load, sharpness, finger drag, audio, saving.
 
 ## Unity gotchas learned (give Claude's instructions accordingly)
 - Objects must be created **inside the Canvas** (right-click Canvas → Create Empty / UI) to get a Rect Transform; a plain empty object next to the Canvas has no anchors or width/height.
@@ -172,9 +172,10 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 - Dec 24, later: keys can be pressed by sliding across the keyboard; README refreshed (PRs #26 and #27).
 - Dec 25: main menu fixed: Settings works (volume sliders and Back), How to Play removed, portrait Canvas Scaler; game renamed **Clack Match** (title and Product Name).
 - Dec 25: hub checked at 3:4 and 9:19.5 (hub, Chapters, level map, settings, chapter-complete panel); fixed the title and keycap count at the top and the chapter-complete panel. Main menu and game scene not yet checked at those shapes.
-- Dec 25: game scene texts that scripts write moved to TextMeshPro; level name reads "Level N"; goals list larger; score stays on one line; lose panel's Main Menu label readable. Game level, pause, win and lose screens looked at in tall and tablet shapes or 9:16 play tests. Main menu not yet checked at those shapes.
+- Dec 25: game scene texts that scripts write moved to TextMeshPro; level name reads "Level N"; goals list larger; score stays on one line; lose panel's Main Menu label readable.
+- Dec 25: game canvas set to Expand and the move counter moved under the pause button; main menu checked in tall and tablet shapes.
 - **Next, in this order:**
-  1. Check the tablet (3:4) and tall-phone (9:19.5) views of the game and the hub.
+  1. ~~Check the tablet and tall-phone views~~ done Dec 25 in the editor (win and lose panels only at 9:16).
   2. UI polish pass: portrait HUD, win/lose panels (the lose panel needs a way back to the hub), hub slots and labels, chapter-complete screen, the new Chapters, map, pause and settings screens.
   3. Real assets (switch sounds per chapter, key and case art, music, SFX), each with an Asset log row first. Resolve the tile sprite license first.
   4. README GIF and a public WebGL link; Gzip compression test.
