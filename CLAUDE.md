@@ -118,7 +118,7 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 - Switching a field's type (e.g. `Text` to `TMP_Text`) empties it in the Inspector and in prefabs; reassign it.
 - The default TMP font has no ★ glyph; write words instead of symbols in TMP text.
 - Game view aspect presets must be added with Type = **Aspect Ratio** (not Fixed Resolution).
-- A scene's Canvas Scaler: game scene 1080×1920 Match 0.5; hub scene 1080×1920 Match 0 (width), so the 15-unit-wide keyboard is never cropped.
+- A scene's Canvas Scaler: game scene 1080×1920 Screen Match Mode **Expand** (Dec 25); hub scene 1080×1920 Match 0 (width), so the 15-unit-wide keyboard is never cropped.
 - A scene must be in Build Settings to load by name.
 
 ## Decisions log
