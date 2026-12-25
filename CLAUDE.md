@@ -170,6 +170,7 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 - Dec 24: **done**: Chapters screen (fixes the hub lock-up after the last keyboard), level map with replay, pause menu, volume settings, swap and match sounds, saved stars. All EditMode tests green.
 - Dec 24, later: keys can be pressed by sliding across the keyboard; README refreshed (PRs #26 and #27).
 - Dec 25: main menu fixed: Settings works (volume sliders and Back), How to Play removed, portrait Canvas Scaler; game renamed **Clack Match** (title and Product Name).
+- Dec 25: hub checked at 3:4 and 9:19.5 (hub, Chapters, level map, settings, chapter-complete panel); fixed the title and keycap count at the top and the chapter-complete panel. Main menu and game scene not yet checked at those shapes.
 - **Next, in this order:**
   1. Check the tablet (3:4) and tall-phone (9:19.5) views of the game and the hub.
   2. UI polish pass: portrait HUD, win/lose panels (the lose panel needs a way back to the hub), hub slots and labels, chapter-complete screen, the new Chapters, map, pause and settings screens.
