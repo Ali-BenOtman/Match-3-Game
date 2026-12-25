@@ -122,3 +122,9 @@ A build task currently adds whole keyboard rows. Later tasks could add columns, 
 **Decision:** The seven texts that scripts write are TextMeshPro, with the serialized field names unchanged. The level name is built from the level number. The win panel writes the star rating in words, because the default TextMeshPro font has no star glyph.
 **Rejected:** Staying on legacy `Text` (two text systems to keep in mind), and removing the quotes from each level asset (the names would still be typed by hand).
 **Trade-off:** `levelName` in the level data is no longer shown. Static button labels are still legacy `Text` and can move during the UI polish.
+
+## 21. Game HUD on tall phones (Dec 2026)
+**Problem:** On a 9:19.5 screen the level name ran into the move counter. Matching halfway between width and height left fewer than 1080 canvas units across.
+**Decision:** The game canvas uses Screen Match Mode Expand, so it is never smaller than 1080 x 1920 units. The move counter sits on the second row, under the pause button, which keeps its corner; the level name has room in the middle of the top row.
+**Rejected:** Matching width only (the text would grow on tablets and reach the board), and moving the pause button.
+**Trade-off:** On tablets the HUD is a little smaller than before.
