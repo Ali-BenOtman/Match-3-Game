@@ -110,3 +110,9 @@ A build task currently adds whole keyboard rows. Later tasks could add columns, 
 **Decision:** `KeyView` also presses when a held pointer enters it, and releases when the pointer leaves or is let go. Clicks take turns on a few audio sources, so changing the pitch of one does not bend a click that is still playing.
 **Rejected:** Checking every frame which key is under the pointer (Unity's pointer events already say so).
 **Trade-off:** It follows one pointer. Several fingers at once were not designed for or tested.
+
+## 19. Main menu: working settings and a portrait canvas (Dec 2026)
+**Problem:** The Settings and How to Play buttons hid the menu and had no panel to show, so the player was stuck on a blank screen. The menu was also still laid out for landscape, so it was tiny on a phone. The title promised a roguelike.
+**Decision:** Settings reuses the `VolumeSliders` prefab already used on the hub and in the pause menu, with a Back button. How to Play was removed, from the scene and from `MainMenuManager`. The Canvas Scaler now matches the hub (1080 x 1920, match width). The game is called Clack Match for now.
+**Rejected:** Writing a How to Play screen (little value for a match-3), and only hiding its button (leaves dead code).
+**Trade-off:** Changing the Product Name moves where PlayerPrefs are stored on a computer, so earlier local saves are no longer read. The menu is meant for portrait screens.
