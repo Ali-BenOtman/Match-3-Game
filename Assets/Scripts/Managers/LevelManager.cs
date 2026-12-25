@@ -1,6 +1,6 @@
 using Match3.Core;
+using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 // LevelManager.cs
 // Picks which level is played and tells the board to start it. It is an ordinary scene object: the board and the
@@ -14,7 +14,7 @@ public class LevelManager : MonoBehaviour
     [SerializeField] private LevelData[] allLevels;
 
     [Header("UI References")]
-    [SerializeField] private Text levelText;
+    [SerializeField] private TMP_Text levelText;
 
     [Header("Progression")]
     [Tooltip("The same ProgressionConfig asset the keyboard hub uses. The game starts on the player's next unplayed level.")]
@@ -90,7 +90,7 @@ public class LevelManager : MonoBehaviour
         // The board builds a fresh game from this level's data (moves, goals, star scores)
         board.StartLevel(currentLevel);
 
-        if (levelText != null) levelText.text = currentLevel.levelName;
+        if (levelText != null) levelText.text = "Level " + currentLevel.levelNumber;
     }
 
     /// <summary>Starts the current level over, in place (no scene reload).</summary>

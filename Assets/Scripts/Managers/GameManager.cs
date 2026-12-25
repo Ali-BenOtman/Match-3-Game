@@ -1,4 +1,5 @@
 using Match3.Core;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
@@ -17,13 +18,13 @@ public class GameManager : MonoBehaviour
 
     [Header("UI Refrences")]
     [SerializeField] private GameObject gameOverPanel;
-    [SerializeField] private Text finalScoreText;
+    [SerializeField] private TMP_Text finalScoreText;
     [SerializeField] private Button restartButton;
 
     [Header("Win UI References")]
     [SerializeField] private GameObject winPanel;
-    [SerializeField] private Text starsText;
-    [SerializeField] private Text winScoreText;
+    [SerializeField] private TMP_Text starsText;
+    [SerializeField] private TMP_Text winScoreText;
     [SerializeField] private Button nextLevelButton;
 
     [Header("Progression")]
@@ -91,21 +92,11 @@ public class GameManager : MonoBehaviour
 
         winScoreText.text = "Final Score: " + finalScore;
         // starsText keeps its old name: renaming a serialized field would break the Inspector link
-        starsText.text = GetStarString(stars) + "\n" + (earnedKeycap ? "+1 Keycap" : "Replay: no keycap");
+        // Words, not star symbols: the default TextMeshPro font has no star glyph
+        starsText.text = "Stars: " + stars + " / " + PlayerProgress.MaxStars + "\n" + (earnedKeycap ? "+1 Keycap" : "Replay: no keycap");
 
         gameOverPanel.SetActive(false);
         winPanel.SetActive(true);
-    }
-
-    string GetStarString(int stars)
-    {
-        switch (stars)
-        {
-            case 3: return "\u2605\u2605\u2605";
-            case 2: return "\u2605\u2605\u2606";
-            case 1: return "\u2605\u2606\u2606";
-            default: return "\u2606\u2606\u2606";
-        }
     }
 
     // Restarts the current level in place: the board starts it again, and its LevelStarted event hides the panels.
