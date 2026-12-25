@@ -1,6 +1,6 @@
 <div align="center">
 
-# Match-3 Keyboard
+# Clack Match
 
 **Win levels. Rebuild a broken mechanical keyboard. Every key you build clicks when you press it.**
 
