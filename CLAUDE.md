@@ -14,7 +14,7 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 
 ## Stack (verified from the repo)
 - Unity **6000.2.8f1**, C#, URP 2D, **PrimeTween** for animation. Input System package installed with **legacy Input also enabled** (`activeInputHandler: 2`), Unity Test Framework 1.6.0.
-- UI text: the game scene (`SampleScene`) uses legacy uGUI `Text`. The keyboard hub scripts use **TextMeshPro** (`TMP_Text`). A serialized field accepts only one of the two types, so do not mix them in one field.
+- UI text: every text a script writes to is **TextMeshPro** (`TMP_Text`), in the game scene and the hub. Some static labels (button captions, panel titles) are still legacy uGUI `Text`.
 - Repo: `github.com/Ali-BenOtman/Match-3-Game`. Unity Cloud project: `MatchGame` (org `theirrelevant4`).
 - Scenes (Build Settings order): `MainMenu` → `KeyboardHub` → `SampleScene` (the game). The menu's Play button loads the hub; the hub's Play button loads the game.
 - Scene objects in `SampleScene` (from code): `GameBoard`, `ScoreManager`, `MoveManager`, `GameManager`, `LevelManager`, `InputManager`.
@@ -114,7 +114,7 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 ## Unity gotchas learned (give Claude's instructions accordingly)
 - Objects must be created **inside the Canvas** (right-click Canvas → Create Empty / UI) to get a Rect Transform; a plain empty object next to the Canvas has no anchors or width/height.
 - Anchor presets: hold **Alt + Shift** when clicking a preset to also set position and zero the offsets; otherwise type the offsets.
-- Text objects must match the field type: legacy (`UI → Legacy → Text`) for game-scene fields, TextMeshPro for hub fields.
+- Text objects must match the field type: script fields take TextMeshPro (`UI → Text - TextMeshPro`), not the legacy `Text`.
 - Switching a field's type (e.g. `Text` to `TMP_Text`) empties it in the Inspector and in prefabs; reassign it.
 - The default TMP font has no ★ glyph; write words instead of symbols in TMP text.
 - Game view aspect presets must be added with Type = **Aspect Ratio** (not Fixed Resolution).
@@ -142,6 +142,7 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 | Dec 17 | Hub scripts use TextMeshPro; game scene stays on legacy Text for now | TMP is sharper on phones and the standard; avoids rewriting the working game UI mid-feature |
 | Dec 17 | Unity wiring is done by hand by the applicant, not by Editor scripts | The applicant must understand every connection; Claude gives exact Inspector steps |
 | Dec 17 | Placeholder key click is generated from maths (`ClickSynth`) until real recordings exist | No audio files means no license questions yet; real clips override it via `ChapterData.keyClick` |
+| Dec 25 | The game scene's score, moves, goals, level name and panel texts use TextMeshPro (supersedes the Dec 17 "stays on legacy Text for now") | One text system for everything scripts write; sharper on phones |
 
 ## Placeholders in use (no asset files added yet, so no Asset log rows)
 | Placeholder | Where | Replace by |
@@ -171,6 +172,7 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 - Dec 24, later: keys can be pressed by sliding across the keyboard; README refreshed (PRs #26 and #27).
 - Dec 25: main menu fixed: Settings works (volume sliders and Back), How to Play removed, portrait Canvas Scaler; game renamed **Clack Match** (title and Product Name).
 - Dec 25: hub checked at 3:4 and 9:19.5 (hub, Chapters, level map, settings, chapter-complete panel); fixed the title and keycap count at the top and the chapter-complete panel. Main menu and game scene not yet checked at those shapes.
+- Dec 25: game scene texts that scripts write moved to TextMeshPro; level name reads "Level N"; goals list larger; score stays on one line; lose panel's Main Menu label readable. Game level, pause, win and lose screens looked at in tall and tablet shapes or 9:16 play tests. Main menu not yet checked at those shapes.
 - **Next, in this order:**
   1. Check the tablet (3:4) and tall-phone (9:19.5) views of the game and the hub.
   2. UI polish pass: portrait HUD, win/lose panels (the lose panel needs a way back to the hub), hub slots and labels, chapter-complete screen, the new Chapters, map, pause and settings screens.

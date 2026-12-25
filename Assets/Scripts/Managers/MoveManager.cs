@@ -1,5 +1,5 @@
+using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 // MoveManager.cs
 // Only shows the moves left. Moves, goals and win/lose live in Match3.Core (Match3Game). It listens to the
@@ -10,7 +10,7 @@ public class MoveManager : MonoBehaviour
     [SerializeField] private GameBoard board;
 
     [Header("UI References")]
-    [SerializeField] private Text movesText;
+    [SerializeField] private TMP_Text movesText;
 
     void OnEnable()
     {

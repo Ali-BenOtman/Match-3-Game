@@ -1,5 +1,5 @@
+using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 // ScoreManager.cs
 // Only shows the score. Scoring rules live in Match3.Core (ScoreRules). It listens to the board's
@@ -10,7 +10,7 @@ public class ScoreManager : MonoBehaviour
     [SerializeField] private GameBoard board;
 
     [Header("UI References")]
-    [SerializeField] private Text scoreText;
+    [SerializeField] private TMP_Text scoreText;
 
     void OnEnable()
     {

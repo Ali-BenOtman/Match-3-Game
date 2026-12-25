@@ -116,3 +116,9 @@ A build task currently adds whole keyboard rows. Later tasks could add columns, 
 **Decision:** Settings reuses the `VolumeSliders` prefab already used on the hub and in the pause menu, with a Back button. How to Play was removed, from the scene and from `MainMenuManager`. The Canvas Scaler now matches the hub (1080 x 1920, match width). The game is called Clack Match for now.
 **Rejected:** Writing a How to Play screen (little value for a match-3), and only hiding its button (leaves dead code).
 **Trade-off:** Changing the Product Name moves where PlayerPrefs are stored on a computer, so earlier local saves are no longer read. The menu is meant for portrait screens.
+
+## 20. Game texts moved to TextMeshPro (Dec 2026)
+**Problem:** The game scene still used legacy `Text` while the hub used TextMeshPro. The level name was printed from a data field that had quotation marks typed into it, the goals were small on a phone, and a four-digit score wrapped onto two lines.
+**Decision:** The seven texts that scripts write are TextMeshPro, with the serialized field names unchanged. The level name is built from the level number. The win panel writes the star rating in words, because the default TextMeshPro font has no star glyph.
+**Rejected:** Staying on legacy `Text` (two text systems to keep in mind), and removing the quotes from each level asset (the names would still be typed by hand).
+**Trade-off:** `levelName` in the level data is no longer shown. Static button labels are still legacy `Text` and can move during the UI polish.
