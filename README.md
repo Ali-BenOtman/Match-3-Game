@@ -112,7 +112,7 @@ In Unity: **Window → General → Test Runner → EditMode → Run All**.
 
 - **Art and sound** are placeholders, and there is no music yet. The tile art's source and licence are unconfirmed, so it will be confirmed or replaced.
 - **Obstacles and special pieces** still live in `switch` statements. Turning them into small classes behind an interface is the next architecture step.
-- **Screen sizes:** the newer menus still need checking on tablets and tall phones.
+- **Screen sizes:** the layouts were checked in the Unity editor at tablet and tall-phone shapes, not on real devices, and the win and lose panels only at 9:16.
 - **Web build:** an earlier version ran on a real phone. It needs rebuilding with compression.
 - **Planned:** more kinds of build tasks (columns, single keys), special-piece combos, more chapters, and a bot that plays levels and reports win rates.
 
