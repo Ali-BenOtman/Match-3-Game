@@ -128,3 +128,9 @@ A build task currently adds whole keyboard rows. Later tasks could add columns, 
 **Decision:** The game canvas uses Screen Match Mode Expand, so it is never smaller than 1080 x 1920 units. The move counter sits on the second row, under the pause button, which keeps its corner; the level name has room in the middle of the top row.
 **Rejected:** Matching width only (the text would grow on tablets and reach the board), and moving the pause button.
 **Trade-off:** On tablets the HUD is a little smaller than before.
+
+## 22. Background music (Dec 2026)
+**Problem:** Each scene has its own audio objects, so music placed in a scene would restart on every change of scene.
+**Decision:** One `MusicPlayer` object in the `MainMenu` scene is kept alive with `DontDestroyOnLoad`. Nothing loads that scene a second time, so there is one copy without a static instance. It reads the Music setting itself; no other script refers to it.
+**Rejected:** A music object in every scene (the track restarts), and a singleton (not needed when nothing has to reach the object).
+**Trade-off:** Pressing Play on the hub or the game scene in the editor gives no music. If a way back to the main menu is ever added, this has to change or there will be two tracks.

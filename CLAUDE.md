@@ -25,7 +25,7 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 |---|---|---|
 | Rules | `Assets/Scripts/Core/` (namespace `Match3.Core`, asmdef `Match3.Core`, no engine references) | `Match3Game`, board, match finding, gravity, goals, specials, ice and blocks, `BoardText` (start board from text), `CameraFit` (camera maths) |
 | Progression rules | `Assets/Scripts/Core/Progression/` | `PlayerProgress`, `ProgressionPlan`/`ChapterPlan`, `ProgressSerializer` (save text `v2;keycaps;levelsCompleted;chapter;tasksDone;stars`; `v1` saves still load), `ProgressRepository` + `IProgressStore`, `KeyboardLayout` (5 rows × 15 units), `ClickSynth` (placeholder click sound) |
-| Game views | `Assets/Scripts/Board/`, `Managers/`, `Tiles/`, `HUD/` | `GameBoard` (board view; plays core events through a table of `EventStep`s), `ObstacleLayer` (ice and block pictures), `SpecialEffectsView` (special marks and flashes), `AnimationTracker` (running-animation counter), `BoardCameraFit`, `GameManager`, `LevelManager`, input and HUD, `PauseMenu`, `SettingsPanel`, `GameSettings`, `GameSounds` |
+| Game views | `Assets/Scripts/Board/`, `Managers/`, `Tiles/`, `HUD/` | `GameBoard` (board view; plays core events through a table of `EventStep`s), `ObstacleLayer` (ice and block pictures), `SpecialEffectsView` (special marks and flashes), `AnimationTracker` (running-animation counter), `BoardCameraFit`, `GameManager`, `LevelManager`, input and HUD, `PauseMenu`, `SettingsPanel`, `GameSettings`, `GameSounds`, `MusicPlayer` (in `MainMenu`, survives scene changes) |
 | Hub views | `Assets/Scripts/Progression/` | `ChapterData`, `ProgressionConfig` (ScriptableObjects), `PlayerPrefsProgressStore`, `KeyView`, `KeyboardView`, `KeyboardHubController`, `ChapterGalleryView` (Chapters screen), `LevelMapView`, `ChosenLevel` |
 | Data | `Assets/Levels/`, `Assets/Progression/` | `LevelData` assets (10 levels + `Sandbox_4Match`), two `ChapterData` assets, one `ProgressionConfig` |
 | Tests | `Assets/Tests/EditMode/` | EditMode tests for all of Core |
@@ -107,7 +107,7 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 - **HUD, win and lose panels are small and laid out for landscape.** The win panel shows the 1 to 3 star rating plus "+1 Keycap" or "Replay: no keycap" (layout fixed Dec 18). The lose panel has Restart and Main Menu (to the hub).
 - **Hub polish:** empty key slots read as one solid slab, key labels are small and pale, the chapter-complete text wraps badly.
 - [fixed Dec 18] Pixelation seen in the editor Game view: the WebGL build is sharp on a real phone, so it was only the editor panel.
-- **Little real audio.** Key clicks are real recordings (Dec 29); swaps and matches are still generated placeholders (`ClickSynth`). The Music slider is saved but no music exists yet.
+- **Little real audio.** Key clicks are real recordings (Dec 29) and there is background music (`MusicPlayer`, Dec 30); swaps and matches are still generated placeholders (`ClickSynth`).
 - The level map does not scroll (about five levels per chapter fit).
 - Not yet checked: win and lose panels at tablet and tall-phone shapes, notch safe area (native build only). Checked on a real phone Dec 18: WebGL load, sharpness, finger drag, audio, saving.
 
@@ -157,6 +157,7 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 | Puzzle Pack II, Kenney (only 5 tiles used: `tile{Blue,Green,Pink,Red,Yellow}_03.png`, byte-identical to the pack) | Board tiles | https://opengameart.org/content/puzzle-pack-2-795-assets | CC0 (License.txt in the pack) | 2026-12-29 |
 | Keyboard_Tactile_1, StavSounds (`766625__stavsounds__keyboard_tactile_1.ogg`) | Chapter 1 key click | https://freesound.org/s/766625/ | CC0 | 2026-12-29 |
 | Keyboard_Clicky_6, StavSounds (`766621__stavsounds__keyboard_clicky_6.ogg`) | Chapter 2 key click | https://freesound.org/s/766621/ | CC0 | 2026-12-29 |
+| "GoodNight - Lofi" by migfus20 (`56._migfus20_-_goodnight.mp3`) | Background music | https://opengameart.org/content/goodnight-lofi | CC BY 4.0, **credit required** (in game, README and the itch page) | 2026-12-29 |
 
 ## Status
 - Day 1: **done.** Phase 1 fixes merged to `main` via PR #1 (Dec 2).

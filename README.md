@@ -110,11 +110,17 @@ In Unity: **Window → General → Test Runner → EditMode → Run All**.
 
 ## 🗺 Honest gaps and roadmap
 
-- **Art and most sounds** are placeholders, and there is no music yet. The tiles are from Kenney's Puzzle Pack II and the key clicks from StavSounds, both CC0.
+- **Art and most sounds** are placeholders.
 - **Obstacles and special pieces** still live in `switch` statements. Turning them into small classes behind an interface is the next architecture step.
 - **Screen sizes:** the layouts were checked in the Unity editor at tablet and tall-phone shapes, not on real devices, and the win and lose panels only at 9:16.
 - **Web build:** an earlier version ran on a real phone. It needs rebuilding with compression.
 - **Planned:** more kinds of build tasks (columns, single keys), special-piece combos, more chapters, and a bot that plays levels and reports win rates.
+
+## 🎵 Credits
+
+- Music: ["GoodNight - Lofi"](https://opengameart.org/content/goodnight-lofi) by migfus20, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- Tiles: Kenney, [Puzzle Pack II](https://opengameart.org/content/puzzle-pack-2-795-assets), CC0
+- Key clicks: StavSounds ([tactile](https://freesound.org/s/766625/), [clicky](https://freesound.org/s/766621/)), CC0
 
 ## 🧰 Built with
 
