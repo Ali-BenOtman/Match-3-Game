@@ -17,7 +17,7 @@
 
 A mobile-style match-3 built as a portfolio project with one main goal: **a codebase where new content and mechanics are cheap to add.** The rules are plain C# with unit tests, and Unity is a thin layer that draws what the rules report.
 
-> **Work in progress:** the game is fully playable, but its art and sounds are still placeholders. Screenshots, a GIF and a playable web link come with the art pass.
+> **Work in progress:** the game is fully playable, but its art and most of its sounds are still placeholders. Screenshots, a GIF and a playable web link come with the art pass.
 
 ## 🎮 The game
 
@@ -110,7 +110,7 @@ In Unity: **Window → General → Test Runner → EditMode → Run All**.
 
 ## 🗺 Honest gaps and roadmap
 
-- **Art and sound** are placeholders, and there is no music yet. The tile art's source and licence are unconfirmed, so it will be confirmed or replaced.
+- **Art and most sounds** are placeholders, and there is no music yet. The tiles are from Kenney's Puzzle Pack II and the key clicks from StavSounds, both CC0.
 - **Obstacles and special pieces** still live in `switch` statements. Turning them into small classes behind an interface is the next architecture step.
 - **Screen sizes:** the layouts were checked in the Unity editor at tablet and tall-phone shapes, not on real devices, and the win and lose panels only at 9:16.
 - **Web build:** an earlier version ran on a real phone. It needs rebuilding with compression.

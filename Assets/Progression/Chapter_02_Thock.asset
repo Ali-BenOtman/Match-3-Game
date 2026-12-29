@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7669ffaa84d6a7c458a5488cd9c0b349, type: 3}
   m_Name: Chapter_02_Thock
   m_EditorClassIdentifier: Assembly-CSharp::ChapterData
-  chapterName: Deep Thock
+  chapterName: Clicky
   caseBrokenColor: {r: 0.35, g: 0.33, b: 0.33, a: 1}
   caseColor: {r: 0.16, g: 0.18, b: 0.24, a: 1}
   keycapColor: {r: 0.92, g: 0.92, b: 0.95, a: 1}
@@ -34,7 +34,7 @@ MonoBehaviour:
   - name: Space bar row
     starCost: 1
     keyRows: 04000000
-  keyClick: {fileID: 0}
+  keyClick: {fileID: 8300000, guid: 60e0b3dab481600478b0402a2638a006, type: 3}
   placeholderToneHz: 180
   placeholderDecay: 0.05
   placeholderNoise: 0.25
