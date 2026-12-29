@@ -107,7 +107,7 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 - **HUD, win and lose panels are small and laid out for landscape.** The win panel shows the 1 to 3 star rating plus "+1 Keycap" or "Replay: no keycap" (layout fixed Dec 18). The lose panel has Restart and Main Menu (to the hub).
 - **Hub polish:** empty key slots read as one solid slab, key labels are small and pale, the chapter-complete text wraps badly.
 - [fixed Dec 18] Pixelation seen in the editor Game view: the WebGL build is sharp on a real phone, so it was only the editor panel.
-- **No real audio.** Key clicks, swaps and matches are generated placeholders (`ClickSynth`). The Music slider is saved but no music exists yet.
+- **Little real audio.** Key clicks are real recordings (Dec 29); swaps and matches are still generated placeholders (`ClickSynth`). The Music slider is saved but no music exists yet.
 - The level map does not scroll (about five levels per chapter fit).
 - Not yet checked: win and lose panels at tablet and tall-phone shapes, notch safe area (native build only). Checked on a real phone Dec 18: WebGL load, sharpness, finger drag, audio, saving.
 
@@ -148,13 +148,15 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 | Placeholder | Where | Replace by |
 |---|---|---|
 | Flat colours for body, keycaps and slots | `ChapterData` colour fields, drawn by `KeyView` and `KeyboardView` | Real key and case art |
-| Generated click sound | `KeyboardView.PrepareClip` using `ClickSynth` | Real switch recordings in `ChapterData.keyClick` |
+| Generated swap and match sounds | `GameSounds` using `ClickSynth` | Real clips in its two clip fields |
 | Default UI square sprite and default fonts | `Key` prefab, hub screen | Real UI art and a font |
 
 ## Asset log (source + license, one row per asset or pack)
 | Asset | Used for | Source URL | License | Checked on |
 |---|---|---|---|---|
-| | | | | |
+| Puzzle Pack II, Kenney (only 5 tiles used: `tile{Blue,Green,Pink,Red,Yellow}_03.png`, byte-identical to the pack) | Board tiles | https://opengameart.org/content/puzzle-pack-2-795-assets | CC0 (License.txt in the pack) | 2026-12-29 |
+| Keyboard_Tactile_1, StavSounds (`766625__stavsounds__keyboard_tactile_1.ogg`) | Chapter 1 key click | https://freesound.org/s/766625/ | CC0 | 2026-12-29 |
+| Keyboard_Clicky_6, StavSounds (`766621__stavsounds__keyboard_clicky_6.ogg`) | Chapter 2 key click | https://freesound.org/s/766621/ | CC0 | 2026-12-29 |
 
 ## Status
 - Day 1: **done.** Phase 1 fixes merged to `main` via PR #1 (Dec 2).
