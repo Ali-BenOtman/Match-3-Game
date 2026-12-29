@@ -43,7 +43,7 @@ public class LevelData : ScriptableObject
 
     [Header("Testing (optional)")]
     [TextArea(8, 10)]
-    [Tooltip("Start from an exact board. One line per board row, TOP row first. A = red, B = blue, C = green, D = yellow, E = purple. '.' = a random colour. Missing rows or characters are random too. Leave empty for a normal random board. The board must not already contain a match.")]
+    [Tooltip("Start from an exact board. One line per board row, TOP row first. A = red, B = blue, C = green, D = yellow, E = pink. '.' = a random colour. Missing rows or characters are random too. Leave empty for a normal random board. The board must not already contain a match.")]
     public string startBoard;
     [TextArea(8, 10)]
     [Tooltip("Place special pieces on the start board. One line per board row, TOP row first. R = row rocket, C = column rocket, B = bomb, X = colour bomb, '.' = nothing. A special keeps the colour of the piece in that cell. Works with or without a Start Board.")]

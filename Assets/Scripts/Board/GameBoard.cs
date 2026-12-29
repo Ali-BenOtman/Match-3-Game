@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using Match3.Core;
 using PrimeTween;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 // GameBoard.cs
 // The board VIEW. The rules live in Match3.Core (Match3Game). This class creates the tile
@@ -20,7 +21,7 @@ public class GameBoard : MonoBehaviour
     [SerializeField] private GameObject blueTilePrefab;
     [SerializeField] private GameObject greenTilePrefab;
     [SerializeField] private GameObject yellowTilePrefab;
-    [SerializeField] private GameObject purpleTilePrefab;
+    [SerializeField, FormerlySerializedAs("purpleTilePrefab")] private GameObject pinkTilePrefab;
 
     [Header("HUD")]
     [SerializeField] private GoalHud goalHud;
@@ -633,8 +634,8 @@ public class GameBoard : MonoBehaviour
                 return greenTilePrefab;
             case TileType.Yellow:
                 return yellowTilePrefab;
-            case TileType.Purple:
-                return purpleTilePrefab;
+            case TileType.Pink:
+                return pinkTilePrefab;
             default:
                 return redTilePrefab;
         }

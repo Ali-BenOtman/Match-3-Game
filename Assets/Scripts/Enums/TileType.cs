@@ -6,5 +6,5 @@ public enum TileType
  Blue,
  Green,
  Yellow,
- Purple
+ Pink
 }
