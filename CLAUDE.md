@@ -105,7 +105,7 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 - [fixed Dec 2] editor-only `using` lines break builds; failed swaps not undone; input not locked during cascades; win/lose race at the last move; starting board could contain matches; no shuffle; combo scoring unused.
 - [fixed Dec 21] The game scene's singletons are gone: `GameBoard` raises events (`ScoreChanged`, `MovesChanged`, `LevelStarted`, `LevelWon`, `LevelLost`), and `ScoreManager`, `MoveManager`, `GameManager`, `LevelManager` and `InputManager` use serialized references. Restart starts the level again in place (no scene reload). New code must not add singletons (hub screens load and save progress through `ProgressRepository` each time).
 - [fixed Dec 30] A win was saved only when the win panel appeared, so leaving from pause during the leftover-move bonus lost the keycap. The board now raises `WinDecided` and the win is saved then.
-- **HUD, win and lose panels are small and laid out for landscape.** The win panel shows the 1 to 3 star rating plus "+1 Keycap" or "Replay: no keycap" (layout fixed Dec 18). The lose panel has Restart and Main Menu (to the hub).
+- **HUD is small.** The win and lose panels were restyled for portrait (Dec 30). The win panel shows the 1 to 3 star rating plus "+1 Keycap" or "Replay: no keycap" (layout fixed Dec 18). The lose panel has Restart and Main Menu (to the hub).
 - **Hub polish:** empty key slots read as one solid slab, key labels are small and pale, the chapter-complete text wraps badly.
 - [fixed Dec 18] Pixelation seen in the editor Game view: the WebGL build is sharp on a real phone, so it was only the editor panel.
 - **Little real audio.** Key clicks are real recordings (Dec 29) and there is background music (`MusicPlayer`, Dec 30); swaps and matches are still generated placeholders (`ClickSynth`).
@@ -161,6 +161,7 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 | "GoodNight - Lofi" by migfus20 (`56._migfus20_-_goodnight.mp3`) | Background music | https://opengameart.org/content/goodnight-lofi | CC BY 4.0, **credit required** (in game, README and the itch page) | 2026-12-29 |
 | UI Pack 2.0, Kenney (only `button_rectangle_depth_flat` in Green, Blue, Red and Grey, renamed `ui_button_{green,blue,red}.png` and `ui_panel.png`; plus the Blue `slide_horizontal_color` and `slide_hangle` and the Grey `slide_horizontal_grey`, renamed `ui_slider_{fill,handle,track}.png`) | Buttons, panels and sliders | https://kenney.nl/assets/ui-pack | CC0 (License.txt in the pack) | 2026-12-30 |
 | Game Icons, Kenney (only white 2x `gear`, `cross` and `arrowLeft`, renamed `ui_icon_{gear,close,back}.png`) | Button icons | https://kenney.nl/assets/game-icons | CC0 (license.txt in the pack) | 2026-12-30 |
+| Kenney Future and Kenney Future Narrow (from UI Pack 2.0, Kenney) | All game text: Future for headings and title keys, Narrow for the rest | https://kenney.nl/assets/ui-pack | CC0 (License.txt in the pack) | 2026-12-30 |
 
 ## Status
 - Day 1: **done.** Phase 1 fixes merged to `main` via PR #1 (Dec 2).
@@ -181,8 +182,9 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 - Dec 25: game scene texts that scripts write moved to TextMeshPro; level name reads "Level N"; goals list larger; score stays on one line; lose panel's Main Menu label readable.
 - Dec 25: game canvas set to Expand and the move counter moved under the pause button; main menu checked in tall and tablet shapes.
 - Dec 29 and 30: **done** (PRs #33 to #36): real key click sounds, background music with credit, the fifth colour renamed to Pink, Kenney buttons, sliders and icons. All EditMode tests green.
+- Dec 30, later: pause, win and lose panels got a box, a heading and the Kenney Future fonts; buttons tested by hand.
 - **Next, in this order:**
-  1. Panels and font: a box behind the win, lose and pause panels, tidier headings, one font.
+  1. Fonts on the rest of the game (HUD, hub, main menu); main menu title as keycaps.
   2. Keycap art for the keyboard, its case and the level map buttons.
   3. Special piece art, then swap and match sounds.
   4. WebGL rebuild (try Gzip), public itch link with the music credit, README GIF and screenshots.

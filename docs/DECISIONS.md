@@ -146,3 +146,9 @@ A build task currently adds whole keyboard rows. Later tasks could add columns, 
 **Decision:** The board raises `WinDecided` as soon as the core returns a won turn, and `GameManager` saves then. `LevelWon` still comes after the animation and only shows the panel. The core has already settled the whole turn, so score and stars are final at that point.
 **Rejected:** Saving from the pause menu's Home button (it would miss other ways of leaving), and hiding the pause button during the bonus.
 **Trade-off:** One more board event.
+
+## 25. Panels and fonts (Dec 2026)
+**Problem:** The pause, win and lose screens were loose text and buttons over the board, in Unity's default fonts.
+**Decision:** Each panel has the same box, heading and button positions. Kenney Future is used for headings and Kenney Future Narrow for the rest, both CC0 from the UI pack already in use.
+**Rejected:** LeeCaps and Keyboard Font (labelled shareware, and Keyboard Font's licence forbids distributing it without permission).
+**Trade-off:** The panels are three separate copies, so a style change is made three times. The HUD, hub and main menu still use the older fonts.
