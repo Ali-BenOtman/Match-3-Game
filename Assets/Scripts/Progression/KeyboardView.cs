@@ -32,11 +32,7 @@ public class KeyboardView : MonoBehaviour
     private AudioClip clip;
     private AudioClip generatedClip;
 
-    // Clicks take turns on several audio sources: changing one source's pitch would also bend the click
-    // it is still playing, which is audible when sliding quickly across the keys.
-    private const int VoiceCount = 6;
-    private AudioSource[] voices;
-    private int nextVoice;
+    private KeyClicker clicker;
 
     // Creates the keys for this chapter and shows the first tasksDone tasks as already built.
     public void Build(ChapterData chapterData, int tasksDone)
@@ -131,28 +127,8 @@ public class KeyboardView : MonoBehaviour
     void PlayClick()
     {
         if (clip == null) return;
-        if (voices == null) CreateVoices();
-
-        AudioSource voice = voices[nextVoice];
-        nextVoice = (nextVoice + 1) % voices.Length;
-        voice.pitch = Random.Range(pitchRange.x, pitchRange.y);
-        voice.PlayOneShot(clip, GameSettings.SoundVolume);
-    }
-
-    // The source set in the Inspector plus copies of it.
-    void CreateVoices()
-    {
-        voices = new AudioSource[VoiceCount];
-        voices[0] = audioSource;
-        for (int i = 1; i < voices.Length; i++)
-        {
-            AudioSource copy = audioSource.gameObject.AddComponent<AudioSource>();
-            copy.playOnAwake = false;
-            copy.volume = audioSource.volume;
-            copy.spatialBlend = audioSource.spatialBlend;
-            copy.outputAudioMixerGroup = audioSource.outputAudioMixerGroup;
-            voices[i] = copy;
-        }
+        if (clicker == null) clicker = new KeyClicker(audioSource);
+        clicker.Play(clip, pitchRange);
     }
 
     // Uses the chapter's real clip, or a generated placeholder click when there is none.

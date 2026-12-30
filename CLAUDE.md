@@ -26,7 +26,7 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 | Rules | `Assets/Scripts/Core/` (namespace `Match3.Core`, asmdef `Match3.Core`, no engine references) | `Match3Game`, board, match finding, gravity, goals, specials, ice and blocks, `BoardText` (start board from text), `CameraFit` (camera maths) |
 | Progression rules | `Assets/Scripts/Core/Progression/` | `PlayerProgress`, `ProgressionPlan`/`ChapterPlan`, `ProgressSerializer` (save text `v2;keycaps;levelsCompleted;chapter;tasksDone;stars`; `v1` saves still load), `ProgressRepository` + `IProgressStore`, `KeyboardLayout` (5 rows × 15 units), `ClickSynth` (placeholder click sound) |
 | Game views | `Assets/Scripts/Board/`, `Managers/`, `Tiles/`, `HUD/` | `GameBoard` (board view; plays core events through a table of `EventStep`s), `ObstacleLayer` (ice and block pictures), `SpecialEffectsView` (special marks and flashes), `AnimationTracker` (running-animation counter), `BoardCameraFit`, `GameManager`, `LevelManager`, input and HUD, `PauseMenu`, `SettingsPanel`, `GameSettings`, `GameSounds`, `MusicPlayer` (in `MainMenu`, survives scene changes) |
-| Hub views | `Assets/Scripts/Progression/` | `ChapterData`, `ProgressionConfig` (ScriptableObjects), `PlayerPrefsProgressStore`, `KeyView`, `KeyboardView`, `KeyboardHubController`, `ChapterGalleryView` (Chapters screen), `LevelMapView`, `ChosenLevel` |
+| Hub views | `Assets/Scripts/Progression/` | `ChapterData`, `ProgressionConfig` (ScriptableObjects), `PlayerPrefsProgressStore`, `KeyView`, `KeyboardView`, `KeyboardHubController`, `ChapterGalleryView` (Chapters screen), `LevelMapView`, `ChosenLevel`, `KeyClicker` (plays clicks), `TitleKeys` (main menu title) |
 | Data | `Assets/Levels/`, `Assets/Progression/` | `LevelData` assets (10 levels + `Sandbox_4Match`), two `ChapterData` assets, one `ProgressionConfig` |
 | Tests | `Assets/Tests/EditMode/` | EditMode tests for all of Core |
 
@@ -159,7 +159,7 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 | Keyboard_Tactile_1, StavSounds (`766625__stavsounds__keyboard_tactile_1.ogg`) | Chapter 1 key click | https://freesound.org/s/766625/ | CC0 | 2026-12-29 |
 | Keyboard_Clicky_6, StavSounds (`766621__stavsounds__keyboard_clicky_6.ogg`) | Chapter 2 key click | https://freesound.org/s/766621/ | CC0 | 2026-12-29 |
 | "GoodNight - Lofi" by migfus20 (`56._migfus20_-_goodnight.mp3`) | Background music | https://opengameart.org/content/goodnight-lofi | CC BY 4.0, **credit required** (in game, README and the itch page) | 2026-12-29 |
-| UI Pack 2.0, Kenney (only `button_rectangle_depth_flat` in Green, Blue, Red and Grey, renamed `ui_button_{green,blue,red}.png` and `ui_panel.png`; plus the Blue `slide_horizontal_color` and `slide_hangle` and the Grey `slide_horizontal_grey`, renamed `ui_slider_{fill,handle,track}.png`) | Buttons, panels and sliders | https://kenney.nl/assets/ui-pack | CC0 (License.txt in the pack) | 2026-12-30 |
+| UI Pack 2.0, Kenney (only `button_rectangle_depth_flat` in Green, Blue, Red and Grey, renamed `ui_button_{green,blue,red}.png` and `ui_panel.png`; plus the Blue `slide_horizontal_color` and `slide_hangle` and the Grey `slide_horizontal_grey`, renamed `ui_slider_{fill,handle,track}.png`; plus the Grey `button_square_depth_gradient`, 2x size, renamed `ui_keycap.png`) | Buttons, panels, sliders and title keys | https://kenney.nl/assets/ui-pack | CC0 (License.txt in the pack) | 2026-12-30 |
 | Game Icons, Kenney (only white 2x `gear`, `cross` and `arrowLeft`, renamed `ui_icon_{gear,close,back}.png`) | Button icons | https://kenney.nl/assets/game-icons | CC0 (license.txt in the pack) | 2026-12-30 |
 | Kenney Future and Kenney Future Narrow (from UI Pack 2.0, Kenney) | All game text: Future for headings and title keys, Narrow for the rest | https://kenney.nl/assets/ui-pack | CC0 (License.txt in the pack) | 2026-12-30 |
 
@@ -184,11 +184,11 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 - Dec 29 and 30: **done** (PRs #33 to #36): real key click sounds, background music with credit, the fifth colour renamed to Pink, Kenney buttons, sliders and icons. All EditMode tests green.
 - Dec 30, later: pause, win and lose panels got a box, a heading and the Kenney Future fonts; buttons tested by hand.
 - Dec 30, later: HUD, hub, keys and main menu moved to the Kenney fonts; checked by hand through menu, hub and a level.
+- Dec 30, later: the main menu title is ten pressable keys with the tactile click (`TitleKeys`, `KeyClicker`); title and hub keys tested by hand.
 - **Next, in this order:**
-  1. Main menu title as keycaps.
-  2. Keycap art for the keyboard, its case and the level map buttons.
-  3. Special piece art, then swap and match sounds.
-  4. WebGL rebuild (try Gzip), public itch link with the music credit, README GIF and screenshots.
-  5. SHOULD items: bot with win rates, second obstacle, special combos. Turning obstacles and special pieces into small classes behind interfaces would make new mechanics cheaper to add.
-  6. Last, once everything else is done: an animated main menu background.
+  1. Keycap art for the keyboard, its case and the level map buttons.
+  2. Special piece art, then swap and match sounds.
+  3. WebGL rebuild (try Gzip), public itch link with the music credit, README GIF and screenshots.
+  4. SHOULD items: bot with win rates, second obstacle, special combos. Turning obstacles and special pieces into small classes behind interfaces would make new mechanics cheaper to add.
+  5. Last, once everything else is done: an animated main menu background.
 - **Open questions for the applicant:** ~~keep levels unlocked~~ decided Dec 21: keep them unlocked for now; revisit when there is content past 10 levels. How many chapters and levels beyond 2 × 5? Where will the real switch sounds come from?
