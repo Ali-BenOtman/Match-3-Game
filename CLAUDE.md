@@ -185,8 +185,9 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 - Dec 30, later: HUD, hub, keys and main menu moved to the Kenney fonts; checked by hand through menu, hub and a level.
 - Dec 30, later: the main menu title is ten pressable keys with the tactile click (`TitleKeys`, `KeyClicker`); title and hub keys tested by hand.
 - Dec 30, later: keycap art on the hub keyboard, its case and the level map buttons; star pictures; Tactile keys recoloured pink. Checked by hand.
+- Dec 30, later: special pieces drawn as whole tiles (white border; purple colour bomb). Kept code-drawn: no suitable art pack found. Checked on the sandbox level.
 - **Next, in this order:**
-  1. Special piece art, then swap and match sounds.
+  1. Swap and match sounds.
   2. WebGL rebuild (try Gzip), public itch link with the music credit, README GIF and screenshots.
   3. SHOULD items: bot with win rates, second obstacle, special combos. Turning obstacles and special pieces into small classes behind interfaces would make new mechanics cheaper to add.
   4. Last, once everything else is done: an animated main menu background.

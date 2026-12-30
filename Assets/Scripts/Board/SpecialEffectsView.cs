@@ -37,7 +37,8 @@ public sealed class SpecialEffectsView
         GameObject mark = new GameObject("SpecialMark");
         mark.transform.SetParent(tile.transform, false);
         mark.transform.localPosition = Vector3.zero;
-        mark.transform.localScale = Vector3.one * SpecialMarks.ScaleFor(kind);
+        // The picture is one unit wide: stretch it to the size of the tile it covers.
+        mark.transform.localScale = Vector3.one * (baseRenderer != null ? baseRenderer.localBounds.size.x : 1f);
 
         SpriteRenderer spriteRenderer = mark.AddComponent<SpriteRenderer>();
         spriteRenderer.sprite = sprite;
