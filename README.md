@@ -120,6 +120,7 @@ In Unity: **Window → General → Test Runner → EditMode → Run All**.
 
 - Music: ["GoodNight - Lofi"](https://opengameart.org/content/goodnight-lofi) by migfus20, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - Tiles: Kenney, [Puzzle Pack II](https://opengameart.org/content/puzzle-pack-2-795-assets), CC0
+- Buttons, panels and sliders: Kenney, [UI Pack](https://kenney.nl/assets/ui-pack), CC0
 - Key clicks: StavSounds ([tactile](https://freesound.org/s/766625/), [clicky](https://freesound.org/s/766621/)), CC0
 
 ## 🧰 Built with
