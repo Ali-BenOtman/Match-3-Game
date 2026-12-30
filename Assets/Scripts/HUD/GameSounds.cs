@@ -3,53 +3,85 @@ using UnityEngine;
 
 // GameSounds.cs
 // Plays the game scene's sound effects when the board says something happened.
-// Drop real clips into the two clip fields; while they are empty a sound is generated from maths.
+// A good swap is silent on purpose, so the match sound stands out. An empty clip field plays nothing.
 public class GameSounds : MonoBehaviour
 {
     [SerializeField] private GameBoard board;
     [Tooltip("Turn Play On Awake off on it.")]
     [SerializeField] private AudioSource audioSource;
-    [SerializeField] private AudioClip swapClip;
+
+    [Header("Board")]
     [SerializeField] private AudioClip matchClip;
+    [Tooltip("A swap that makes no match and bounces back")]
+    [SerializeField] private AudioClip rejectedSwapClip;
 
-    private AudioClip swap;
-    private AudioClip match;
+    [Header("Special pieces")]
+    [Tooltip("Row and column rockets")]
+    [SerializeField] private AudioClip rocketClip;
+    [SerializeField] private AudioClip bombClip;
+    [SerializeField] private AudioClip colorBombClip;
 
-    void Awake()
-    {
-        swap = swapClip != null ? swapClip : Generate("swap", 520f, 0.03f, 0.2f, 0.1f);
-        match = matchClip != null ? matchClip : Generate("match", 880f, 0.06f, 0.05f, 0.2f);
-    }
+    [Header("End of level")]
+    [SerializeField] private AudioClip winClip;
+    [SerializeField] private AudioClip loseClip;
 
     void OnEnable()
     {
-        board.PiecesSwapped += PlaySwap;
         board.PiecesCleared += PlayMatch;
+        board.SwapRejected += PlayRejectedSwap;
+        board.SpecialFired += PlaySpecial;
+        board.LevelWon += PlayWin;
+        board.LevelLost += PlayLose;
     }
 
     void OnDisable()
     {
-        board.PiecesSwapped -= PlaySwap;
         board.PiecesCleared -= PlayMatch;
-    }
-
-    void PlaySwap()
-    {
-        audioSource.PlayOneShot(swap, GameSettings.SoundVolume);
+        board.SwapRejected -= PlayRejectedSwap;
+        board.SpecialFired -= PlaySpecial;
+        board.LevelWon -= PlayWin;
+        board.LevelLost -= PlayLose;
     }
 
     void PlayMatch()
     {
-        audioSource.PlayOneShot(match, GameSettings.SoundVolume);
+        Play(matchClip);
     }
 
-    static AudioClip Generate(string name, float toneHz, float decay, float noise, float length)
+    void PlayRejectedSwap()
     {
-        const int sampleRate = 44100;
-        float[] samples = ClickSynth.Generate(sampleRate, toneHz, decay, noise, length, 1);
+        Play(rejectedSwapClip);
+    }
 
-        AudioClip clip = AudioClip.Create("placeholder " + name, samples.Length, 1, sampleRate, false);
-        clip.SetData(samples, 0);
-        return clip;
+    void PlaySpecial(SpecialKind kind)
+    {
+        switch (kind)
+        {
+            case SpecialKind.RocketRow:
+            case SpecialKind.RocketColumn:
+                Play(rocketClip);
+                break;
+            case SpecialKind.Bomb:
+                Play(bombClip);
+                break;
+            case SpecialKind.ColorBomb:
+                Play(colorBombClip);
+                break;
+        }
+    }
+
+    void PlayWin()
+    {
+        Play(winClip);
+    }
+
+    void PlayLose()
+    {
+        Play(loseClip);
+    }
+
+    void Play(AudioClip clip)
+    {
+        if (clip != null) audioSource.PlayOneShot(clip, GameSettings.SoundVolume);
     }
 }

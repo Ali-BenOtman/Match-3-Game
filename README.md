@@ -17,7 +17,7 @@
 
 A mobile-style match-3 built as a portfolio project with one main goal: **a codebase where new content and mechanics are cheap to add.** The rules are plain C# with unit tests, and Unity is a thin layer that draws what the rules report.
 
-> **Work in progress:** the game is fully playable, but its art and most of its sounds are still placeholders. Screenshots, a GIF and a playable web link come with the art pass.
+> **Work in progress:** the game is fully playable and has its sounds, but the art is still simple. Screenshots, a GIF and a playable web link come with the art pass.
 
 ## 🎮 The game
 
@@ -110,7 +110,7 @@ In Unity: **Window → General → Test Runner → EditMode → Run All**.
 
 ## 🗺 Honest gaps and roadmap
 
-- **Art and most sounds** are placeholders.
+- **Art** is simple: the special pieces and ice are drawn in code.
 - **Obstacles and special pieces** still live in `switch` statements. Turning them into small classes behind an interface is the next architecture step.
 - **Screen sizes:** the layouts were checked in the Unity editor at tablet and tall-phone shapes, not on real devices, and the win and lose panels only at 9:16.
 - **Web build:** an earlier version ran on a real phone. It needs rebuilding with compression.
@@ -122,7 +122,9 @@ In Unity: **Window → General → Test Runner → EditMode → Run All**.
 - Tiles: Kenney, [Puzzle Pack II](https://opengameart.org/content/puzzle-pack-2-795-assets), CC0
 - Buttons, panels and sliders: Kenney, [UI Pack](https://kenney.nl/assets/ui-pack), CC0
 - Button icons: Kenney, [Game Icons](https://kenney.nl/assets/game-icons), CC0
-- Key clicks: StavSounds ([tactile](https://freesound.org/s/766625/), [clicky](https://freesound.org/s/766621/)), CC0
+- Keyboard sounds: StavSounds ([766625](https://freesound.org/s/766625/), [766621](https://freesound.org/s/766621/), [766609](https://freesound.org/s/766609/), [766617](https://freesound.org/s/766617/), [766627](https://freesound.org/s/766627/), [766639](https://freesound.org/s/766639/)), CC0
+- Game sounds: Kenney, [Interface Sounds](https://kenney.nl/assets/interface-sounds) and [Music Jingles](https://kenney.nl/assets/music-jingles), CC0
+- Fonts: Kenney Future, from the UI Pack, CC0
 
 ## 🧰 Built with
 

@@ -25,7 +25,7 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 |---|---|---|
 | Rules | `Assets/Scripts/Core/` (namespace `Match3.Core`, asmdef `Match3.Core`, no engine references) | `Match3Game`, board, match finding, gravity, goals, specials, ice and blocks, `BoardText` (start board from text), `CameraFit` (camera maths) |
 | Progression rules | `Assets/Scripts/Core/Progression/` | `PlayerProgress`, `ProgressionPlan`/`ChapterPlan`, `ProgressSerializer` (save text `v2;keycaps;levelsCompleted;chapter;tasksDone;stars`; `v1` saves still load), `ProgressRepository` + `IProgressStore`, `KeyboardLayout` (5 rows × 15 units), `ClickSynth` (placeholder click sound) |
-| Game views | `Assets/Scripts/Board/`, `Managers/`, `Tiles/`, `HUD/` | `GameBoard` (board view; plays core events through a table of `EventStep`s), `ObstacleLayer` (ice and block pictures), `SpecialEffectsView` (special marks and flashes), `AnimationTracker` (running-animation counter), `BoardCameraFit`, `GameManager`, `LevelManager`, input and HUD, `PauseMenu`, `SettingsPanel`, `GameSettings`, `GameSounds`, `MusicPlayer` (in `MainMenu`, survives scene changes) |
+| Game views | `Assets/Scripts/Board/`, `Managers/`, `Tiles/`, `HUD/` | `GameBoard` (board view; plays core events through a table of `EventStep`s), `ObstacleLayer` (ice and block pictures), `SpecialEffectsView` (special marks and flashes), `AnimationTracker` (running-animation counter), `BoardCameraFit`, `GameManager`, `LevelManager`, input and HUD, `PauseMenu`, `SettingsPanel`, `GameSettings`, `GameSounds`, `ButtonSound` + `ButtonSoundPlayer` (button clicks, from `MainMenu`), `MusicPlayer` (in `MainMenu`, survives scene changes) |
 | Hub views | `Assets/Scripts/Progression/` | `ChapterData`, `ProgressionConfig` (ScriptableObjects), `PlayerPrefsProgressStore`, `KeyView`, `KeyboardView`, `KeyboardHubController`, `ChapterGalleryView` (Chapters screen), `LevelMapView`, `ChosenLevel`, `KeyClicker` (plays clicks), `TitleKeys` (main menu title) |
 | Data | `Assets/Levels/`, `Assets/Progression/` | `LevelData` assets (10 levels + `Sandbox_4Match`), two `ChapterData` assets, one `ProgressionConfig` |
 | Tests | `Assets/Tests/EditMode/` | EditMode tests for all of Core |
@@ -83,7 +83,7 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 - ✅ Progression: keyboard hub with keycaps, chapters and saved progress (placeholder art and sound).
 - ◐ **Portrait, phone-first layout:** every scene fits tablet (3:4) and tall-phone (9:19.5) shapes in the editor (Dec 25); the win and lose panels were only viewed at 9:16; a visual polish pass is still to do.
 - ✅ Win/lose popups reworked for the new flow (1 keycap per win, Continue and Main Menu lead to the hub).
-- ☐ Polished UI, real SFX (per-switch key sounds) and music.
+- ◐ Polished UI; real SFX (per-switch key sounds, button clicks, board sounds, jingles) and music are in.
 - ◐ WebGL build: built and tested on a real phone from a private itch.io page (Dec 18). Still to do: choose a compression setting, make the page public, add a GIF.
 - ☐ README with architecture explanation and a GIF.
 
@@ -108,7 +108,7 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 - **HUD is small.** The win and lose panels were restyled for portrait (Dec 30). The win panel shows the 1 to 3 star rating plus "+1 Keycap" or "Replay: no keycap" (layout fixed Dec 18). The lose panel has Restart and Main Menu (to the hub).
 - **Hub polish:** empty key slots read as one solid slab, key labels are small and pale, the chapter-complete text wraps badly.
 - [fixed Dec 18] Pixelation seen in the editor Game view: the WebGL build is sharp on a real phone, so it was only the editor panel.
-- **Little real audio.** Key clicks are real recordings (Dec 29) and there is background music (`MusicPlayer`, Dec 30); swaps and matches are still generated placeholders (`ClickSynth`).
+- [fixed Dec 31] Swaps and matches were generated placeholders: the board, buttons and end of level now use recorded sounds.
 - The level map does not scroll (about five levels per chapter fit).
 - Not yet checked: win and lose panels at tablet and tall-phone shapes, notch safe area (native build only). Checked on a real phone Dec 18: WebGL load, sharpness, finger drag, audio, saving.
 
@@ -149,7 +149,6 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 | Placeholder | Where | Replace by |
 |---|---|---|
 | Flat colour for empty key slots | `ChapterData` socket colour, drawn by `KeyView` | Slot art, if wanted |
-| Generated swap and match sounds | `GameSounds` using `ClickSynth` | Real clips in its two clip fields |
 
 ## Asset log (source + license, one row per asset or pack)
 | Asset | Used for | Source URL | License | Checked on |
@@ -161,6 +160,12 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 | UI Pack 2.0, Kenney (only `button_rectangle_depth_flat` in Green, Blue, Red and Grey, renamed `ui_button_{green,blue,red}.png` and `ui_panel.png`; plus the Blue `slide_horizontal_color` and `slide_hangle` and the Grey `slide_horizontal_grey`, renamed `ui_slider_{fill,handle,track}.png`; plus the Grey `button_square_depth_gradient`, 2x size, renamed `ui_keycap.png`, and the Grey `star`, 2x size, renamed `ui_star.png`) | Buttons, panels, sliders, keys, keyboard case and level map stars | https://kenney.nl/assets/ui-pack | CC0 (License.txt in the pack) | 2026-12-30 |
 | Game Icons, Kenney (only white 2x `gear`, `cross` and `arrowLeft`, renamed `ui_icon_{gear,close,back}.png`) | Button icons | https://kenney.nl/assets/game-icons | CC0 (license.txt in the pack) | 2026-12-30 |
 | Kenney Future and Kenney Future Narrow (from UI Pack 2.0, Kenney) | All game text: Future for headings and title keys, Narrow for the rest | https://kenney.nl/assets/ui-pack | CC0 (License.txt in the pack) | 2026-12-30 |
+| Keyboard_Clicky_13, StavSounds (`766609__stavsounds__keyboard_clicky_13.ogg`) | Button click pool | https://freesound.org/s/766609/ | CC0 | 2026-12-31 |
+| Keyboard_Clicky_2, StavSounds (`766617__stavsounds__keyboard_clicky_2.ogg`) | Button click pool | https://freesound.org/s/766617/ | CC0 | 2026-12-31 |
+| Keyboard_Tactile_11, StavSounds (`766627__stavsounds__keyboard_tactile_11.ogg`) | Button click pool | https://freesound.org/s/766627/ | CC0 | 2026-12-31 |
+| Keyboard_Tactile_8, StavSounds (`766639__stavsounds__keyboard_tactile_8.ogg`) | Button click pool | https://freesound.org/s/766639/ | CC0 | 2026-12-31 |
+| Interface Sounds, Kenney (only `switch_004.ogg`, `click_002.ogg`, `error_006.ogg`, `glass_002.ogg` and `maximize_006.ogg`) | Bounced swap, match, bomb, colour bomb and rocket sounds | https://kenney.nl/assets/interface-sounds | CC0 (License.txt in the pack) | 2026-12-31 |
+| Music Jingles, Kenney (only `jingles_NES04.ogg` and `jingles_NES00.ogg`) | Win and lose jingles | https://kenney.nl/assets/music-jingles | CC0 (License.txt in the pack) | 2026-12-31 |
 
 ## Status
 - Day 1: **done.** Phase 1 fixes merged to `main` via PR #1 (Dec 2).
@@ -186,9 +191,9 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 - Dec 30, later: the main menu title is ten pressable keys with the tactile click (`TitleKeys`, `KeyClicker`); title and hub keys tested by hand.
 - Dec 30, later: keycap art on the hub keyboard, its case and the level map buttons; star pictures; Tactile keys recoloured pink. Checked by hand.
 - Dec 30, later: special pieces drawn as whole tiles (white border; purple colour bomb). Kept code-drawn: no suitable art pack found. Checked on the sandbox level.
+- Dec 31: button click pool, match, bounced swap, special piece and win/lose sounds; checked by hand.
 - **Next, in this order:**
-  1. Swap and match sounds.
-  2. WebGL rebuild (try Gzip), public itch link with the music credit, README GIF and screenshots.
-  3. SHOULD items: bot with win rates, second obstacle, special combos. Turning obstacles and special pieces into small classes behind interfaces would make new mechanics cheaper to add.
-  4. Last, once everything else is done: an animated main menu background.
+  1. WebGL rebuild (try Gzip), public itch link with the music credit, README GIF and screenshots.
+  2. SHOULD items: bot with win rates, second obstacle, special combos. Turning obstacles and special pieces into small classes behind interfaces would make new mechanics cheaper to add.
+  3. Last, once everything else is done: an animated main menu background.
 - **Open questions for the applicant:** ~~keep levels unlocked~~ decided Dec 21: keep them unlocked for now; revisit when there is content past 10 levels. How many chapters and levels beyond 2 × 5? Where will the real switch sounds come from?
