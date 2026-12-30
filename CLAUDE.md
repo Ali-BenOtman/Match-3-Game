@@ -148,9 +148,8 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 ## Placeholders in use (no asset files added yet, so no Asset log rows)
 | Placeholder | Where | Replace by |
 |---|---|---|
-| Flat colours for body, keycaps and slots | `ChapterData` colour fields, drawn by `KeyView` and `KeyboardView` | Real key and case art |
+| Flat colour for empty key slots | `ChapterData` socket colour, drawn by `KeyView` | Slot art, if wanted |
 | Generated swap and match sounds | `GameSounds` using `ClickSynth` | Real clips in its two clip fields |
-| Default UI square sprite | `Key` prefab, hub screen | Real UI art and a font |
 
 ## Asset log (source + license, one row per asset or pack)
 | Asset | Used for | Source URL | License | Checked on |
@@ -159,7 +158,7 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 | Keyboard_Tactile_1, StavSounds (`766625__stavsounds__keyboard_tactile_1.ogg`) | Chapter 1 key click | https://freesound.org/s/766625/ | CC0 | 2026-12-29 |
 | Keyboard_Clicky_6, StavSounds (`766621__stavsounds__keyboard_clicky_6.ogg`) | Chapter 2 key click | https://freesound.org/s/766621/ | CC0 | 2026-12-29 |
 | "GoodNight - Lofi" by migfus20 (`56._migfus20_-_goodnight.mp3`) | Background music | https://opengameart.org/content/goodnight-lofi | CC BY 4.0, **credit required** (in game, README and the itch page) | 2026-12-29 |
-| UI Pack 2.0, Kenney (only `button_rectangle_depth_flat` in Green, Blue, Red and Grey, renamed `ui_button_{green,blue,red}.png` and `ui_panel.png`; plus the Blue `slide_horizontal_color` and `slide_hangle` and the Grey `slide_horizontal_grey`, renamed `ui_slider_{fill,handle,track}.png`; plus the Grey `button_square_depth_gradient`, 2x size, renamed `ui_keycap.png`) | Buttons, panels, sliders and title keys | https://kenney.nl/assets/ui-pack | CC0 (License.txt in the pack) | 2026-12-30 |
+| UI Pack 2.0, Kenney (only `button_rectangle_depth_flat` in Green, Blue, Red and Grey, renamed `ui_button_{green,blue,red}.png` and `ui_panel.png`; plus the Blue `slide_horizontal_color` and `slide_hangle` and the Grey `slide_horizontal_grey`, renamed `ui_slider_{fill,handle,track}.png`; plus the Grey `button_square_depth_gradient`, 2x size, renamed `ui_keycap.png`, and the Grey `star`, 2x size, renamed `ui_star.png`) | Buttons, panels, sliders, keys, keyboard case and level map stars | https://kenney.nl/assets/ui-pack | CC0 (License.txt in the pack) | 2026-12-30 |
 | Game Icons, Kenney (only white 2x `gear`, `cross` and `arrowLeft`, renamed `ui_icon_{gear,close,back}.png`) | Button icons | https://kenney.nl/assets/game-icons | CC0 (license.txt in the pack) | 2026-12-30 |
 | Kenney Future and Kenney Future Narrow (from UI Pack 2.0, Kenney) | All game text: Future for headings and title keys, Narrow for the rest | https://kenney.nl/assets/ui-pack | CC0 (License.txt in the pack) | 2026-12-30 |
 
@@ -185,10 +184,10 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 - Dec 30, later: pause, win and lose panels got a box, a heading and the Kenney Future fonts; buttons tested by hand.
 - Dec 30, later: HUD, hub, keys and main menu moved to the Kenney fonts; checked by hand through menu, hub and a level.
 - Dec 30, later: the main menu title is ten pressable keys with the tactile click (`TitleKeys`, `KeyClicker`); title and hub keys tested by hand.
+- Dec 30, later: keycap art on the hub keyboard, its case and the level map buttons; star pictures; Tactile keys recoloured pink. Checked by hand.
 - **Next, in this order:**
-  1. Keycap art for the keyboard, its case and the level map buttons.
-  2. Special piece art, then swap and match sounds.
-  3. WebGL rebuild (try Gzip), public itch link with the music credit, README GIF and screenshots.
-  4. SHOULD items: bot with win rates, second obstacle, special combos. Turning obstacles and special pieces into small classes behind interfaces would make new mechanics cheaper to add.
-  5. Last, once everything else is done: an animated main menu background.
+  1. Special piece art, then swap and match sounds.
+  2. WebGL rebuild (try Gzip), public itch link with the music credit, README GIF and screenshots.
+  3. SHOULD items: bot with win rates, second obstacle, special combos. Turning obstacles and special pieces into small classes behind interfaces would make new mechanics cheaper to add.
+  4. Last, once everything else is done: an animated main menu background.
 - **Open questions for the applicant:** ~~keep levels unlocked~~ decided Dec 21: keep them unlocked for now; revisit when there is content past 10 levels. How many chapters and levels beyond 2 × 5? Where will the real switch sounds come from?

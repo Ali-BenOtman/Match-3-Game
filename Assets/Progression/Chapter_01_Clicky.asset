@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: Chapter_01_Clicky
   m_EditorClassIdentifier: Assembly-CSharp::ChapterData
   chapterName: Tactile
-  caseBrokenColor: {r: 0.9811321, g: 0.5275898, b: 0.5275898, a: 1}
-  caseColor: {r: 0.8742138, g: 0.1731932, b: 0.27052504, a: 1}
-  keycapColor: {r: 0.92, g: 0.92, b: 0.95, a: 1}
-  keyLabelColor: {r: 0.81761, g: 0.48079577, b: 0.68146616, a: 1}
-  socketColor: {r: 0.99371064, g: 0.16561835, b: 0.76542485, a: 1}
+  caseBrokenColor: {r: 0.6431373, g: 0.07450981, b: 0.23529412, a: 1}
+  caseColor: {r: 0.7882353, g: 0.09411765, b: 0.2901961, a: 1}
+  keycapColor: {r: 1, g: 0.45882353, b: 0.56078434, a: 1}
+  keyLabelColor: {r: 1, g: 0.8, b: 0.8352941, a: 1}
+  socketColor: {r: 1, g: 0.7019608, b: 0.75686276, a: 1}
   tasks:
   - name: Case
     starCost: 1
