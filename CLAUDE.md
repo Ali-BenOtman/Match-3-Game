@@ -25,7 +25,7 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 |---|---|---|
 | Rules | `Assets/Scripts/Core/` (namespace `Match3.Core`, asmdef `Match3.Core`, no engine references) | `Match3Game`, board, match finding, gravity, goals, specials, ice and blocks, `BoardText` (start board from text), `CameraFit` (camera maths) |
 | Progression rules | `Assets/Scripts/Core/Progression/` | `PlayerProgress`, `ProgressionPlan`/`ChapterPlan`, `ProgressSerializer` (save text `v2;keycaps;levelsCompleted;chapter;tasksDone;stars`; `v1` saves still load), `ProgressRepository` + `IProgressStore`, `KeyboardLayout` (5 rows × 15 units), `ClickSynth` (placeholder click sound) |
-| Game views | `Assets/Scripts/Board/`, `Managers/`, `Tiles/`, `HUD/` | `GameBoard` (board view; plays core events through a table of `EventStep`s), `ObstacleLayer` (ice and block pictures), `SpecialEffectsView` (special marks and flashes), `AnimationTracker` (running-animation counter), `BoardCameraFit`, `GameManager`, `LevelManager`, input and HUD, `PauseMenu`, `SettingsPanel`, `GameSettings`, `GameSounds`, `ButtonSound` + `ButtonSoundPlayer` (button clicks, from `MainMenu`), `MusicPlayer` (in `MainMenu`, survives scene changes) |
+| Game views | `Assets/Scripts/Board/`, `Managers/`, `Tiles/`, `HUD/` | `GameBoard` (board view; plays core events through a table of `EventStep`s), `ObstacleLayer` (ice and block pictures), `SpecialEffectsView` (special marks and flashes), `AnimationTracker` (running-animation counter), `BoardCameraFit`, `GameManager`, `LevelManager`, input and HUD, `PauseMenu`, `SettingsPanel`, `GameSettings`, `GameSounds`, `ButtonSound` + `ButtonSoundPlayer` (button clicks, from `MainMenu`), `DriftingKeycaps` (moving background, a prefab on every screen), `MusicPlayer` (in `MainMenu`, survives scene changes) |
 | Hub views | `Assets/Scripts/Progression/` | `ChapterData`, `ProgressionConfig` (ScriptableObjects), `PlayerPrefsProgressStore`, `KeyView`, `KeyboardView`, `KeyboardHubController`, `ChapterGalleryView` (Chapters screen), `LevelMapView`, `ChosenLevel`, `KeyClicker` (plays clicks), `TitleKeys` (main menu title) |
 | Data | `Assets/Levels/`, `Assets/Progression/` | `LevelData` assets (10 levels + `Sandbox_4Match`), two `ChapterData` assets, one `ProgressionConfig` |
 | Tests | `Assets/Tests/EditMode/` | EditMode tests for all of Core |
@@ -192,8 +192,8 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 - Dec 30, later: keycap art on the hub keyboard, its case and the level map buttons; star pictures; Tactile keys recoloured pink. Checked by hand.
 - Dec 30, later: special pieces drawn as whole tiles (white border; purple colour bomb). Kept code-drawn: no suitable art pack found. Checked on the sandbox level.
 - Dec 31: button click pool, match, bounced swap, special piece and win/lose sounds; checked by hand.
+- Dec 31: near-black background with drifting keycaps on every screen; checked by hand.
 - **Next, in this order:**
   1. WebGL rebuild (try Gzip), public itch link with the music credit, README GIF and screenshots.
   2. SHOULD items: bot with win rates, second obstacle, special combos. Turning obstacles and special pieces into small classes behind interfaces would make new mechanics cheaper to add.
-  3. Last, once everything else is done: an animated main menu background.
 - **Open questions for the applicant:** ~~keep levels unlocked~~ decided Dec 21: keep them unlocked for now; revisit when there is content past 10 levels. How many chapters and levels beyond 2 × 5? Where will the real switch sounds come from?
