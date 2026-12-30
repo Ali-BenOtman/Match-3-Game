@@ -158,3 +158,9 @@ A build task currently adds whole keyboard rows. Later tasks could add columns, 
 **Decision:** Ten instances of the hub's `Key` prefab, restyled in the scene, press and click like the keyboard. `TitleKeys` only switches them on and plays the sound, so `KeyView` is unchanged. The click-playing code moved out of `KeyboardView` into a plain `KeyClicker` that both use.
 **Rejected:** A picture of the title (not pressable), and a second key script (two copies of the press behaviour).
 **Trade-off:** The look is set by overrides on each instance, so restyling means editing ten keys. A change to the `Key` prefab also reaches the title.
+
+## 27. Keycap art is one grey picture, tinted (Dec 2026)
+**Problem:** The keyboard, its case and the level buttons were flat shapes, so the part of the game that should feel pressable did not look it.
+**Decision:** Kenney's grey square button, 9-sliced, serves the keys, the case and the level buttons. Each takes its colour from data or the script (`ChapterData`, `LevelMapView`), so a new chapter needs colours, not art. Level stars use the pack's grey star, tinted the same way.
+**Rejected:** A coloured picture per chapter, and separate key art.
+**Trade-off:** All chapters share one key shape. The small keys need a higher Pixels Per Unit Multiplier than the large title keys, so the ten title keys override it.
