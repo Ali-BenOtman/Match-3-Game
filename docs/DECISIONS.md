@@ -140,3 +140,9 @@ A build task currently adds whole keyboard rows. Later tasks could add columns, 
 **Decision:** Kenney's CC0 UI pack, with 9-slice borders so one picture fits any size. Green is the main action, blue other actions, red goes back or leaves. Settings, pause, back and close are icons, so they read without words.
 **Rejected:** A separate picture per button size.
 **Trade-off:** The art is applied object by object in each scene, so changing the style means editing each button again. Only the volume sliders are a shared prefab.
+
+## 24. A win is saved when it is decided, not when it is shown (Dec 2026)
+**Problem:** The win was saved when the win panel appeared, after all animations. Leaving from the pause menu during the leftover-move bonus lost the keycap.
+**Decision:** The board raises `WinDecided` as soon as the core returns a won turn, and `GameManager` saves then. `LevelWon` still comes after the animation and only shows the panel. The core has already settled the whole turn, so score and stars are final at that point.
+**Rejected:** Saving from the pause menu's Home button (it would miss other ways of leaving), and hiding the pause button during the bonus.
+**Trade-off:** One more board event.
