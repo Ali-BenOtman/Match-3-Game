@@ -151,4 +151,4 @@ A build task currently adds whole keyboard rows. Later tasks could add columns, 
 **Problem:** The pause, win and lose screens were loose text and buttons over the board, in Unity's default fonts.
 **Decision:** Each panel has the same box, heading and button positions. Kenney Future is used for headings and Kenney Future Narrow for the rest, both CC0 from the UI pack already in use.
 **Rejected:** LeeCaps and Keyboard Font (labelled shareware, and Keyboard Font's licence forbids distributing it without permission).
-**Trade-off:** The panels are three separate copies, so a style change is made three times. The HUD, hub and main menu still use the older fonts.
+**Trade-off:** The panels are three separate copies, so a style change is made three times. The HUD, hub, keys and main menu were moved to the same fonts afterwards; only the unused victory screen keeps the old one.

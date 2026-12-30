@@ -14,7 +14,7 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 
 ## Stack (verified from the repo)
 - Unity **6000.2.8f1**, C#, URP 2D, **PrimeTween** for animation. Input System package installed with **legacy Input also enabled** (`activeInputHandler: 2`), Unity Test Framework 1.6.0.
-- UI text: every text a script writes to is **TextMeshPro** (`TMP_Text`), in the game scene and the hub. Some static labels (button captions, panel titles) are still legacy uGUI `Text`.
+- UI text: every text a script writes to is **TextMeshPro** (`TMP_Text`), in the game scene and the hub. Visible texts use Kenney Future (headings) or Kenney Future Narrow (everything else), from `Assets/Fonts`. Only the unused `VictoryPanel` still has legacy uGUI `Text`.
 - Repo: `github.com/Ali-BenOtman/Match-3-Game`. Unity Cloud project: `MatchGame` (org `theirrelevant4`).
 - Scenes (Build Settings order): `MainMenu` → `KeyboardHub` → `SampleScene` (the game). The menu's Play button loads the hub; the hub's Play button loads the game.
 - Scene objects in `SampleScene` (from code): `GameBoard`, `ScoreManager`, `MoveManager`, `GameManager`, `LevelManager`, `InputManager`.
@@ -150,7 +150,7 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 |---|---|---|
 | Flat colours for body, keycaps and slots | `ChapterData` colour fields, drawn by `KeyView` and `KeyboardView` | Real key and case art |
 | Generated swap and match sounds | `GameSounds` using `ClickSynth` | Real clips in its two clip fields |
-| Default UI square sprite and default fonts | `Key` prefab, hub screen | Real UI art and a font |
+| Default UI square sprite | `Key` prefab, hub screen | Real UI art and a font |
 
 ## Asset log (source + license, one row per asset or pack)
 | Asset | Used for | Source URL | License | Checked on |
@@ -183,8 +183,9 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 - Dec 25: game canvas set to Expand and the move counter moved under the pause button; main menu checked in tall and tablet shapes.
 - Dec 29 and 30: **done** (PRs #33 to #36): real key click sounds, background music with credit, the fifth colour renamed to Pink, Kenney buttons, sliders and icons. All EditMode tests green.
 - Dec 30, later: pause, win and lose panels got a box, a heading and the Kenney Future fonts; buttons tested by hand.
+- Dec 30, later: HUD, hub, keys and main menu moved to the Kenney fonts; checked by hand through menu, hub and a level.
 - **Next, in this order:**
-  1. Fonts on the rest of the game (HUD, hub, main menu); main menu title as keycaps.
+  1. Main menu title as keycaps.
   2. Keycap art for the keyboard, its case and the level map buttons.
   3. Special piece art, then swap and match sounds.
   4. WebGL rebuild (try Gzip), public itch link with the music credit, README GIF and screenshots.
