@@ -176,3 +176,9 @@ A build task currently adds whole keyboard rows. Later tasks could add columns, 
 **Decision:** A `ButtonSound` component on each button raises a static `Pressed` event, and one `ButtonSoundPlayer` from `MainMenu` answers with a random keyboard click. It survives scene changes, so a button that loads a scene is not cut off. `GameSounds` has one clip per board event, including `SwapRejected` and `SpecialFired`. A good swap is silent so the match stands out.
 **Rejected:** A sound source on every button (cut off by scene loads), and a singleton the buttons call (the static event needs no reference in either direction).
 **Trade-off:** Every new button needs the component. Pressing Play on the hub or game scene in the editor gives no button clicks.
+
+## 30. Drifting keycaps behind every screen (Dec 2026)
+**Problem:** Every screen had a flat colour behind it, and the game felt still.
+**Decision:** A near-black background with faint keycaps drifting upwards. One `DriftingKeycaps` prefab draws them as UI images, so it can sit inside any screen, including the opaque ones, and tuning the prefab changes them all. The game screen has a second canvas in camera space, sorted below the tiles.
+**Rejected:** Drawing them as world sprites (they cannot appear in front of an opaque UI panel), and a video or animated picture (bigger build, one fixed shape).
+**Trade-off:** Each full-screen panel needs its own copy.
