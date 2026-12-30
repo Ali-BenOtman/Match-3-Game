@@ -152,3 +152,9 @@ A build task currently adds whole keyboard rows. Later tasks could add columns, 
 **Decision:** Each panel has the same box, heading and button positions. Kenney Future is used for headings and Kenney Future Narrow for the rest, both CC0 from the UI pack already in use.
 **Rejected:** LeeCaps and Keyboard Font (labelled shareware, and Keyboard Font's licence forbids distributing it without permission).
 **Trade-off:** The panels are three separate copies, so a style change is made three times. The HUD, hub, keys and main menu were moved to the same fonts afterwards; only the unused victory screen keeps the old one.
+
+## 26. The title is made of real keys (Dec 2026)
+**Problem:** The game's name was plain text, and the main menu showed nothing of what makes the game different.
+**Decision:** Ten instances of the hub's `Key` prefab, restyled in the scene, press and click like the keyboard. `TitleKeys` only switches them on and plays the sound, so `KeyView` is unchanged. The click-playing code moved out of `KeyboardView` into a plain `KeyClicker` that both use.
+**Rejected:** A picture of the title (not pressable), and a second key script (two copies of the press behaviour).
+**Trade-off:** The look is set by overrides on each instance, so restyling means editing ten keys. A change to the `Key` prefab also reaches the title.
