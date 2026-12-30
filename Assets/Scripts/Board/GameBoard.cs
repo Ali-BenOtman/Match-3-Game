@@ -61,6 +61,11 @@ public class GameBoard : MonoBehaviour
     public event Action<int> MovesChanged;
     /// <summary>A level was (re)started: the board is fresh, so end-of-level panels should hide.</summary>
     public event Action LevelStarted;
+    /// <summary>
+    /// The core has decided the level is won, before any of it is animated. Save the win here: the player can
+    /// leave from the pause menu during the animation. Stars and Score are already final.
+    /// </summary>
+    public event Action WinDecided;
     /// <summary>The turn was played to the end and the level is won.</summary>
     public event Action LevelWon;
     /// <summary>The turn was played to the end and the level is lost.</summary>
@@ -174,6 +179,8 @@ public class GameBoard : MonoBehaviour
 
         busy = true;
         if (result.Accepted) ShowMoves();
+        // A refused swap never gets here with Won: no swaps are taken once the level is over
+        if (result.Status == LevelStatus.Won) WinDecided?.Invoke();
         StartCoroutine(PlayTurn(result));
     }
 

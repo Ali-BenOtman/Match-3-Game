@@ -104,6 +104,7 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 ## Known issues (update as fixed)
 - [fixed Dec 2] editor-only `using` lines break builds; failed swaps not undone; input not locked during cascades; win/lose race at the last move; starting board could contain matches; no shuffle; combo scoring unused.
 - [fixed Dec 21] The game scene's singletons are gone: `GameBoard` raises events (`ScoreChanged`, `MovesChanged`, `LevelStarted`, `LevelWon`, `LevelLost`), and `ScoreManager`, `MoveManager`, `GameManager`, `LevelManager` and `InputManager` use serialized references. Restart starts the level again in place (no scene reload). New code must not add singletons (hub screens load and save progress through `ProgressRepository` each time).
+- [fixed Dec 30] A win was saved only when the win panel appeared, so leaving from pause during the leftover-move bonus lost the keycap. The board now raises `WinDecided` and the win is saved then.
 - **HUD, win and lose panels are small and laid out for landscape.** The win panel shows the 1 to 3 star rating plus "+1 Keycap" or "Replay: no keycap" (layout fixed Dec 18). The lose panel has Restart and Main Menu (to the hub).
 - **Hub polish:** empty key slots read as one solid slab, key labels are small and pale, the chapter-complete text wraps badly.
 - [fixed Dec 18] Pixelation seen in the editor Game view: the WebGL build is sharp on a real phone, so it was only the editor panel.
@@ -179,10 +180,12 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 - Dec 25: hub checked at 3:4 and 9:19.5 (hub, Chapters, level map, settings, chapter-complete panel); fixed the title and keycap count at the top and the chapter-complete panel. Main menu and game scene not yet checked at those shapes.
 - Dec 25: game scene texts that scripts write moved to TextMeshPro; level name reads "Level N"; goals list larger; score stays on one line; lose panel's Main Menu label readable.
 - Dec 25: game canvas set to Expand and the move counter moved under the pause button; main menu checked in tall and tablet shapes.
+- Dec 29 and 30: **done** (PRs #33 to #36): real key click sounds, background music with credit, the fifth colour renamed to Pink, Kenney buttons, sliders and icons. All EditMode tests green.
 - **Next, in this order:**
-  1. ~~Check the tablet and tall-phone views~~ done Dec 25 in the editor (win and lose panels only at 9:16).
-  2. UI polish pass: portrait HUD, win/lose panels (the lose panel needs a way back to the hub), hub slots and labels, chapter-complete screen, the new Chapters, map, pause and settings screens.
-  3. Real assets (switch sounds per chapter, key and case art, music, SFX), each with an Asset log row first. Resolve the tile sprite license first.
-  4. README GIF and a public WebGL link; Gzip compression test.
+  1. Panels and font: a box behind the win, lose and pause panels, tidier headings, one font.
+  2. Keycap art for the keyboard, its case and the level map buttons.
+  3. Special piece art, then swap and match sounds.
+  4. WebGL rebuild (try Gzip), public itch link with the music credit, README GIF and screenshots.
   5. SHOULD items: bot with win rates, second obstacle, special combos. Turning obstacles and special pieces into small classes behind interfaces would make new mechanics cheaper to add.
-- **Open questions for the applicant:** ~~keep levels unlocked~~ decided Dec 21: keep them unlocked for now; revisit when there is content past 10 levels. How many chapters and levels beyond 2 × 5? Where will the real switch sounds come from? Where did the tile sprites (`Assets/Sprites/tile*_03.png`) come from, and under which license?
+  6. Last, once everything else is done: an animated main menu background.
+- **Open questions for the applicant:** ~~keep levels unlocked~~ decided Dec 21: keep them unlocked for now; revisit when there is content past 10 levels. How many chapters and levels beyond 2 × 5? Where will the real switch sounds come from?

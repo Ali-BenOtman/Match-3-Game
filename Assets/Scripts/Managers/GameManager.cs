@@ -6,12 +6,12 @@ using UnityEngine.SceneManagement;
 
 
 // GameManager.cs
-// The end-of-level panels. It listens to the board (LevelStarted, LevelWon, LevelLost), saves a win through the
-// progression, and leads the player back to the hub. It is an ordinary scene object.
+// The end-of-level panels. It listens to the board (LevelStarted, WinDecided, LevelWon, LevelLost), saves a win
+// through the progression as soon as it is decided, and leads the player back to the hub. It is an ordinary scene object.
 public class GameManager : MonoBehaviour
 {
     [Header("References")]
-    [Tooltip("The board raises LevelStarted, LevelWon and LevelLost; this class shows or hides the panels. Also the source of the final score.")]
+    [Tooltip("The board raises LevelStarted, WinDecided, LevelWon and LevelLost; this class saves wins and shows or hides the panels. Also the source of the final score.")]
     [SerializeField] private GameBoard board;
     [Tooltip("Tells which level was played (to save a win) and restarts it.")]
     [SerializeField] private LevelManager levelManager;
@@ -33,6 +33,8 @@ public class GameManager : MonoBehaviour
     [Tooltip("Scene the Continue, Main Menu and Home buttons go to")]
     [SerializeField] private string hubSceneName = "KeyboardHub";
 
+    private bool earnedKeycap; // set when the win is saved, shown later on the win panel
+
     void OnEnable()
     {
         if (board == null)
@@ -41,6 +43,7 @@ public class GameManager : MonoBehaviour
             return;
         }
         board.LevelStarted += HidePanels;
+        board.WinDecided += SaveWin;
         board.LevelWon += ShowWinScreen;
         board.LevelLost += ShowGameOver;
     }
@@ -49,6 +52,7 @@ public class GameManager : MonoBehaviour
     {
         if (board == null) return;
         board.LevelStarted -= HidePanels;
+        board.WinDecided -= SaveWin;
         board.LevelWon -= ShowWinScreen;
         board.LevelLost -= ShowGameOver;
     }
@@ -81,10 +85,14 @@ public class GameManager : MonoBehaviour
         Debug.Log("Game OVer!! Final Score: " + finalScore);
     }
 
+    // Runs before the winning turn is animated, so leaving during the animation cannot lose the keycap
+    void SaveWin()
+    {
+        earnedKeycap = RecordLevelWon();
+    }
+
     public void ShowWinScreen()
     {
-        bool earnedKeycap = RecordLevelWon();
-
         // Score and the 1 to 3 star rating come from the core (the score includes the leftover-moves bonus).
         // The keycap is the separate build currency: only a first win of the next level gives one.
         int finalScore = board.Score;
