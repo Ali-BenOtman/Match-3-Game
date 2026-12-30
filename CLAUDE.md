@@ -158,6 +158,8 @@ Update the **Status** and **Decisions** sections at the end of each working day.
 | Keyboard_Tactile_1, StavSounds (`766625__stavsounds__keyboard_tactile_1.ogg`) | Chapter 1 key click | https://freesound.org/s/766625/ | CC0 | 2026-12-29 |
 | Keyboard_Clicky_6, StavSounds (`766621__stavsounds__keyboard_clicky_6.ogg`) | Chapter 2 key click | https://freesound.org/s/766621/ | CC0 | 2026-12-29 |
 | "GoodNight - Lofi" by migfus20 (`56._migfus20_-_goodnight.mp3`) | Background music | https://opengameart.org/content/goodnight-lofi | CC BY 4.0, **credit required** (in game, README and the itch page) | 2026-12-29 |
+| UI Pack 2.0, Kenney (only `button_rectangle_depth_flat` in Green, Blue, Red and Grey, renamed `ui_button_{green,blue,red}.png` and `ui_panel.png`; plus the Blue `slide_horizontal_color` and `slide_hangle` and the Grey `slide_horizontal_grey`, renamed `ui_slider_{fill,handle,track}.png`) | Buttons, panels and sliders | https://kenney.nl/assets/ui-pack | CC0 (License.txt in the pack) | 2026-12-30 |
+| Game Icons, Kenney (only white 2x `gear`, `cross` and `arrowLeft`, renamed `ui_icon_{gear,close,back}.png`) | Button icons | https://kenney.nl/assets/game-icons | CC0 (license.txt in the pack) | 2026-12-30 |
 
 ## Status
 - Day 1: **done.** Phase 1 fixes merged to `main` via PR #1 (Dec 2).

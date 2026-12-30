@@ -134,3 +134,9 @@ A build task currently adds whole keyboard rows. Later tasks could add columns, 
 **Decision:** One `MusicPlayer` object in the `MainMenu` scene is kept alive with `DontDestroyOnLoad`. Nothing loads that scene a second time, so there is one copy without a static instance. It reads the Music setting itself; no other script refers to it.
 **Rejected:** A music object in every scene (the track restarts), and a singleton (not needed when nothing has to reach the object).
 **Trade-off:** Pressing Play on the hub or the game scene in the editor gives no music. If a way back to the main menu is ever added, this has to change or there will be two tracks.
+
+## 23. Button and slider art (Dec 2026)
+**Problem:** Buttons and sliders used Unity's default pictures, so they looked unfinished and mostly alike.
+**Decision:** Kenney's CC0 UI pack, with 9-slice borders so one picture fits any size. Green is the main action, blue other actions, red goes back or leaves. Settings, pause, back and close are icons, so they read without words.
+**Rejected:** A separate picture per button size.
+**Trade-off:** The art is applied object by object in each scene, so changing the style means editing each button again. Only the volume sliders are a shared prefab.
