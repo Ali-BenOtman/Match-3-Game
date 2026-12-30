@@ -4,6 +4,8 @@
 
 **A match-3 puzzle where winning levels rebuilds a mechanical keyboard, and every key you build clicks when you press it.**
 
+### [▶ Play it in your browser](https://m0nlo.itch.io/clack-match)
+
 ![Unity](https://img.shields.io/badge/Unity-6000.2-black?logo=unity)
 ![C#](https://img.shields.io/badge/C%23-engine--free%20core-512bd4)
 ![Tests](https://img.shields.io/badge/EditMode%20tests-183-brightgreen)
