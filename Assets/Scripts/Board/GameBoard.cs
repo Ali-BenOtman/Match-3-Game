@@ -70,8 +70,10 @@ public class GameBoard : MonoBehaviour
     public event Action LevelWon;
     /// <summary>The turn was played to the end and the level is lost.</summary>
     public event Action LevelLost;
-    /// <summary>Two pieces start to swap (also when the swap will bounce back).</summary>
-    public event Action PiecesSwapped;
+    /// <summary>A swap makes no match and starts to bounce back.</summary>
+    public event Action SwapRejected;
+    /// <summary>A kind of special piece fires (once per kind when several fire together).</summary>
+    public event Action<SpecialKind> SpecialFired;
     /// <summary>A group of pieces starts to pop (once per cascade step).</summary>
     public event Action PiecesCleared;
 
@@ -287,8 +289,6 @@ public class GameBoard : MonoBehaviour
 
     IEnumerator PlaySwap(Pos a, Pos b)
     {
-        PiecesSwapped?.Invoke();
-
         Tile tileA = tiles[a.Col, a.Row];
         Tile tileB = tiles[b.Col, b.Row];
 
@@ -307,7 +307,7 @@ public class GameBoard : MonoBehaviour
     // The swap makes no match: the tiles slide towards each other, then bounce back. Nothing changes in the grid.
     IEnumerator PlayInvalidSwap(Pos a, Pos b)
     {
-        PiecesSwapped?.Invoke();
+        SwapRejected?.Invoke();
 
         Tile tileA = tiles[a.Col, a.Row];
         Tile tileB = tiles[b.Col, b.Row];
@@ -347,6 +347,7 @@ public class GameBoard : MonoBehaviour
     // A special piece fires: its tile swells and a flash shows what it hits. The ClearEvent that follows removes the cells.
     IEnumerator PlayActivations(List<BoardEvent> events, int start, int end)
     {
+        var announced = new HashSet<SpecialKind>();
         for (int k = start; k < end; k++)
         {
             ActivationEvent activation = (ActivationEvent)events[k];
@@ -359,6 +360,7 @@ public class GameBoard : MonoBehaviour
             }
 
             effects.PlayActivation(activation, width, height, activationDuration);
+            if (announced.Add(activation.Piece.Special)) SpecialFired?.Invoke(activation.Piece.Special);
         }
 
         yield return StartCoroutine(WaitForTweens());

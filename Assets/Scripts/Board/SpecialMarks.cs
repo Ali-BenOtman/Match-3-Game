@@ -4,12 +4,22 @@ using Match3.Core;
 using UnityEngine;
 
 // SpecialMarks.cs
-// Draws the little pictures that show which tiles are special (row/column rocket, bomb, colour bomb).
+// Draws the pictures that show which tiles are special (row/column rocket, bomb, colour bomb).
+// A picture covers the whole tile: rockets and bombs get a white border and keep the tile's colour visible,
+// because they still match by colour. The colour bomb matches no colour, so it hides the tile with purple.
 // The pictures are made in code at runtime, so the game needs no art files for them yet. When real art
 // arrives, replace GetSprite and keep the rest of the view as it is.
 public static class SpecialMarks
 {
     private const int Size = 64;
+
+    private const float SymbolScale = 0.9f;  // size of the symbol within the tile
+    private const float BorderStart = 0.88f;  // the border runs from here to the edge of the tile (at 1)
+
+    private static readonly Color32 Clear = new Color32(0, 0, 0, 0);
+    private static readonly Color32 BorderWhite = new Color32(255, 255, 255, 255);
+    private static readonly Color32 Purple = new Color32(75, 35, 125, 255);
+    private static readonly Color32 PurpleBorder = new Color32(160, 105, 225, 255);
 
     private static readonly Dictionary<SpecialKind, Sprite> cache = new Dictionary<SpecialKind, Sprite>();
     private static Sprite circle;
@@ -22,7 +32,7 @@ public static class SpecialMarks
         new Color32(60, 120, 230, 255),
         new Color32(70, 190, 90, 255),
         new Color32(240, 210, 60, 255),
-        new Color32(170, 90, 220, 255)
+        new Color32(255, 150, 205, 255)
     };
 
     // A plain white filled circle, used for blast effects
@@ -45,11 +55,6 @@ public static class SpecialMarks
         }
     }
 
-    public static float ScaleFor(SpecialKind kind)
-    {
-        return kind == SpecialKind.ColorBomb ? 0.95f : 0.85f;
-    }
-
     public static Sprite GetSprite(SpecialKind kind)
     {
         Sprite sprite;
@@ -58,16 +63,16 @@ public static class SpecialMarks
         switch (kind)
         {
             case SpecialKind.RocketRow:
-                sprite = Build((x, y) => ArrowShape(Math.Abs(x), Math.Abs(y)), White, new Color32(0, 0, 0, 255), 2);
+                sprite = BuildTile((x, y) => ArrowShape(Math.Abs(x), Math.Abs(y)), White, new Color32(0, 0, 0, 255), WhiteBorder);
                 break;
             case SpecialKind.RocketColumn:
-                sprite = Build((x, y) => ArrowShape(Math.Abs(y), Math.Abs(x)), White, new Color32(0, 0, 0, 255), 2);
+                sprite = BuildTile((x, y) => ArrowShape(Math.Abs(y), Math.Abs(x)), White, new Color32(0, 0, 0, 255), WhiteBorder);
                 break;
             case SpecialKind.Bomb:
-                sprite = Build(BombShape, (x, y) => new Color32(35, 35, 45, 255), new Color32(255, 255, 255, 255), 2);
+                sprite = BuildTile(BombShape, (x, y) => new Color32(35, 35, 45, 255), new Color32(255, 255, 255, 255), WhiteBorder);
                 break;
             case SpecialKind.ColorBomb:
-                sprite = Build((x, y) => x * x + y * y <= 0.7f, RainbowFill, new Color32(255, 255, 255, 255), 2);
+                sprite = BuildTile((x, y) => x * x + y * y <= 0.7f, RainbowFill, new Color32(255, 255, 255, 255), PurpleTile);
                 break;
             default:
                 return null;
@@ -75,6 +80,23 @@ public static class SpecialMarks
 
         cache[kind] = sprite;
         return sprite;
+    }
+
+    // ---- backgrounds ----
+
+    private static Color32 WhiteBorder(float x, float y)
+    {
+        return IsBorder(x, y) ? BorderWhite : Clear;
+    }
+
+    private static Color32 PurpleTile(float x, float y)
+    {
+        return IsBorder(x, y) ? PurpleBorder : Purple;
+    }
+
+    private static bool IsBorder(float x, float y)
+    {
+        return Math.Max(Math.Abs(x), Math.Abs(y)) > BorderStart;
     }
 
     // ---- shapes (coordinates run from -1 to 1, y up) ----
@@ -108,9 +130,17 @@ public static class SpecialMarks
         return Rainbow[sector];
     }
 
+    // A symbol with its outline on a tile-sized background.
+    private static Sprite BuildTile(Func<float, float, bool> shape, Func<float, float, Color32> fill, Color32 outline,
+        Func<float, float, Color32> background)
+    {
+        return Build((x, y) => shape(x / SymbolScale, y / SymbolScale), fill, outline, 2, background);
+    }
+
     // Draws a shape into a texture: pixels inside the shape get the fill colour,
-    // pixels within outlineWidth of it get the outline colour, the rest stay transparent.
-    private static Sprite Build(Func<float, float, bool> shape, Func<float, float, Color32> fill, Color32 outline, int outlineWidth)
+    // pixels within outlineWidth of it get the outline colour, the rest get the background (transparent if none).
+    private static Sprite Build(Func<float, float, bool> shape, Func<float, float, Color32> fill, Color32 outline, int outlineWidth,
+        Func<float, float, Color32> background = null)
     {
         var mask = new bool[Size * Size];
         for (int py = 0; py < Size; py++)
@@ -129,10 +159,11 @@ public static class SpecialMarks
             for (int px = 0; px < Size; px++)
             {
                 int index = py * Size + px;
+                float x = (px + 0.5f) / Size * 2f - 1f;
+                float y = (py + 0.5f) / Size * 2f - 1f;
+
                 if (mask[index])
                 {
-                    float x = (px + 0.5f) / Size * 2f - 1f;
-                    float y = (py + 0.5f) / Size * 2f - 1f;
                     pixels[index] = fill(x, y);
                 }
                 else if (outlineWidth > 0 && NearMask(mask, px, py, outlineWidth))
@@ -141,13 +172,14 @@ public static class SpecialMarks
                 }
                 else
                 {
-                    pixels[index] = new Color32(0, 0, 0, 0);
+                    pixels[index] = background != null ? background(x, y) : Clear;
                 }
             }
         }
 
         var texture = new Texture2D(Size, Size, TextureFormat.RGBA32, false);
         texture.filterMode = FilterMode.Bilinear;
+        texture.wrapMode = TextureWrapMode.Clamp;
         texture.SetPixels32(pixels);
         texture.Apply();
         return Sprite.Create(texture, new Rect(0, 0, Size, Size), new Vector2(0.5f, 0.5f), Size);

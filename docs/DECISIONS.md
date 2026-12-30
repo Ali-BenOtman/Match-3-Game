@@ -164,3 +164,15 @@ A build task currently adds whole keyboard rows. Later tasks could add columns, 
 **Decision:** Kenney's grey square button, 9-sliced, serves the keys, the case and the level buttons. Each takes its colour from data or the script (`ChapterData`, `LevelMapView`), so a new chapter needs colours, not art. Level stars use the pack's grey star, tinted the same way.
 **Rejected:** A coloured picture per chapter, and separate key art.
 **Trade-off:** All chapters share one key shape. The small keys need a higher Pixels Per Unit Multiplier than the large title keys, so the ten title keys override it.
+
+## 28. A special piece is drawn as a whole tile (Dec 2026)
+**Problem:** The small marks on special pieces were easy to miss, and the colour bomb sat on a coloured tile although it matches no colour.
+**Decision:** Each picture covers the tile. Rockets and bombs get a white border and keep their colour visible, because they still match by it. The colour bomb is purple, which is not a tile colour. The pictures are still drawn in code.
+**Rejected:** One dark background for all specials (it would hide the colour of rockets and bombs), and asset pack art (no suitable set was found).
+**Trade-off:** The drawings are simple; real art can replace them in `SpecialMarks.GetSprite`.
+
+## 29. Button clicks and game sounds (Dec 2026)
+**Problem:** Buttons were silent, and the board's sounds were generated placeholders.
+**Decision:** A `ButtonSound` component on each button raises a static `Pressed` event, and one `ButtonSoundPlayer` from `MainMenu` answers with a random keyboard click. It survives scene changes, so a button that loads a scene is not cut off. `GameSounds` has one clip per board event, including `SwapRejected` and `SpecialFired`. A good swap is silent so the match stands out.
+**Rejected:** A sound source on every button (cut off by scene loads), and a singleton the buttons call (the static event needs no reference in either direction).
+**Trade-off:** Every new button needs the component. Pressing Play on the hub or game scene in the editor gives no button clicks.
