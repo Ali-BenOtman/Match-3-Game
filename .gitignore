@@ -97,3 +97,8 @@ InitTestScene*.unity*
 
 # Auto-generated scenes by play mode tests
 /[Aa]ssets/[Ii]nit[Tt]est[Ss]cene*.unity*
+
+# The CI test project is written by hand, unlike the project files Unity generates
+!/ci/**/*.csproj
+/ci/**/bin/
+/ci/**/obj/
