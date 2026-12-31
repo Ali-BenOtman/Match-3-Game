@@ -11,7 +11,8 @@ Clack Match: a match-3 game where winning levels rebuilds a mechanical keyboard.
 - `Board/`, `Managers/`, `HUD/`, `Tiles/`, `Progression/`: MonoBehaviours and view classes on top of the core.
 - Views learn what happened through C# events and serialized references.
 - Levels and keyboard chapters are ScriptableObjects. Randomness is injected through `IRandom`.
-- `Assets/Tests/EditMode/`: tests for the core, also run by `ci/Match3.Core.Tests`.
+- `Assets/Scripts/Tools/` (assembly `Match3.Tools`, editor only): a bot that plays levels, run from `Assets/Editor/`.
+- `Assets/Tests/EditMode/`: tests for the core and the bot, also run by `ci/Match3.Core.Tests`.
 
 ## Rules
 1. Never edit `.unity`, `.prefab`, `.asset` or `.meta` files. Give exact Inspector steps instead.

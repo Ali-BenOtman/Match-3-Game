@@ -79,7 +79,9 @@ Assets/Scripts/
   Managers/       input, level loading, win and lose panels
   HUD/ Tiles/     counters, pause menu, settings, sounds, background
   Progression/    keyboard hub, chapters screen, level map, keys
-Assets/Tests/EditMode/   tests for the core
+  Tools/          Match3.Tools: the level bot, editor only
+Assets/Editor/           the Simulate all levels menu
+Assets/Tests/EditMode/   tests for the core and the bot
 docs/DECISIONS.md        why things are built the way they are
 ```
 </details>
@@ -107,9 +109,15 @@ Every significant choice, with what was rejected and the trade-off, is in [docs/
 | **A goal type** | A `Goal` subclass and a few small registrations. The game loop does not change |
 | **A new board event** | An event class in the core, then one table line and a handler in `GameBoard` |
 
+## 🤖 Level bot
+
+**Match3 → Simulate all levels** has a greedy bot play each level 200 times with fixed seeds, and writes the win rate and median moves to [docs/LEVEL_BALANCE.md](docs/LEVEL_BALANCE.md).
+
+In the first report the bot won between 85% and 99.5% of games on every level, and levels 1 to 5 were flagged as possibly too easy. It only looks at the first clear of each swap, so its numbers compare levels and do not predict how a person will do.
+
 ## ✅ Tests
 
-183 EditMode tests cover matching, gravity and refill, special pieces and chains, obstacles, goals, turn order, shuffling, camera fitting, progression and saving.
+191 EditMode tests cover matching, gravity and refill, special pieces and chains, obstacles, goals, turn order, shuffling, camera fitting, progression, saving and the level bot.
 
 In Unity: **Window → General → Test Runner → EditMode → Run All**.
 
@@ -134,7 +142,7 @@ They also run without Unity, with `dotnet test ci/Match3.Core.Tests/Match3.Core.
 - Special pieces are handled in `switch` statements and obstacle hits are written directly in `Match3Game`. With four specials and two obstacles that stays readable; adding more would justify small classes behind an interface.
 - The special pieces and ice are drawn in code and could use real art.
 - Layouts were checked in the Unity editor at tablet and tall-phone shapes, not on a range of real devices.
-- Planned: more kinds of build tasks, special-piece combos, more chapters, and a bot that plays levels and reports win rates.
+- Planned: more kinds of build tasks, special-piece combos, more chapters, and a bot that looks further ahead than one clear.
 
 ## 🎵 Credits
 
