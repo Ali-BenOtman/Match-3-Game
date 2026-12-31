@@ -3,6 +3,7 @@
     "rootNamespace": "Match3.Tests",
     "references": [
         "Match3.Core",
+        "Match3.Tools",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],
