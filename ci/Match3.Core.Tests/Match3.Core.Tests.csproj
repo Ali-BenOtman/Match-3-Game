@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    Runs the core tests with plain .NET, so CI needs no Unity licence. The sources are linked from Assets/, not copied.
-    This works because Match3.Core and its tests use no UnityEngine; a test that did would fail to compile here.
+    Runs the core and bot tests with plain .NET, so CI needs no Unity licence. The sources are linked from Assets/, not copied.
+    This works because Match3.Core, Match3.Tools and the tests use no UnityEngine; a test that did would fail to compile here.
     LangVersion matches the C# version Unity compiles with.
   -->
   <PropertyGroup>
@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <Compile Include="../../Assets/Scripts/Core/**/*.cs" LinkBase="Core" />
+    <Compile Include="../../Assets/Scripts/Tools/**/*.cs" LinkBase="Tools" />
     <Compile Include="../../Assets/Tests/EditMode/**/*.cs" LinkBase="Tests" />
   </ItemGroup>
 
