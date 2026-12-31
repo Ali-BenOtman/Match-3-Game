@@ -113,6 +113,8 @@ Every significant choice, with what was rejected and the trade-off, is in [docs/
 
 In Unity: **Window → General → Test Runner → EditMode → Run All**.
 
+They also run without Unity, with `dotnet test ci/Match3.Core.Tests/Match3.Core.Tests.csproj`. GitHub Actions does that on every pull request and on every push to `main`. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## ▶ Run it
 
 1. Open the project in **Unity 6000.2.8f1**.
@@ -142,6 +144,10 @@ In Unity: **Window → General → Test Runner → EditMode → Run All**.
 - Button icons: Kenney, [Game Icons](https://kenney.nl/assets/game-icons), CC0
 - Keyboard sounds: StavSounds ([766625](https://freesound.org/s/766625/), [766621](https://freesound.org/s/766621/), [766609](https://freesound.org/s/766609/), [766617](https://freesound.org/s/766617/), [766627](https://freesound.org/s/766627/), [766639](https://freesound.org/s/766639/)), CC0
 - Game sounds: Kenney, [Interface Sounds](https://kenney.nl/assets/interface-sounds) and [Music Jingles](https://kenney.nl/assets/music-jingles), CC0
+
+## 📄 Licence
+
+The code is under the [MIT licence](LICENSE). Music, art, fonts, sounds and third-party packages keep their own licences; see Credits above for the assets.
 
 ## 🧰 Built with
 
