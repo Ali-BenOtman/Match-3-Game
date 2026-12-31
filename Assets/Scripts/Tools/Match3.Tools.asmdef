@@ -1,0 +1,18 @@
+{
+    "name": "Match3.Tools",
+    "rootNamespace": "Match3.Tools",
+    "references": [
+        "Match3.Core"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}
