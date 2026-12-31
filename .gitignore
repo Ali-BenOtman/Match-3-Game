@@ -102,3 +102,6 @@ InitTestScene*.unity*
 !/ci/**/*.csproj
 /ci/**/bin/
 /ci/**/obj/
+
+# Editor settings are personal
+.vscode/
