@@ -7,7 +7,7 @@ Open the project in **Unity 6000.2.8f1**, open `Assets/Scenes/MainMenu` and pres
 - In Unity: **Window → General → Test Runner → EditMode → Run All**.
 - Without Unity (.NET 8): `dotnet test ci/Match3.Core.Tests/Match3.Core.Tests.csproj`
 
-GitHub Actions runs the second command on every pull request to `main`. It compiles the core and its tests only, so the Unity scripts are checked by opening the project and playing.
+GitHub Actions runs the second command on every pull request to `main`. It compiles the core, the bot and their tests only, so the Unity scripts are checked by opening the project and playing.
 
 ## Branches and pull requests
 - Branch from `main` and open a pull request. Do not commit to `main` directly.
