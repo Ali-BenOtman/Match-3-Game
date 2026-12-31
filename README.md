@@ -131,7 +131,7 @@ They also run without Unity, with `dotnet test ci/Match3.Core.Tests/Match3.Core.
 
 ## 🗺 Known limits and next steps
 
-- Special pieces and obstacles are handled in `switch` statements. Turning them into small classes behind an interface is the next architecture step.
+- Special pieces are handled in `switch` statements and obstacle hits are written directly in `Match3Game`. With four specials and two obstacles that stays readable; adding more would justify small classes behind an interface.
 - The special pieces and ice are drawn in code and could use real art.
 - Layouts were checked in the Unity editor at tablet and tall-phone shapes, not on a range of real devices.
 - Planned: more kinds of build tasks, special-piece combos, more chapters, and a bot that plays levels and reports win rates.
